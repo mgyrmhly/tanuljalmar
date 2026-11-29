@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Függvényvizsgálat</title>
+    <link rel="stylesheet" href="../../../../style.css">
+    <!-- KaTeX a matematikai egyenletek pontos megjelenítéséhez -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="../analizis1_2zh.html" class="btn">← Vissza</a>
+    </div>
+
+    <div class="page-wrapper">
+        <h1>Függvényvizsgálat</h1>
+        <p class="subtitle">Összesen <span id="total-count">0</span> feladat (ebből <span id="visible-count">0</span> megjelenítve)</p>
+
+        <!-- Szűrők -->
+        <div class="filter-box">
+            <div class="filter-header">
+                <span class="filter-title">Szűrés és gyakorlás</span>
+                <button type="button" class="btn btn-small" onclick="resetFilters()">Szűrők törlése</button>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">Megjelenés / típus szerint (ha nincs kijelölve: mind):</span>
+                <div class="chip-list" id="filter-types"></div>
+            </div>
+
+            <div class="filter-controls">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="chk-hide-imsc" onchange="applyFilters()">
+                    <span>IMSC feladatok elrejtése</span>
+                </label>
+
+                <div class="mode-buttons">
+                    <button type="button" id="btn-list-mode" class="btn btn-small btn-active" onclick="setMode('list')">Összes listázása</button>
+                    <button type="button" id="btn-random-mode" class="btn btn-small" onclick="pickRandom()">Véletlen feladat</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feladatok konténer -->
+        <div id="problems-container" class="problems-list"></div>
+    </div>
+
+    <script>
+        const PROBLEMS = [
+            {
+                id: "2024-zh2-a-4",
+                year: "2024",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, α-variáns, 4. feladat (2024. nov. 22.)",
+                points: "15 + 20 = 35 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = \\frac{x^2}{x - 1}; \\quad D_f = \\mathbb{R} \\setminus \\{1\\} \\qquad g(x) = (1 + x)e^{-x}; \\quad D_g = \\mathbb{R}$</p>
+                    <p><strong>(a)</strong> Vizsgálja meg az $f$ függvényt monotonitás szempontjából! Határozza meg a legbővebb monotonitási intervallumokat, a lokális szélsőértékeket és azok típusát!</p>
+                    <p><strong>(b)</strong> Vizsgálja meg a $g$ függvényt konvexitás szempontjából! Határozza meg a legbővebb konvexitási/konkavitási intervallumokat és az inflexiós pontokat!</p>
+                `,
+                solutionHtml: `
+                    <p><strong>(a)</strong></p>
+                    $$f'(x) = \\frac{2x(x - 1) - x^2}{(x - 1)^2} = \\frac{x^2 - 2x}{(x - 1)^2} = \\frac{x(x - 2)}{(x - 1)^2}$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; 0$</th>
+                                    <th>$0$</th>
+                                    <th>$0 &lt; x &lt; 1$</th>
+                                    <th>$1$</th>
+                                    <th>$1 &lt; x &lt; 2$</th>
+                                    <th>$2$</th>
+                                    <th>$2 &lt; x$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'(x)$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>—</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f(x)$</strong></td>
+                                    <td>nő</td>
+                                    <td><strong>lok. max ($0$)</strong></td>
+                                    <td>csökken</td>
+                                    <td>—</td>
+                                    <td>csökken</td>
+                                    <td><strong>lok. min ($4$)</strong></td>
+                                    <td>nő</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p><strong>(b)</strong> $g(x) = (1 + x)e^{-x}, \\quad D_g = \\mathbb{R}$</p>
+                    $$g'(x) = e^{-x} - (1 + x)e^{-x} = -xe^{-x}$$
+                    $$g''(x) = -e^{-x} + xe^{-x} = (x - 1)e^{-x}$$
+                    $$g''(x) = 0 \\iff x = 1$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; 1$</th>
+                                    <th>$1$</th>
+                                    <th>$1 &lt; x$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$g''(x)$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$g(x)$</strong></td>
+                                    <td>konkáv</td>
+                                    <td><strong>inflexiós pont</strong></td>
+                                    <td>konvex</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                id: "2024-zh2-b-4",
+                year: "2024",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, β-variáns, 4. feladat (2024. nov. 22.)",
+                points: "15 + 20 = 35 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = \\frac{x^2}{1 + x}; \\quad D_f = \\mathbb{R} \\setminus \\{-1\\} \\qquad g(x) = (1 - x)e^x; \\quad D_g = \\mathbb{R}$</p>
+                    <p><strong>(a)</strong> Vizsgálja meg az $f$ függvényt monotonitás szempontjából! Határozza meg a legbővebb monotonitási intervallumokat, a lokális szélsőértékeket és azok típusát!</p>
+                    <p><strong>(b)</strong> Vizsgálja meg a $g$ függvényt konvexitás szempontjából! Határozza meg a legbővebb konvexitási/konkavitási intervallumokat és az inflexiós pontokat!</p>
+                `,
+                solutionHtml: `
+                    <p><strong>(a)</strong></p>
+                    $$f'(x) = \\frac{2x(1 + x) - x^2}{(1 + x)^2} = \\frac{x(x + 2)}{(1 + x)^2}$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; -2$</th>
+                                    <th>$-2$</th>
+                                    <th>$-2 &lt; x &lt; -1$</th>
+                                    <th>$-1$</th>
+                                    <th>$-1 &lt; x &lt; 0$</th>
+                                    <th>$0$</th>
+                                    <th>$0 &lt; x$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'(x)$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>—</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f(x)$</strong></td>
+                                    <td>nő</td>
+                                    <td><strong>lok. max ($-4$)</strong></td>
+                                    <td>csökken</td>
+                                    <td>—</td>
+                                    <td>csökken</td>
+                                    <td><strong>lok. min ($0$)</strong></td>
+                                    <td>nő</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p><strong>(b)</strong> $g(x) = (1 - x)e^x, \\quad D_g = \\mathbb{R}$</p>
+                    $$g'(x) = -e^x + (1 - x)e^x = -xe^x$$
+                    $$g''(x) = -e^x - xe^x = -(1 + x)e^x$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; -1$</th>
+                                    <th>$-1$</th>
+                                    <th>$-1 &lt; x$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$g''(x)$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$g(x)$</strong></td>
+                                    <td>konvex</td>
+                                    <td><strong>inflexiós pont</strong></td>
+                                    <td>konkáv</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                id: "2024-pzh2-a-4",
+                year: "2024",
+                type: "Pót-ZH",
+                title: "2. pót-/javító zárthelyi, α-variáns, 4. feladat (2024. dec. 4.)",
+                points: "7 + 10 + 10 + 8 = 35 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = 4x^3 - x^4, \\quad D_f = \\mathbb{R}$</p>
+                    <p>Végezzen teljes függvényvizsgálatot a fenti függvényen, azaz</p>
+                    <p><strong>(a)</strong> Határozza meg a függvény limeszét $\\pm\\infty$-ben és a függvény zérushelyeit!</p>
+                    <p><strong>(b)</strong> Határozza meg azokat a legbővebb intervallumokat, ahol a függvény monoton növő illetve csökkenő! Határozza meg a lokális szélsőértékhelyeket!</p>
+                    <p><strong>(c)</strong> Határozza meg azokat a legbővebb intervallumokat, ahol a függvény konvex illetve konkáv! Határozza meg az inflexiós pontokat!</p>
+                    <p><strong>(d)</strong> Vázlatosan ábrázolja a függvényt! Határozza meg $f$ értékkészletét!</p>
+                `,
+                solutionHtml: `
+                    <p><strong>(a)</strong> $\\lim_{x \\to -\\infty} f(x) = -\\infty$, $\\quad \\lim_{x \\to +\\infty} f(x) = -\\infty$</p>
+                    <p>Zérushelyek: $f(x) = x^3(4 - x) = 0 \\iff x = 0$ vagy $x = 4$.</p>
+                    <p><strong>(b)</strong> $f'(x) = 12x^2 - 4x^3 = 4x^2(3 - x) = 0 \\iff x = 0$ vagy $x = 3$</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; 0$</th>
+                                    <th>$0$</th>
+                                    <th>$0 &lt; x &lt; 3$</th>
+                                    <th>$3$</th>
+                                    <th>$3 &lt; x$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>nő ($\\nearrow$)</td>
+                                    <td>nincs sz.é.</td>
+                                    <td>nő ($\\nearrow$)</td>
+                                    <td><strong>lok. max: $f(3)=27$</strong></td>
+                                    <td>csökken ($\\searrow$)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Monoton növő: $(-\\infty, 3]$; monoton csökkenő: $[3, +\\infty)$. Lokális maximumhely: $x = 3$ ($f(3) = 4 \\cdot 27 - 81 = 27$).</p>
+                    <p><strong>(c)</strong> $f''(x) = 24x - 12x^2 = 12x(2 - x) = 0 \\iff x = 0$ vagy $x = 2$</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; 0$</th>
+                                    <th>$0$</th>
+                                    <th>$0 &lt; x &lt; 2$</th>
+                                    <th>$2$</th>
+                                    <th>$2 &lt; x$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>konkáv ($\\cap$)</td>
+                                    <td><strong>infl. pont ($0$)</strong></td>
+                                    <td>konvex ($\\cup$)</td>
+                                    <td><strong>infl. pont ($16$)</strong></td>
+                                    <td>konkáv ($\\cap$)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Inflexiós pontok: $(0, 0)$ és $(2, 16)$ (mivel $f(0)=0$, $f(2)=4\\cdot 8 - 16 = 16$).</p>
+                    <p><strong>(d)</strong> Értékkészlet: $R_f = (-\\infty, 27]$.</p>
+                `
+            },
+            {
+                id: "2024-pzh2-b-4",
+                year: "2024",
+                type: "Pót-ZH",
+                title: "2. pót-/javító zárthelyi, β-variáns, 4. feladat (2024. dec. 4.)",
+                points: "7 + 10 + 10 + 8 = 35 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = x^4 - 4x^3, \\quad D_f = \\mathbb{R}$</p>
+                    <p>Végezzen teljes függvényvizsgálatot a fenti függvényen, azaz</p>
+                    <p><strong>(a)</strong> Határozza meg a függvény limeszét $\\pm\\infty$-ben és a függvény zérushelyeit!</p>
+                    <p><strong>(b)</strong> Határozza meg azokat a legbővebb intervallumokat, ahol a függvény monoton növő illetve csökkenő! Határozza meg a lokális szélsőértékhelyeket!</p>
+                    <p><strong>(c)</strong> Határozza meg azokat a legbővebb intervallumokat, ahol a függvény konvex illetve konkáv! Határozza meg az inflexiós pontokat!</p>
+                    <p><strong>(d)</strong> Vázlatosan ábrázolja a függvényt! Határozza meg $f$ értékkészletét!</p>
+                `,
+                solutionHtml: `
+                    <p><strong>(a)</strong> $\\lim_{x \\to +\\infty} f(x) = +\\infty$, $\\quad \\lim_{x \\to -\\infty} f(x) = +\\infty$</p>
+                    <p>Zérushelyek: $f(x) = x^3(x - 4) = 0 \\iff x = 0$ vagy $x = 4$.</p>
+                    <p><strong>(b)</strong> $f'(x) = 4x^3 - 12x^2 = 4x^2(x - 3) = 0 \\iff x = 0$ vagy $x = 3$</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; 0$</th>
+                                    <th>$0$</th>
+                                    <th>$0 &lt; x &lt; 3$</th>
+                                    <th>$3$</th>
+                                    <th>$3 &lt; x$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>csökken ($\\searrow$)</td>
+                                    <td>nincs sz.é.</td>
+                                    <td>csökken ($\\searrow$)</td>
+                                    <td><strong>lok. min: $f(3)=-27$</strong></td>
+                                    <td>nő ($\\nearrow$)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Monoton csökkenő: $(-\\infty, 3]$; monoton növő: $[3, +\\infty)$. Lokális minimumhely: $x = 3$ ($f(3) = 81 - 4 \\cdot 27 = -27$).</p>
+                    <p><strong>(c)</strong> $f''(x) = 12x^2 - 24x = 12x(x - 2) = 0 \\iff x = 0$ vagy $x = 2$</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; 0$</th>
+                                    <th>$0$</th>
+                                    <th>$0 &lt; x &lt; 2$</th>
+                                    <th>$2$</th>
+                                    <th>$2 &lt; x$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>konvex ($\\cup$)</td>
+                                    <td><strong>infl. pont ($0$)</strong></td>
+                                    <td>konkáv ($\\cap$)</td>
+                                    <td><strong>infl. pont ($-16$)</strong></td>
+                                    <td>konvex ($\\cup$)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Inflexiós pontok: $(0, 0)$ és $(2, -16)$ (mivel $f(0)=0$, $f(2)=16 - 4\\cdot 8 = -16$).</p>
+                    <p><strong>(d)</strong> Értékkészlet: $R_f = [-27, +\\infty)$.</p>
+                `
+            },
+            {
+                id: "2024-ppzh2-4",
+                year: "2024",
+                type: "Aláíráspótló ZH",
+                title: "Aláíráspótló 2. zárthelyi, 4. feladat (2024. dec. 11.)",
+                points: "7 + 10 + 10 + 8 = 35 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = \\frac{x}{1 + x^2}, \\quad D_f = \\mathbb{R}$</p>
+                    <p>Végezzen teljes függvényvizsgálatot a fenti függvényen, azaz</p>
+                    <p><strong>(a)</strong> Határozza meg a függvény szimmetriáját, zérushelyeit, limeszét $\\pm\\infty$-ben!</p>
+                    <p><strong>(b)</strong> Határozza meg azokat a legbővebb intervallumokat, ahol a függvény monoton növő illetve csökkenő! Határozza meg a lokális szélsőértékhelyeket!</p>
+                    <p><strong>(c)</strong> Határozza meg azokat a legbővebb intervallumokat, ahol a függvény konvex illetve konkáv! Határozza meg az inflexiós pontokat!</p>
+                    <p><strong>(d)</strong> Vázlatosan ábrázolja a függvényt! Határozza meg $f$ értékkészletét!</p>
+                `,
+                solutionHtml: `
+                    <p><strong>(a)</strong> $D_f = \\mathbb{R}$; $f(x) = 0 \\iff x = 0$; $f$ páratlan.</p>
+                    <p>$\\lim_{x \\to -\\infty} f(x) = 0$, $\\quad \\lim_{x \\to +\\infty} f(x) = 0$ (vízszintes aszimptota: $y = 0$).</p>
+                    <p><strong>(b)</strong> $f'(x) = \\frac{1 - x^2}{(1 + x^2)^2} = 0 \\iff x = \\pm 1$</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; -1$</th>
+                                    <th>$x = -1$</th>
+                                    <th>$-1 &lt; x &lt; 1$</th>
+                                    <th>$x = 1$</th>
+                                    <th>$x &gt; 1$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\searrow$</td>
+                                    <td><strong>min: $-\\frac{1}{2}$</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td><strong>max: $\\frac{1}{2}$</strong></td>
+                                    <td>$\\searrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p><strong>(c)</strong> $f''(x) = \\frac{2x(-3 + x^2)}{(1 + x^2)^3} = 0 \\iff x = 0$ vagy $x = \\pm\\sqrt{3}$</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; -\\sqrt{3}$</th>
+                                    <th>$x = -\\sqrt{3}$</th>
+                                    <th>$-\\sqrt{3} &lt; x &lt; 0$</th>
+                                    <th>$x = 0$</th>
+                                    <th>$0 &lt; x &lt; \\sqrt{3}$</th>
+                                    <th>$x = \\sqrt{3}$</th>
+                                    <th>$x &gt; \\sqrt{3}$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl: $-\\frac{\\sqrt{3}}{4}$</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td><strong>infl: $0$</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl: $\\frac{\\sqrt{3}}{4}$</strong></td>
+                                    <td>$\\cup$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p><strong>(d)</strong> Értékkészlet: $R_f = \\left[-\\frac{1}{2}, \\frac{1}{2}\\right]$.</p>
+                `
+            },
+            {
+                id: "2022-zh2-a-3",
+                year: "2022",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, α-variáns, 3. feladat (2022. nov. 22.)",
+                points: "25 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adja meg azokat a legbővebb intervallumokat, melyeken az</p>
+                    $$f(x) = \\frac{x^3 + 9x^2 + 15x + 15}{x + 1}$$
+                    <p>függvény szigorúan monoton! Hol van lokális szélsőértéke? Van-e globális minimuma illetve maximuma?</p>
+                `,
+                solutionHtml: `
+                    <p>[5p.]</p>
+                    $$f'(x) = \\frac{(3x^2 + 18x + 15)(x + 1) - (x^3 + 9x^2 + 15x + 15)}{(x + 1)^2} = \\frac{2x(x + 3)^2}{(x + 1)^2}$$
+                    <p>Gyökei: $x_1 = 0$ és $x_{2,3} = -3$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$]-\\infty, -3[$</th>
+                                    <th>$-3$</th>
+                                    <th>$]-3, -1[$</th>
+                                    <th>$-1$</th>
+                                    <th>$]-1, 0[$</th>
+                                    <th>$0$</th>
+                                    <th>$]0, \\infty[$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>—</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\searrow$</td>
+                                    <td>nincs sz.é.</td>
+                                    <td>$\\searrow$</td>
+                                    <td>—</td>
+                                    <td>$\\searrow$</td>
+                                    <td><strong>lok. min. ($15$)</strong></td>
+                                    <td>$\\nearrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>[15p.] Az $f$ függvény szigorúan monoton csökkenő a $]-\\infty, -1[$ és a $]-1, 0]$ intervallumokon. Az $f$ függvény szigorúan monoton növő a $[0, \\infty[$ intervallumon. Lokális minimuma van a $0$-ban.</p>
+                    <p>[5p.] Globális minimuma és maximuma nincs, mert $\\lim_{x \\to -1^\\pm} \\frac{x^3 + 9x^2 + 15x + 15}{x + 1} = \\pm\\infty$.</p>
+                `
+            },
+            {
+                id: "2022-zh2-b-4",
+                year: "2022",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, β-variáns, 4. feladat (2022. nov. 22.)",
+                points: "25 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adja meg azokat a legbővebb intervallumokat, melyeken az</p>
+                    $$f(x) = \\frac{x^3 - 9x^2 + x - 1}{x - 1}$$
+                    <p>függvény szigorúan monoton! Hol van lokális szélsőértéke? Van-e globális minimuma illetve maximuma?</p>
+                `,
+                solutionHtml: `
+                    <p>[5p.]</p>
+                    $$f'(x) = \\frac{(3x^2 - 18x + 1)(x - 1) - (x^3 - 9x^2 + x - 1)}{(x - 1)^2} = \\frac{2x(x - 3)^2}{(x - 1)^2}$$
+                    <p>Gyökei: $x_1 = 0$ és $x_{2,3} = 3$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$]-\\infty, 0[$</th>
+                                    <th>$0$</th>
+                                    <th>$]0, 1[$</th>
+                                    <th>$1$</th>
+                                    <th>$]1, 3[$</th>
+                                    <th>$3$</th>
+                                    <th>$]3, \\infty[$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>—</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\searrow$</td>
+                                    <td><strong>lok. min. ($1$)</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td>—</td>
+                                    <td>$\\nearrow$</td>
+                                    <td>nincs sz.é.</td>
+                                    <td>$\\nearrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>[15p.] Az $f$ függvény szigorúan monoton csökkenő a $]-\\infty, 0]$ intervallumon. Az $f$ függvény szigorúan monoton növő a $[0, 1[$ és az $]1, \\infty[$ intervallumokon. Lokális minimuma van a $0$-ban.</p>
+                    <p>[5p.] Globális minimuma nincs és maximuma sincs, mert $\\lim_{x \\to 1^\\pm} \\frac{x^3 - 9x^2 + x - 1}{x - 1} = \\mp\\infty$.</p>
+                `
+            },
+            {
+                id: "2022-pzh2-a-2",
+                year: "2022",
+                type: "Pót-ZH",
+                title: "2. pót-ZH, α-variáns, 2. feladat (2022. nov. 29.)",
+                points: "25 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adja meg a legbővebb intervallumo(ka)t, ahol az</p>
+                    $$f(x) = \\frac{(x + 2)^4}{x^4}$$
+                    <p>függvény konvex!</p>
+                `,
+                solutionHtml: `
+                    <p>[5p. + 5p.]</p>
+                    $$f'(x) = \\frac{4(x + 2)^3 x^4 - 4(x + 2)^4 x^3}{x^8} = \\frac{-8(x + 2)^3}{x^5}$$
+                    $$f''(x) = \\frac{-24(x + 2)^2 x^5 + 40(x + 2)^3 x^4}{x^{10}} = \\frac{16(x + 5)(x + 2)^2}{x^6}$$
+                    <p>$f''(x) = 0$ megoldásai: $x_{1,2} = -2$ és $x_3 = -5$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$]-\\infty, -5[$</th>
+                                    <th>$-5$</th>
+                                    <th>$]-5, -2[$</th>
+                                    <th>$-2$</th>
+                                    <th>$]-2, 0[$</th>
+                                    <th>$0$</th>
+                                    <th>$]0, \\infty[$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>—</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl.</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td>$\\cup$</td>
+                                    <td>$\\cup$</td>
+                                    <td>—</td>
+                                    <td>$\\cup$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>[15p.] $f$ konvex a $[-5, 0[$ és a $]0, \\infty[$ intervallumokon.</p>
+                `
+            },
+            {
+                id: "2022-pzh2-b-3",
+                year: "2022",
+                type: "Pót-ZH",
+                title: "2. pót-ZH, β-variáns, 3. feladat (2022. nov. 29.)",
+                points: "25 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adja meg a legbővebb intervallumo(ka)t, ahol az</p>
+                    $$f(x) = \\frac{x^4}{(x - 2)^4}$$
+                    <p>függvény konvex!</p>
+                `,
+                solutionHtml: `
+                    <p>[5p. + 5p.]</p>
+                    $$f'(x) = \\frac{4x^3(x - 2)^4 - 4x^4(x - 2)^3}{(x - 2)^8} = \\frac{-8x^3}{(x - 2)^5}$$
+                    $$f''(x) = \\frac{-24x^2(x - 2)^5 + 40x^3(x - 2)^4}{(x - 2)^{10}} = \\frac{16(x + 3)x^2}{(x - 2)^6}$$
+                    <p>$f''(x) = 0$ megoldásai: $x_{1,2} = 0$ és $x_3 = -3$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$]-\\infty, -3[$</th>
+                                    <th>$-3$</th>
+                                    <th>$]-3, 0[$</th>
+                                    <th>$0$</th>
+                                    <th>$]0, 2[$</th>
+                                    <th>$2$</th>
+                                    <th>$]2, \\infty[$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>—</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl.</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td>$\\cup$</td>
+                                    <td>$\\cup$</td>
+                                    <td>—</td>
+                                    <td>$\\cup$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>[15p.] $f$ konvex a $[-3, 2[$ és a $]2, \\infty[$ intervallumokon.</p>
+                `
+            },
+            {
+                id: "2022-ppzh2-a-3",
+                year: "2022",
+                type: "Aláíráspótló ZH",
+                title: "2. aláíráspótló ZH, α-variáns, 3. feladat (2022. dec. 14.)",
+                points: "25 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adja meg azokat a legbővebb intervallumokat, melyeken az</p>
+                    $$f(x) = \\frac{(x - 4)^3}{x^5}$$
+                    <p>függvény szigorúan monoton! Hol van lokális szélsőértéke? Van-e globális minimuma illetve maximuma?</p>
+                `,
+                solutionHtml: `
+                    <p>[5p.]</p>
+                    $$f'(x) = \\frac{3(x - 4)^2 x^5 - 5(x - 4)^3 x^4}{x^{10}} = \\frac{(x - 4)^2(3x - 5(x - 4))}{x^6} = \\frac{(x - 4)^2(-2x + 20)}{x^6}$$
+                    <p>Gyökei: $x_1 = 10$ és $x_{2,3} = 4$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$]-\\infty, 0[$</th>
+                                    <th>$0$</th>
+                                    <th>$]0, 4[$</th>
+                                    <th>$4$</th>
+                                    <th>$]4, 10[$</th>
+                                    <th>$10$</th>
+                                    <th>$]10, \\infty[$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$+$</td>
+                                    <td>—</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td>—</td>
+                                    <td>$\\nearrow$</td>
+                                    <td>nincs sz.é.</td>
+                                    <td>$\\nearrow$</td>
+                                    <td><strong>lok. max. ($0{,}00216$)</strong></td>
+                                    <td>$\\searrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>[15p.] Az $f$ függvény szigorúan monoton csökkenő a $[10, \\infty[$ intervallumon. Az $f$ függvény szigorúan monoton növő a $]-\\infty, 0[$ és a $]0, 10]$ intervallumokon <em>(megjegyzés: a megoldókulcs szövegében a $]0, 10]$ helyett elgépelésből $]0, 4]$ szerepel, a táblázatban helyesen $10$-ig nő)</em>. Lokális maximuma van a $10$-ben ($f(10) = \\frac{6^3}{10^5} = 0{,}00216$).</p>
+                    <p>[5p.] Globális minimuma és maximuma nincs, mert $\\lim_{x \\to 0^\\pm} \\frac{(x - 4)^3}{x^5} = \\mp\\infty$.</p>
+                `
+            },
+            {
+                id: "2021-zh2-a-4",
+                year: "2021",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, α-variáns, 4. feladat (2021. nov. 18.)",
+                points: "22 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozza meg a legbővebb intervallumokat, ahol az $f(x) = (x - 4)^3(x + 3)^2$ függvény monoton! Mely pontokban veszi fel a függvény maximumát, illetve minimumát a $[-1, 1]$ intervallumon?</p>
+                `,
+                solutionHtml: `
+                    <p>$D_f = \\mathbb{R}$, [6p.]</p>
+                    $$f'(x) = 3(x - 4)^2(x + 3)^2 + 2(x - 4)^3(x + 3) = (x - 4)^2(x + 3)(5x + 1) = 0$$
+                    <p>Zérushelyek: $x = -3$, $x = -\\frac{1}{5}$, $x = 4$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, -3)$</th>
+                                    <th>$-3$</th>
+                                    <th>$(-3, -\\frac{1}{5})$</th>
+                                    <th>$-\\frac{1}{5}$</th>
+                                    <th>$(-\\frac{1}{5}, 4)$</th>
+                                    <th>$4$</th>
+                                    <th>$(4, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td><strong>lok. max.</strong></td>
+                                    <td>$\\searrow$</td>
+                                    <td><strong>lok. min.</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td>nincs sz.é.</td>
+                                    <td>$\\nearrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>[8p.] Tehát a függvény monoton nő a $(-\\infty, -3]$ és a $\\left[-\\frac{1}{5}, \\infty\\right)$ intervallumon, és monoton csökken a $\\left[-3, -\\frac{1}{5}\\right]$ intervallumon.</p>
+                    <p>[8p.] A $[-1, 1]$ korlátos, zárt intervallumon az egyetlen belső lokális szélsőértékhely $x = -\\frac{1}{5}$, ahol lokális (és így abszolút) <strong>minimuma</strong> van. A végpontokban: $f(-1) = (-5)^3 \\cdot 2^2 = -500 < f(1) = (-3)^3 \\cdot 4^2 = -432$, tehát a <strong>maximumot az $x = 1$ pontban</strong> veszi fel.</p>
+                `
+            },
+            {
+                id: "2021-zh2-b-4",
+                year: "2021",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, β-variáns, 4. feladat (2021. nov. 18.)",
+                points: "22 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozza meg a legbővebb intervallumokat, ahol az $f(x) = (x - 5)^2(x + 2)^3$ függvény monoton! Mely pontokban veszi fel a függvény maximumát, illetve minimumát a $[1, 3]$ intervallumon?</p>
+                `,
+                solutionHtml: `
+                    <p>$D_f = \\mathbb{R}$, [6p.]</p>
+                    $$f'(x) = 2(x - 5)(x + 2)^3 + 3(x - 5)^2(x + 2)^2 = (x - 5)(x + 2)^2(5x - 11) = 0$$
+                    <p>Zérushelyek: $x = -2$, $x = \\frac{11}{5}$, $x = 5$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, -2)$</th>
+                                    <th>$-2$</th>
+                                    <th>$(-2, \\frac{11}{5})$</th>
+                                    <th>$\\frac{11}{5}$</th>
+                                    <th>$(\\frac{11}{5}, 5)$</th>
+                                    <th>$5$</th>
+                                    <th>$(5, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td>nincs sz.é.</td>
+                                    <td>$\\nearrow$</td>
+                                    <td><strong>lok. max.</strong></td>
+                                    <td>$\\searrow$</td>
+                                    <td><strong>lok. min.</strong></td>
+                                    <td>$\\nearrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>[8p.] Tehát a függvény monoton nő a $\\left(-\\infty, \\frac{11}{5}\\right]$ és a $[5, \\infty)$ intervallumon, és monoton csökken a $\\left[\\frac{11}{5}, 5\\right]$ intervallumon.</p>
+                    <p>[8p.] A $[1, 3]$ intervallumon belül az $x = \\frac{11}{5}$ pontban van lokális maximumhely, így a <strong>maximumot az $x = \\frac{11}{5}$ pontban</strong> veszi fel. A végpontokban: $f(1) = 16 \\cdot 27 = 432 < f(3) = 4 \\cdot 125 = 500$, tehát a <strong>minimumot az $x = 1$ pontban</strong> veszi fel.</p>
+                `
+            },
+            {
+                id: "2021-pzh2-a-4",
+                year: "2021",
+                type: "Pót-ZH",
+                title: "2. pót-ZH, α-variáns, 4. feladat (2021. nov. 30.)",
+                points: "18 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozza meg a legbővebb intervallumokat, ahol az $f(x) = e^{-2x^2 + 5x - 3}$ függvény konvex, illetve konkáv! Hol vannak a függvény inflexiós pontjai?</p>
+                `,
+                solutionHtml: `
+                    <p>$D_f = \\mathbb{R}$, [6p.]</p>
+                    $$f''(x) = \\left(e^{-2x^2 + 5x - 3}(-4x + 5)\\right)' = e^{-2x^2 + 5x - 3}\\left((-4x + 5)^2 - 4\\right)$$
+                    <p>$f''(x) = 0 \\iff (-4x + 5)^2 = 4 \\iff x = \\frac{3}{4}$ vagy $x = \\frac{7}{4}$ [4p.].</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, \\frac{3}{4})$</th>
+                                    <th>$\\frac{3}{4}$</th>
+                                    <th>$(\\frac{3}{4}, \\frac{7}{4})$</th>
+                                    <th>$\\frac{7}{4}$</th>
+                                    <th>$(\\frac{7}{4}, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td><strong>infl. p.</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. p.</strong></td>
+                                    <td>$\\cup$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>[8p.] Tehát a függvény konvex a $\\left(-\\infty, \\frac{3}{4}\\right]$ és a $\\left[\\frac{7}{4}, \\infty\\right)$ intervallumon, konkáv a $\\left[\\frac{3}{4}, \\frac{7}{4}\\right]$ intervallumon, és az $x = \\frac{3}{4}$, $x = \\frac{7}{4}$ pontokban inflexiós pontja van.</p>
+                `
+            },
+            {
+                id: "2021-pzh2-b-4",
+                year: "2021",
+                type: "Pót-ZH",
+                title: "2. pót-ZH, β-variáns, 4. feladat (2021. nov. 30.)",
+                points: "18 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozza meg a legbővebb intervallumokat, ahol az $f(x) = e^{-2x^2 - 3x + 4}$ függvény konvex, illetve konkáv! Hol vannak a függvény inflexiós pontjai?</p>
+                `,
+                solutionHtml: `
+                    <p>$D_f = \\mathbb{R}$, [6p.]</p>
+                    $$f''(x) = \\left(e^{-2x^2 - 3x + 4}(-4x - 3)\\right)' = e^{-2x^2 - 3x + 4}\\left((-4x - 3)^2 - 4\\right)$$
+                    <p>$f''(x) = 0 \\iff (-4x - 3)^2 = 4 \\iff x = -\\frac{5}{4}$ vagy $x = -\\frac{1}{4}$ [4p.].</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, -\\frac{5}{4})$</th>
+                                    <th>$-\\frac{5}{4}$</th>
+                                    <th>$(-\\frac{5}{4}, -\\frac{1}{4})$</th>
+                                    <th>$-\\frac{1}{4}$</th>
+                                    <th>$(-\\frac{1}{4}, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td><strong>infl. p.</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. p.</strong></td>
+                                    <td>$\\cup$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>[8p.] Tehát a függvény konvex a $\\left(-\\infty, -\\frac{5}{4}\\right]$ és a $\\left[-\\frac{1}{4}, \\infty\\right)$ intervallumon, konkáv a $\\left[-\\frac{5}{4}, -\\frac{1}{4}\\right]$ intervallumon, és az $x = -\\frac{5}{4}$, $x = -\\frac{1}{4}$ pontokban inflexiós pontja van.</p>
+                `
+            },
+
+            // ==========================================
+            // FELADATGYŰJTEMÉNY (4.6. ÉS 4.7. FEJEZET)
+            // ==========================================
+            {
+                id: "gyujt-4-27",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 4.6. fejezet, 27. feladat",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = (x - 3)^3(x + 5)^4$</p>
+                    <p><strong>(a)</strong> Adja meg azokat a legbővebb intervallumokat, melyeken a függvény szigorúan monoton!</p>
+                    <p><strong>(b)</strong> Hol van lokális szélsőértéke?</p>
+                `,
+                solutionHtml: `
+                    $$f'(x) = 3(x - 3)^2(x + 5)^4 + (x - 3)^3 \\cdot 4(x + 5)^3 = (x - 3)^2(x + 5)^3(7x + 3)$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, -5)$</th>
+                                    <th>$-5$</th>
+                                    <th>$(-5, -\\frac{3}{7})$</th>
+                                    <th>$-\\frac{3}{7}$</th>
+                                    <th>$(-\\frac{3}{7}, 3)$</th>
+                                    <th>$3$</th>
+                                    <th>$(3, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td><strong>lok. max.</strong></td>
+                                    <td>$\\searrow$</td>
+                                    <td><strong>lok. min.</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td>nincs sz.é.</td>
+                                    <td>$\\nearrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p><strong>(a)</strong> Tehát $f$ szigorúan monoton nő: $(-\\infty, -5]$ és $\\left[-\\frac{3}{7}, \\infty\\right)$ intervallumokon, és szigorúan monoton csökken: $\\left[-5, -\\frac{3}{7}\\right]$-en.</p>
+                    <p><strong>(b)</strong> $x = -5$-ben lokális maximum van, mert $f$ növekvőből csökkenőbe megy át. $x = -\\frac{3}{7}$-ben lokális minimum van, mert $f$ csökkenőből növekvőbe változik.</p>
+                `
+            },
+            {
+                id: "gyujt-4-28",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 4.6. fejezet, 28. feladat",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = \\ln(x^2 + 2x + 2)$</p>
+                    <p>Keresse meg azokat az intervallumokat, melyeken a függvény monoton nő, illetve monoton csökken; alulról konvex, alulról konkáv.</p>
+                `,
+                solutionHtml: `
+                    <p>$f(x) = \\ln(x^2 + 2x + 2) = \\ln((x + 1)^2 + 1) \\implies D_f = \\mathbb{R}$</p>
+                    $$f'(x) = \\frac{2x + 2}{x^2 + 2x + 2}$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, -1)$</th>
+                                    <th>$-1$</th>
+                                    <th>$(-1, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\searrow$</td>
+                                    <td><strong>lok. min. ($0$)</strong></td>
+                                    <td>$\\nearrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Tehát $f$ (szigorúan) monoton csökken $(-\\infty, -1]$-en és (szigorúan) monoton nő $[-1, \\infty)$-en.</p>
+                    $$f''(x) = \\frac{2(x^2 + 2x + 2) - (2x + 2)(2x + 2)}{(x^2 + 2x + 2)^2} = \\frac{-2x(x + 2)}{(x^2 + 2x + 2)^2}$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, -2)$</th>
+                                    <th>$-2$</th>
+                                    <th>$(-2, 0)$</th>
+                                    <th>$0$</th>
+                                    <th>$(0, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. pont</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td><strong>infl. pont</strong></td>
+                                    <td>$\\cap$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Konkáv a $(-\\infty, -2]$ és $[0, \\infty)$ intervallumokon, konvex a $[-2, 0]$ intervallumon.</p>
+                `
+            },
+            {
+                id: "gyujt-4-29",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 4.6. fejezet, 29. feladat",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = x e^{-3x}$</p>
+                    <p>Hol monoton növő, illetve csökkenő az $f$ függvény? Hol van lokális szélsőértéke?</p>
+                `,
+                solutionHtml: `
+                    <p>$D_f = \\mathbb{R}$</p>
+                    $$f'(x) = 1 \\cdot e^{-3x} + x e^{-3x}(-3) = (1 - 3x)e^{-3x} = 0 \\iff x = \\frac{1}{3}$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$\\left(-\\infty, \\frac{1}{3}\\right)$</th>
+                                    <th>$\\frac{1}{3}$</th>
+                                    <th>$\\left(\\frac{1}{3}, \\infty\\right)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td><strong>lok. max. $\\left(\\frac{1}{3}e^{-1}\\right)$</strong></td>
+                                    <td>$\\searrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Monoton növő a $\\left(-\\infty, \\frac{1}{3}\\right]$ intervallumon, monoton csökkenő a $\\left[\\frac{1}{3}, \\infty\\right)$ intervallumon. Lokális maximuma van $x = \\frac{1}{3}$-ban, értéke $f\\left(\\frac{1}{3}\\right) = \\frac{1}{3}e^{-1}$.</p>
+                `
+            },
+            {
+                id: "gyujt-4-30",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 4.6. fejezet, 30. feladat",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = 2x^6 - 15x^5 + 20x^4$</p>
+                    <p>Hol konvex, hol konkáv a függvény? Hol van inflexiós pontja?</p>
+                `,
+                solutionHtml: `
+                    $$f'(x) = 12x^5 - 75x^4 + 80x^3$$
+                    $$f''(x) = 60x^4 - 300x^3 + 240x^2 = 60x^2(x^2 - 5x + 4) = 60x^2(x - 1)(x - 4)$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, 0)$</th>
+                                    <th>$0$</th>
+                                    <th>$(0, 1)$</th>
+                                    <th>$1$</th>
+                                    <th>$(1, 4)$</th>
+                                    <th>$4$</th>
+                                    <th>$(4, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td>$\\cup$</td>
+                                    <td>$\\cup$</td>
+                                    <td><strong>infl. p. ($7$)</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. p. ($-512$)</strong></td>
+                                    <td>$\\cup$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Konvex a $(-\\infty, 1]$ és $[4, \\infty)$ intervallumokon, konkáv az $[1, 4]$ intervallumon. Inflexiós pontjai: $x = 1$ és $x = 4$ ($x = 0$-ban nincs előjelváltás).</p>
+                `
+            },
+            {
+                id: "gyujt-4-31",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 4.6. fejezet, 31. feladat",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = x e^{-x^2}$</p>
+                    <p>Keresse meg azokat az intervallumokat, amelyeken az $f$ függvény konvex, illetve konkáv! Hol van inflexiója az $f$ függvénynek?</p>
+                `,
+                solutionHtml: `
+                    $$f'(x) = e^{-x^2} + x e^{-x^2}(-2x) = e^{-x^2} - 2x^2 e^{-x^2}$$
+                    $$f''(x) = e^{-x^2}(-2x) - 4x e^{-x^2} - 2x^2 e^{-x^2}(-2x) = e^{-x^2}(4x^3 - 6x) = e^{-x^2} \\cdot 2x(2x^2 - 3)$$
+                    <p>Zérushelyek: $x = -\\sqrt{\\frac{3}{2}}$, $x = 0$, $x = \\sqrt{\\frac{3}{2}}$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$\\left(-\\infty, -\\sqrt{\\frac{3}{2}}\\right)$</th>
+                                    <th>$-\\sqrt{\\frac{3}{2}}$</th>
+                                    <th>$\\left(-\\sqrt{\\frac{3}{2}}, 0\\right)$</th>
+                                    <th>$0$</th>
+                                    <th>$\\left(0, \\sqrt{\\frac{3}{2}}\\right)$</th>
+                                    <th>$\\sqrt{\\frac{3}{2}}$</th>
+                                    <th>$\\left(\\sqrt{\\frac{3}{2}}, \\infty\\right)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. p.</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td><strong>infl. p.</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. p.</strong></td>
+                                    <td>$\\cup$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                id: "gyujt-4-32",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 4.6. fejezet, 32. feladat",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Hol konvex, hol konkáv az $f(x) = x^2 \\ln(e x)$ függvény? Van-e inflexiós pontja?</p>
+                `,
+                solutionHtml: `
+                    <p>$D_f = (0, \\infty)$</p>
+                    $$f'(x) = 2x \\ln(ex) + x^2 \\frac{1}{ex} e = 2x \\ln(ex) + x$$
+                    $$f''(x) = 2 \\ln(ex) + 2x \\frac{1}{ex} e + 1 = 2 \\ln(ex) + 3 = 0 \\implies \\ln(ex) = -\\frac{3}{2} \\implies ex = e^{-3/2} \\implies x = e^{-5/2}$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(0, e^{-5/2})$</th>
+                                    <th>$e^{-5/2}$</th>
+                                    <th>$(e^{-5/2}, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. p.</strong></td>
+                                    <td>$\\cup$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Konkáv a $(0, e^{-5/2}]$ intervallumon, konvex a $[e^{-5/2}, \\infty)$ intervallumon. Inflexiós pontja van $x = e^{-5/2}$-ben.</p>
+                `
+            },
+            {
+                id: "gyujt-4-33",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 4.6. fejezet, 33. feladat",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Vizsgálja meg és vázlatosan ábrázolja az $f(x) = \\frac{\\ln(e x)}{x}$ függvényt! Konvex-konkáv tulajdonságot, inflexiót most ne vizsgáljon!</p>
+                `,
+                solutionHtml: `
+                    <p>$D_f = (0, \\infty)$</p>
+                    <p>Nullahely: $ex = 1 \\implies x = \\frac{1}{e}$.</p>
+                    <p>Határértékek: $\\lim_{x \\to +0} \\frac{\\ln(ex)}{x} = -\\infty$, $\\quad \\lim_{x \\to \\infty} \\frac{\\ln(ex)}{x} \\stackrel{\\text{LH}}{=} \\lim_{x \\to \\infty} \\frac{\\frac{1}{x}}{1} = 0$.</p>
+                    $$f'(x) = \\frac{x \\cdot \\frac{1}{x} - \\ln(ex)}{x^2} = \\frac{1 - \\ln(ex)}{x^2} = 0 \\implies \\ln(ex) = 1 \\implies x = 1 \\quad (f(1) = 1)$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(0, 1)$</th>
+                                    <th>$1$</th>
+                                    <th>$(1, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td><strong>lok. max. ($1$)</strong></td>
+                                    <td>$\\searrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                id: "gyujt-4-34",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 4.6. fejezet, 34. feladat",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Végezzen függvényvizsgálatot és vázlatosan ábrázolja a függvényt!</p>
+                    <p><strong>(a)</strong> $f(x) = x^3 \\cdot e^{-x}$</p>
+                    <p><strong>(b)</strong> $f(x) = \\frac{x^2 + x - 2}{x}$</p>
+                `,
+                solutionHtml: `
+                    <p><strong>(a)</strong> $f(x) = x^3 \\cdot e^{-x}$, $\\quad D_f = \\mathbb{R}$, nullahely: $x = 0$.</p>
+                    <p>$\\lim_{x \\to \\infty} x^3 e^{-x} \\stackrel{\\text{LH}}{=} 0$, $\\quad \\lim_{x \\to -\\infty} x^3 e^{-x} = -\\infty$. Nem páros, nem páratlan, nem periodikus.</p>
+                    $$f'(x) = 3x^2 e^{-x} - x^3 e^{-x} = x^2 e^{-x}(3 - x) = 0 \\iff x = 0 \\text{ vagy } x = 3$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, 0)$</th>
+                                    <th>$0$</th>
+                                    <th>$(0, 3)$</th>
+                                    <th>$3$</th>
+                                    <th>$(3, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td>nincs sz.é.</td>
+                                    <td>$\\nearrow$</td>
+                                    <td><strong>lok. max. $\\left(\\frac{27}{e^3}\\right)$</strong></td>
+                                    <td>$\\searrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    $$f''(x) = xe^{-x}(x^2 - 6x + 6) = 0 \\iff x = 0 \\text{ vagy } x = 3 \\pm \\sqrt{3}$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, 0)$</th>
+                                    <th>$0$</th>
+                                    <th>$(0, 3-\\sqrt{3})$</th>
+                                    <th>$3-\\sqrt{3}$</th>
+                                    <th>$(3-\\sqrt{3}, 3+\\sqrt{3})$</th>
+                                    <th>$3+\\sqrt{3}$</th>
+                                    <th>$(3+\\sqrt{3}, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. p.</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td><strong>infl. p.</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. p.</strong></td>
+                                    <td>$\\cup$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Értékkészlet: $R_f = \\left(-\\infty, \\frac{27}{e^3}\\right]$.</p>
+                    <hr>
+                    <p><strong>(b)</strong> $f(x) = \\frac{x^2 + x - 2}{x} = x + 1 - \\frac{2}{x} = \\frac{(x - 1)(x + 2)}{x}$, $\\quad D_f = \\mathbb{R} \\setminus \\{0\\}$.</p>
+                    <p>Határértékek: $\\lim_{x \\to +0} f(x) = -\\infty$, $\\quad \\lim_{x \\to -0} f(x) = +\\infty$, $\\quad \\lim_{x \\to \\pm\\infty} f(x) = \\pm\\infty$.</p>
+                    <p>Nullahelyek: $x = 1$, $x = -2$. Lineáris aszimptota: $y = x + 1$ (mivel $\\lim_{x \\to \\pm\\infty}(f(x) - (x + 1)) = 0$).</p>
+                    $$f'(x) = 1 + \\frac{2}{x^2} > 0 \\quad (x \\ne 0), \\qquad f''(x) = -\\frac{4}{x^3}$$
+                    <p>Minden értelmezési intervallumon szigorúan monoton nő, nincs szélsőértéke. $(-\\infty, 0)$-n konvex ($f'' > 0$), $(0, \\infty)$-en konkáv ($f'' < 0$), inflexiós pontja nincs.</p>
+                `
+            },
+            {
+                id: "gyujt-4-35",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 4.6. fejezet, 35. feladat",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Van-e lineáris aszimptotája az alábbi függvényeknek $+\\infty$-ben?</p>
+                    <p><strong>(a)</strong> $f(x) = 2x + x \\cdot \\sin \\frac{1}{x}$</p>
+                    <p><strong>(b)</strong> $f(x) = \\sqrt{4x^2 + 3x}$</p>
+                    <p><strong>(c)</strong> $f(x) = \\frac{2x^3 + 1}{x^2 + x - 3}$</p>
+                `,
+                solutionHtml: `
+                    <p><em>(AI által megoldott – a feladatgyűjteményben nincs kidolgozott megoldás.)</em></p>
+                    <p>Az $y = mx + b$ egyenes $+\\infty$-ben lineáris aszimptotája $f$-nek, ha $m = \\lim_{x \\to +\\infty} \\frac{f(x)}{x}$ és $b = \\lim_{x \\to +\\infty} (f(x) - mx)$ véges határértékek léteznek.</p>
+                    <p><strong>(a)</strong></p>
+                    $$m = \\lim_{x \\to +\\infty} \\left(2 + \\sin\\frac{1}{x}\\right) = 2 + 0 = 2$$
+                    $$b = \\lim_{x \\to +\\infty} \\left(x \\cdot \\sin\\frac{1}{x}\\right) = \\lim_{x \\to +\\infty} \\frac{\\sin\\frac{1}{x}}{\\frac{1}{x}} = 1$$
+                    <p>Van lineáris aszimptotája: $y = 2x + 1$.</p>
+                    <p><strong>(b)</strong></p>
+                    $$m = \\lim_{x \\to +\\infty} \\frac{\\sqrt{4x^2 + 3x}}{x} = \\lim_{x \\to +\\infty} \\sqrt{4 + \\frac{3}{x}} = 2$$
+                    $$b = \\lim_{x \\to +\\infty} \\left(\\sqrt{4x^2 + 3x} - 2x\\right) = \\lim_{x \\to +\\infty} \\frac{4x^2 + 3x - 4x^2}{\\sqrt{4x^2 + 3x} + 2x} = \\lim_{x \\to +\\infty} \\frac{3}{\\sqrt{4 + \\frac{3}{x}} + 2} = \\frac{3}{4}$$
+                    <p>Van lineáris aszimptotája: $y = 2x + \\frac{3}{4}$.</p>
+                    <p><strong>(c)</strong> Polinomosztással: $f(x) = 2x - 2 + \\frac{8x - 5}{x^2 + x - 3}$.</p>
+                    <p>Mivel $\\lim_{x \\to +\\infty} \\frac{8x - 5}{x^2 + x - 3} = 0$, van lineáris aszimptotája: $y = 2x - 2$.</p>
+                `
+            },
+            {
+                id: "gyujt-4-36",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 4.7. fejezet, 36. feladat",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = x^3 + \\frac{48}{x^2}$</p>
+                    <p><strong>(a)</strong> Végezzen függvényvizsgálatot és vázlatosan ábrázolja a függvényt!</p>
+                    <p><strong>(b)</strong> Beszélhetünk-e a függvény maximumáról illetve minimumáról az $[1, 3]$ intervallumon? Ha igen, akkor mennyi ezek értéke?</p>
+                `,
+                solutionHtml: `
+                    <p><strong>(a)</strong> $D_f = \\mathbb{R} \\setminus \\{0\\}$.</p>
+                    <p>Határértékek: $\\lim_{x \\to 0} \\left(x^3 + \\frac{48}{x^2}\\right) = +\\infty$, $\\quad \\lim_{x \\to \\infty} f(x) = +\\infty$, $\\quad \\lim_{x \\to -\\infty} f(x) = -\\infty$. Nem páros, nem páratlan, nem periodikus.</p>
+                    <p>Nullahely: $f(x) = \\frac{x^5 + 48}{x^2} = 0 \\implies x = \\sqrt[5]{-48}$.</p>
+                    $$f'(x) = 3x^2 - \\frac{96}{x^3} = \\frac{3(x^5 - 32)}{x^3} = 0 \\implies x = 2 \\quad (f(2) = 20)$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, 0)$</th>
+                                    <th>$0$</th>
+                                    <th>$(0, 2)$</th>
+                                    <th>$2$</th>
+                                    <th>$(2, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$+$</td>
+                                    <td>szak. h.</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td>—</td>
+                                    <td>$\\searrow$</td>
+                                    <td><strong>lok. min. ($20$)</strong></td>
+                                    <td>$\\nearrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    $$f''(x) = 6x + \\frac{288}{x^4} = \\frac{6(x^5 + 48)}{x^4} = 0 \\implies x = \\sqrt[5]{-48}$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, \\sqrt[5]{-48})$</th>
+                                    <th>$\\sqrt[5]{-48}$</th>
+                                    <th>$(\\sqrt[5]{-48}, 0)$</th>
+                                    <th>$0$</th>
+                                    <th>$(0, \\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>szak. h.</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. p. ($0$)</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td>—</td>
+                                    <td>$\\cup$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p><strong>(b)</strong> Mivel $f$ folytonos az $[1, 3]$ korlátos, zárt intervallumon, létezik minimuma és maximuma (Weierstrass II. tétele). A szóbajöhető pontok a belső lokális szélsőérték ($f(2) = 20$) és a végpontok ($f(1) = 49$, $f(3) = 27 + \\frac{48}{9} = 32\\frac{1}{3}$):</p>
+                    $$\\min_{x \\in [1, 3]} \\{f(x)\\} = f(2) = 20, \\qquad \\max_{x \\in [1, 3]} \\{f(x)\\} = f(1) = 49$$
+                `
+            },
+            {
+                id: "gyujt-4-37",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 4.7. fejezet, 37. feladat",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = x^2 e^{-3x}$</p>
+                    <p>Van-e minimuma, illetve maximuma az $f$ függvénynek a $[0, 1]$ intervallumon? (Indokoljon!) Ha igen, határozza meg!</p>
+                `,
+                solutionHtml: `
+                    <p><em>(A gyűjteményben csak a végeredmény szerepel, a részletes indoklást AI egészítette ki.)</em></p>
+                    <p>Mivel $f$ elemi függvények szorzataként folytonos a $[0, 1]$ korlátos, zárt intervallumon, Weierstrass II. tétele értelmében felveszi a minimumát és a maximumát is.</p>
+                    $$f'(x) = 2x e^{-3x} - 3x^2 e^{-3x} = x e^{-3x}(2 - 3x) = 0 \\iff x = 0 \\text{ vagy } x = \\frac{2}{3}$$
+                    <p>A szóba jövő pontok a $[0, 1]$ intervallumon (a belső kritikus pont és a végpontok):</p>
+                    <ul>
+                        <li>$f(0) = 0$</li>
+                        <li>$f\\left(\\frac{2}{3}\\right) = \\frac{4}{9} e^{-2} \\approx 0{,}0601$</li>
+                        <li>$f(1) = e^{-3} \\approx 0{,}0498$</li>
+                    </ul>
+                    <p>Mivel $\\frac{4}{9}e^{-2} > \\frac{1}{e} \\cdot e^{-2} = e^{-3}$ (hiszen $\\frac{4}{9} > \\frac{1}{e}$), ezért:</p>
+                    $$\\min_{x \\in [0, 1]} \\{f(x)\\} = f(0) = 0, \\qquad \\max_{x \\in [0, 1]} \\{f(x)\\} = f\\left(\\frac{2}{3}\\right) = \\frac{4}{9}e^{-2}$$
+                `
+            },
+
+            // ==========================================
+            // AI-GENERÁLT GYAKORLÓFELADATOK (10 DB, ZH SZINT)
+            // ==========================================
+            {
+                id: "ai-fv-1",
+                year: "AI",
+                type: "AI-generált",
+                title: "AI-gyakorló – 1. feladat (Monotonitás és konvexitás külön függvényeken)",
+                points: "15 + 20 = 35 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = \\frac{x^2}{x - 2}; \\quad D_f = \\mathbb{R} \\setminus \\{2\\} \\qquad g(x) = (x - 2)e^{-x}; \\quad D_g = \\mathbb{R}$</p>
+                    <p><strong>(a)</strong> Vizsgálja meg az $f$ függvényt monotonitás szempontjából! Határozza meg a legbővebb monotonitási intervallumokat, a lokális szélsőértékeket és azok típusát!</p>
+                    <p><strong>(b)</strong> Vizsgálja meg a $g$ függvényt konvexitás szempontjából! Határozza meg a legbővebb konvexitási/konkavitási intervallumokat és az inflexiós pontokat!</p>
+                `,
+                solutionHtml: `
+                    <p><strong>(a)</strong></p>
+                    $$f'(x) = \\frac{2x(x - 2) - x^2}{(x - 2)^2} = \\frac{x^2 - 4x}{(x - 2)^2} = \\frac{x(x - 4)}{(x - 2)^2}$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; 0$</th>
+                                    <th>$0$</th>
+                                    <th>$0 &lt; x &lt; 2$</th>
+                                    <th>$2$</th>
+                                    <th>$2 &lt; x &lt; 4$</th>
+                                    <th>$4$</th>
+                                    <th>$4 &lt; x$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'(x)$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>—</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f(x)$</strong></td>
+                                    <td>nő ($\\nearrow$)</td>
+                                    <td><strong>lok. max ($0$)</strong></td>
+                                    <td>csökken ($\\searrow$)</td>
+                                    <td>—</td>
+                                    <td>csökken ($\\searrow$)</td>
+                                    <td><strong>lok. min ($8$)</strong></td>
+                                    <td>nő ($\\nearrow$)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Legbővebb monoton növő intervallumok: $(-\\infty, 0]$ és $[4, +\\infty)$; monoton csökkenő: $[0, 2)$ és $(2, 4]$.</p>
+                    <p><strong>(b)</strong> $g'(x) = e^{-x} - (x - 2)e^{-x} = (3 - x)e^{-x}$, $\\quad g''(x) = -e^{-x} - (3 - x)e^{-x} = (x - 4)e^{-x} = 0 \\iff x = 4$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; 4$</th>
+                                    <th>$4$</th>
+                                    <th>$4 &lt; x$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$g''(x)$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$g(x)$</strong></td>
+                                    <td>konkáv ($\\cap$)</td>
+                                    <td><strong>infl. pont ($2e^{-4}$)</strong></td>
+                                    <td>konvex ($\\cup$)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                id: "ai-fv-2",
+                year: "AI",
+                type: "AI-generált",
+                title: "AI-gyakorló – 2. feladat (Teljes függvényvizsgálat polinomra)",
+                points: "7 + 10 + 10 + 8 = 35 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = x^4 - 8x^2, \\quad D_f = \\mathbb{R}$</p>
+                    <p>Végezzen teljes függvényvizsgálatot a fenti függvényen, azaz</p>
+                    <p><strong>(a)</strong> Határozza meg a függvény szimmetriáját, limeszét $\\pm\\infty$-ben és zérushelyeit!</p>
+                    <p><strong>(b)</strong> Határozza meg a legbővebb monotonitási intervallumokat és a lokális szélsőértékeket!</p>
+                    <p><strong>(c)</strong> Határozza meg a legbővebb konvexitási/konkavitási intervallumokat és az inflexiós pontokat!</p>
+                    <p><strong>(d)</strong> Határozza meg $f$ értékkészletét!</p>
+                `,
+                solutionHtml: `
+                    <p><strong>(a)</strong> $f(-x) = f(x)$, tehát $f$ <strong>páros</strong>. $\\lim_{x \\to \\pm\\infty} f(x) = +\\infty$.</p>
+                    <p>Zérushelyek: $f(x) = x^2(x^2 - 8) = 0 \\iff x = 0$ vagy $x = \\pm 2\\sqrt{2}$.</p>
+                    <p><strong>(b)</strong> $f'(x) = 4x^3 - 16x = 4x(x - 2)(x + 2) = 0 \\iff x \\in \\{-2, 0, 2\\}$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; -2$</th>
+                                    <th>$-2$</th>
+                                    <th>$-2 &lt; x &lt; 0$</th>
+                                    <th>$0$</th>
+                                    <th>$0 &lt; x &lt; 2$</th>
+                                    <th>$2$</th>
+                                    <th>$2 &lt; x$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\searrow$</td>
+                                    <td><strong>lok. min ($-16$)</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td><strong>lok. max ($0$)</strong></td>
+                                    <td>$\\searrow$</td>
+                                    <td><strong>lok. min ($-16$)</strong></td>
+                                    <td>$\\nearrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p><strong>(c)</strong> $f''(x) = 12x^2 - 16 = 4(3x^2 - 4) = 0 \\iff x = \\pm\\frac{2}{\\sqrt{3}}$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; -\\frac{2}{\\sqrt{3}}$</th>
+                                    <th>$-\\frac{2}{\\sqrt{3}}$</th>
+                                    <th>$-\\frac{2}{\\sqrt{3}} &lt; x &lt; \\frac{2}{\\sqrt{3}}$</th>
+                                    <th>$\\frac{2}{\\sqrt{3}}$</th>
+                                    <th>$\\frac{2}{\\sqrt{3}} &lt; x$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td><strong>infl. $\\left(-\\frac{80}{9}\\right)$</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. $\\left(-\\frac{80}{9}\\right)$</strong></td>
+                                    <td>$\\cup$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p><strong>(d)</strong> Mivel $f$ folytonos $\\mathbb{R}$-en, $\\lim_{x \\to \\pm\\infty} f(x) = +\\infty$, és abszolút minimuma $-16$, így $R_f = [-16, +\\infty)$.</p>
+                `
+            },
+            {
+                id: "ai-fv-3",
+                year: "AI",
+                type: "AI-generált",
+                title: "AI-gyakorló – 3. feladat (Teljes függvényvizsgálat racionális törtre)",
+                points: "7 + 10 + 10 + 8 = 35 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>$f(x) = \\frac{x^2 - 1}{x^2 + 1}, \\quad D_f = \\mathbb{R}$</p>
+                    <p>Végezzen teljes függvényvizsgálatot a fenti függvényen (szimmetria, zérushelyek, határértékek, monotonitás, szélsőértékek, konvexitás, inflexiós pontok, értékkészlet)!</p>
+                `,
+                solutionHtml: `
+                    <p><strong>(a)</strong> $f(-x) = f(x)$ (páros); zérushelyek: $x = \\pm 1$; $\\lim_{x \\to \\pm\\infty} f(x) = 1$ (vízszintes aszimptota: $y = 1$).</p>
+                    <p><strong>(b)</strong> $f'(x) = \\frac{2x(x^2 + 1) - (x^2 - 1)2x}{(x^2 + 1)^2} = \\frac{4x}{(x^2 + 1)^2} = 0 \\iff x = 0$.</p>
+                    <p>$(-\\infty, 0]$-n szigorúan monoton csökken, $[0, +\\infty)$-en szigorúan monoton nő. Lokális (és abszolút) minimuma van $x = 0$-ban: $f(0) = -1$.</p>
+                    <p><strong>(c)</strong> $f''(x) = \\frac{4(x^2 + 1)^2 - 4x \\cdot 2(x^2 + 1) \\cdot 2x}{(x^2 + 1)^4} = \\frac{4(1 - 3x^2)}{(x^2 + 1)^3} = 0 \\iff x = \\pm\\frac{1}{\\sqrt{3}}$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$x &lt; -\\frac{1}{\\sqrt{3}}$</th>
+                                    <th>$-\\frac{1}{\\sqrt{3}}$</th>
+                                    <th>$-\\frac{1}{\\sqrt{3}} &lt; x &lt; \\frac{1}{\\sqrt{3}}$</th>
+                                    <th>$\\frac{1}{\\sqrt{3}}$</th>
+                                    <th>$\\frac{1}{\\sqrt{3}} &lt; x$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. $\\left(-\\frac{1}{2}\\right)$</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td><strong>infl. $\\left(-\\frac{1}{2}\\right)$</strong></td>
+                                    <td>$\\cap$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p><strong>(d)</strong> Értékkészlet: $R_f = [-1, 1)$.</p>
+                `
+            },
+            {
+                id: "ai-fv-4",
+                year: "AI",
+                type: "AI-generált",
+                title: "AI-gyakorló – 4. feladat (Szigorú monotonitás, lokális és globális szélsőértékek)",
+                points: "25 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adja meg azokat a legbővebb intervallumokat, melyeken az</p>
+                    $$f(x) = \\frac{x^3 - 3x^2 + 4}{x^2}$$
+                    <p>függvény szigorúan monoton! Hol van lokális szélsőértéke? Van-e globális minimuma illetve maximuma?</p>
+                `,
+                solutionHtml: `
+                    <p>$D_f = \\mathbb{R} \\setminus \\{0\\}$. Átírva: $f(x) = x - 3 + \\frac{4}{x^2}$ [4p.].</p>
+                    $$f'(x) = 1 - \\frac{8}{x^3} = \\frac{x^3 - 8}{x^3} = 0 \\iff x = 2$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, 0)$</th>
+                                    <th>$0$</th>
+                                    <th>$(0, 2)$</th>
+                                    <th>$2$</th>
+                                    <th>$(2, +\\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$+$</td>
+                                    <td>—</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td>—</td>
+                                    <td>$\\searrow$</td>
+                                    <td><strong>lok. min. ($0$)</strong></td>
+                                    <td>$\\nearrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Szigorúan monoton nő: $(-\\infty, 0)$ és $[2, +\\infty)$ intervallumokon; szigorúan monoton csökken: $(0, 2]$ intervallumon [12p.].</p>
+                    <p>Lokális minimuma van $x = 2$-ben ($f(2) = 0$) [4p.].</p>
+                    <p>Mivel $\\lim_{x \\to \\pm\\infty} f(x) = \\pm\\infty$, ezért <strong>nincs sem globális minimuma, sem globális maximuma</strong> [5p.].</p>
+                `
+            },
+            {
+                id: "ai-fv-5",
+                year: "AI",
+                type: "AI-generált",
+                title: "AI-gyakorló – 5. feladat (Konvexitási intervallumok törtfüggvényre)",
+                points: "25 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adja meg a legbővebb intervallumo(ka)t, ahol az</p>
+                    $$f(x) = \\frac{x^3}{(x - 1)^3}$$
+                    <p>függvény konvex, illetve konkáv! Határozza meg az inflexiós pontjait is!</p>
+                `,
+                solutionHtml: `
+                    <p>$D_f = \\mathbb{R} \\setminus \\{1\\}$. Első és második derivált [10p.]:</p>
+                    $$f'(x) = 3\\left(\\frac{x}{x - 1}\\right)^2 \\cdot \\frac{-1}{(x - 1)^2} = \\frac{-3x^2}{(x - 1)^4}$$
+                    $$f''(x) = \\frac{-6x(x - 1)^4 - (-3x^2) \\cdot 4(x - 1)^3}{(x - 1)^8} = \\frac{6x^2 + 6x}{(x - 1)^5} = \\frac{6x(x + 1)}{(x - 1)^5}$$
+                    <p>$f''(x) = 0$ gyökei: $x_1 = -1$, $x_2 = 0$; szakadási hely: $x = 1$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, -1)$</th>
+                                    <th>$-1$</th>
+                                    <th>$(-1, 0)$</th>
+                                    <th>$0$</th>
+                                    <th>$(0, 1)$</th>
+                                    <th>$1$</th>
+                                    <th>$(1, +\\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>—</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. $\\left(\\frac{1}{8}\\right)$</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td><strong>infl. ($0$)</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td>—</td>
+                                    <td>$\\cup$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Konvex a $[-1, 0]$ és a $(1, +\\infty)$ intervallumokon; konkáv a $(-\\infty, -1]$ és a $[0, 1)$ intervallumokon. Inflexiós pontok: $\\left(-1, \\frac{1}{8}\\right)$ és $(0, 0)$ [15p.].</p>
+                `
+            },
+            {
+                id: "ai-fv-6",
+                year: "AI",
+                type: "AI-generált",
+                title: "AI-gyakorló – 6. feladat (Monotonitás és abszolút szélsőértékek zárt intervallumon)",
+                points: "22 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozza meg a legbővebb intervallumokat, ahol az $f(x) = (x - 2)^3(x + 1)^2$ függvény monoton! Mely pontokban veszi fel a függvény abszolút maximumát, illetve minimumát a $[-2, 3]$ intervallumon?</p>
+                `,
+                solutionHtml: `
+                    <p>$D_f = \\mathbb{R}$. Deriváltja [6p.]:</p>
+                    $$f'(x) = 3(x - 2)^2(x + 1)^2 + 2(x - 2)^3(x + 1) = (x - 2)^2(x + 1)(5x - 1) = 0$$
+                    <p>Gyökök: $x = -1$, $x = \\frac{1}{5}$, $x = 2$.</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, -1)$</th>
+                                    <th>$-1$</th>
+                                    <th>$\\left(-1, \\frac{1}{5}\\right)$</th>
+                                    <th>$\\frac{1}{5}$</th>
+                                    <th>$\\left(\\frac{1}{5}, 2\\right)$</th>
+                                    <th>$2$</th>
+                                    <th>$(2, +\\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td><strong>lok. max ($0$)</strong></td>
+                                    <td>$\\searrow$</td>
+                                    <td><strong>lok. min</strong></td>
+                                    <td>$\\nearrow$</td>
+                                    <td>nincs sz.é.</td>
+                                    <td>$\\nearrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Monoton nő a $(-\\infty, -1]$ és a $\\left[\\frac{1}{5}, +\\infty\\right)$ intervallumokon; monoton csökken a $\\left[-1, \\frac{1}{5}\\right]$ intervallumon [8p.].</p>
+                    <p>A $[-2, 3]$ zárt intervallumon a szóba jövő pontok (végpontok és belső kritikus pontok) [8p.]:</p>
+                    <ul>
+                        <li>$f(-2) = (-4)^3 \\cdot (-1)^2 = -64$</li>
+                        <li>$f(-1) = 0$, $\\quad f(2) = 0$</li>
+                        <li>$f\\left(\\frac{1}{5}\\right) = \\left(-\\frac{9}{5}\\right)^3 \\cdot \\left(\\frac{6}{5}\\right)^2 = -\\frac{26244}{3125} \\approx -8{,}40$</li>
+                        <li>$f(3) = 1^3 \\cdot 4^2 = 16$</li>
+                    </ul>
+                    <p>Tehát $\\min_{x \\in [-2, 3]} f(x) = f(-2) = -64$ és $\\max_{x \\in [-2, 3]} f(x) = f(3) = 16$.</p>
+                `
+            },
+            {
+                id: "ai-fv-7",
+                year: "AI",
+                type: "AI-generált",
+                title: "AI-gyakorló – 7. feladat (Logaritmikus függvény vizsgálata)",
+                points: "24 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Vizsgálja meg az $f(x) = x - 2\\ln(x + 1)$ függvényt a lehető legbővebb értelmezési tartományán (határértékek a tartomány szélein, monotonitás, lokális és globális szélsőértékek, konvexitás, értékkészlet)!</p>
+                `,
+                solutionHtml: `
+                    <p>Értelmezési tartomány: $x + 1 > 0 \\iff D_f = (-1, +\\infty)$ [2p.].</p>
+                    <p>Határértékek: $\\lim_{x \\to -1^+} f(x) = +\\infty$, $\\quad \\lim_{x \\to +\\infty} x\\left(1 - \\frac{2\\ln(x + 1)}{x}\\right) = +\\infty$ [4p.].</p>
+                    <p><strong>Monotonitás:</strong> $f'(x) = 1 - \\frac{2}{x + 1} = \\frac{x - 1}{x + 1} = 0 \\iff x = 1$ [8p.].</p>
+                    <p>$(-1, 1]$-en szigorúan monoton csökken, $[1, +\\infty)$-en szigorúan monoton nő. Lokális és egyben globális minimuma van $x = 1$-ben: $f(1) = 1 - 2\\ln 2$.</p>
+                    <p><strong>Konvexitás:</strong> $f''(x) = \\frac{2}{(x + 1)^2} > 0$ minden $x \\in (-1, +\\infty)$-re, tehát a teljes értelmezési tartományán szigorúan konvex, nincs inflexiós pontja [6p.].</p>
+                    <p><strong>Értékkészlet:</strong> $R_f = [1 - 2\\ln 2, +\\infty)$ [4p.].</p>
+                `
+            },
+            {
+                id: "ai-fv-8",
+                year: "AI",
+                type: "AI-generált",
+                title: "AI-gyakorló – 8. feladat (Lineáris aszimptoták ±∞-ben)",
+                points: "20 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozza meg az</p>
+                    $$f(x) = \\sqrt{4x^2 - 4x + 5}$$
+                    <p>függvény lineáris aszimptotáit $+\\infty$-ben és $-\\infty$-ben!</p>
+                `,
+                solutionHtml: `
+                    <p>Mivel $4x^2 - 4x + 5 = (2x - 1)^2 + 4 > 0$, így $D_f = \\mathbb{R}$ [2p.].</p>
+                    <p><strong>1. Aszimptota $+\\infty$-ben ($y = m_+ x + b_+$):</strong> [9p.]</p>
+                    $$m_+ = \\lim_{x \\to +\\infty} \\frac{\\sqrt{4x^2 - 4x + 5}}{x} = \\lim_{x \\to +\\infty} \\sqrt{4 - \\frac{4}{x} + \\frac{5}{x^2}} = 2$$
+                    $$b_+ = \\lim_{x \\to +\\infty} \\left(\\sqrt{4x^2 - 4x + 5} - 2x\\right) = \\lim_{x \\to +\\infty} \\frac{-4x + 5}{\\sqrt{4x^2 - 4x + 5} + 2x} = \\lim_{x \\to +\\infty} \\frac{-4 + \\frac{5}{x}}{\\sqrt{4 - \\frac{4}{x} + \\frac{5}{x^2}} + 2} = \\frac{-4}{4} = -1$$
+                    <p>Aszimptota $+\\infty$-ben: $\\mathbf{y = 2x - 1}$.</p>
+                    <p><strong>2. Aszimptota $-\\infty$-ben ($y = m_- x + b_-$):</strong> (ügyelve arra, hogy $x < 0$ esetén $\\sqrt{x^2} = |x| = -x$) [9p.]</p>
+                    $$m_- = \\lim_{x \\to -\\infty} \\frac{\\sqrt{4x^2 - 4x + 5}}{x} = \\lim_{x \\to -\\infty} \\frac{-x\\sqrt{4 - \\frac{4}{x} + \\frac{5}{x^2}}}{x} = -2$$
+                    $$b_- = \\lim_{x \\to -\\infty} \\left(\\sqrt{4x^2 - 4x + 5} + 2x\\right) = \\lim_{x \\to -\\infty} \\frac{-4x + 5}{\\sqrt{4x^2 - 4x + 5} - 2x} = \\lim_{x \\to -\\infty} \\frac{-4 + \\frac{5}{x}}{-\\sqrt{4 - \\frac{4}{x} + \\frac{5}{x^2}} - 2} = \\frac{-4}{-4} = 1$$
+                    <p>Aszimptota $-\\infty$-ben: $\\mathbf{y = -2x + 1}$.</p>
+                `
+            },
+            {
+                id: "ai-fv-9",
+                year: "AI",
+                type: "AI-generált",
+                title: "AI-gyakorló – 9. feladat (Exponenciális haranggörbe konvexitása)",
+                points: "18 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozza meg a legbővebb intervallumokat, ahol az $f(x) = e^{-x^2 + 4x - 3}$ függvény konvex, illetve konkáv! Hol vannak a függvény inflexiós pontjai?</p>
+                `,
+                solutionHtml: `
+                    <p>$D_f = \\mathbb{R}$. Első és második derivált [8p.]:</p>
+                    $$f'(x) = (-2x + 4)e^{-x^2 + 4x - 3}$$
+                    $$f''(x) = -2e^{-x^2 + 4x - 3} + (-2x + 4)^2 e^{-x^2 + 4x - 3} = \\left((2x - 4)^2 - 2\\right)e^{-x^2 + 4x - 3}$$
+                    <p>$f''(x) = 0 \\iff (2x - 4)^2 = 2 \\iff 2x - 4 = \\pm\\sqrt{2} \\iff x_1 = 2 - \\frac{\\sqrt{2}}{2}, \\; x_2 = 2 + \\frac{\\sqrt{2}}{2}$ [4p.].</p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$\\left(-\\infty, 2 - \\frac{\\sqrt{2}}{2}\\right)$</th>
+                                    <th>$2 - \\frac{\\sqrt{2}}{2}$</th>
+                                    <th>$\\left(2 - \\frac{\\sqrt{2}}{2}, 2 + \\frac{\\sqrt{2}}{2}\\right)$</th>
+                                    <th>$2 + \\frac{\\sqrt{2}}{2}$</th>
+                                    <th>$\\left(2 + \\frac{\\sqrt{2}}{2}, +\\infty\\right)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f''$</strong></td>
+                                    <td>$+$</td>
+                                    <td>$0$</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\cup$</td>
+                                    <td><strong>infl. ($\\sqrt{e}$)</strong></td>
+                                    <td>$\\cap$</td>
+                                    <td><strong>infl. ($\\sqrt{e}$)</strong></td>
+                                    <td>$\\cup$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Konvex a $\\left(-\\infty, 2 - \\frac{\\sqrt{2}}{2}\\right]$ és a $\\left[2 + \\frac{\\sqrt{2}}{2}, +\\infty\\right)$ intervallumokon; konkáv a $\\left[2 - \\frac{\\sqrt{2}}{2}, 2 + \\frac{\\sqrt{2}}{2}\\right]$ intervallumon [6p.].</p>
+                `
+            },
+            {
+                id: "ai-fv-10",
+                year: "AI",
+                type: "AI-generált",
+                title: "AI-gyakorló – 10. feladat (Exponenciális törtfüggvény vizsgálata)",
+                points: "24 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Vizsgálja meg az</p>
+                    $$f(x) = \\frac{e^x}{x - 1}$$
+                    <p>függvényt (értelmezési tartomány, határértékek, monotonitási intervallumok, lokális és globális szélsőértékek, konvexitás)!</p>
+                `,
+                solutionHtml: `
+                    <p>$D_f = \\mathbb{R} \\setminus \\{1\\}$. Határértékek: $\\lim_{x \\to -\\infty} f(x) = 0$, $\\quad \\lim_{x \\to +\\infty} f(x) = +\\infty$, $\\quad \\lim_{x \\to 1^\\pm} f(x) = \\pm\\infty$ [4p.].</p>
+                    <p><strong>Monotonitás:</strong> [10p.]</p>
+                    $$f'(x) = \\frac{e^x(x - 1) - e^x}{(x - 1)^2} = \\frac{e^x(x - 2)}{(x - 1)^2} = 0 \\iff x = 2$$
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>$x$</th>
+                                    <th>$(-\\infty, 1)$</th>
+                                    <th>$1$</th>
+                                    <th>$(1, 2)$</th>
+                                    <th>$2$</th>
+                                    <th>$(2, +\\infty)$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>$f'$</strong></td>
+                                    <td>$-$</td>
+                                    <td>—</td>
+                                    <td>$-$</td>
+                                    <td>$0$</td>
+                                    <td>$+$</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>$f$</strong></td>
+                                    <td>$\\searrow$</td>
+                                    <td>—</td>
+                                    <td>$\\searrow$</td>
+                                    <td><strong>lok. min. ($e^2$)</strong></td>
+                                    <td>$\\nearrow$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Szigorúan monoton csökken: $(-\\infty, 1)$ és $(1, 2]$; szigorúan monoton nő: $[2, +\\infty)$. Lokális minimum: $f(2) = e^2$. Globális szélsőértéke nincs.</p>
+                    <p><strong>Konvexitás:</strong> [10p.]</p>
+                    $$f''(x) = \\frac{e^x(x - 1)(x - 1)^2 - e^x(x - 2) \\cdot 2(x - 1)}{(x - 1)^4} = \\frac{e^x(x^2 - 4x + 5)}{(x - 1)^3}$$
+                    <p>Mivel $x^2 - 4x + 5 = (x - 2)^2 + 1 > 0$ és $e^x > 0$, a második derivált előjele megegyezik $(x - 1)$ előjelével: $(-\\infty, 1)$-en konkáv ($f'' < 0$), $(1, +\\infty)$-en konvex ($f'' > 0$), inflexiós pontja nincs.</p>
+                `
+            }
+        ];
+
+        const ALL_TYPES = ["Zárthelyi", "Pót-ZH", "Aláíráspótló ZH", "Feladatgyűjtemény", "AI-generált"];
+
+        let selectedTypes = new Set();
+        let currentMode = "list";
+        let currentRandomId = null;
+
+        function init() {
+            document.getElementById("total-count").textContent = PROBLEMS.length;
+            renderChips();
+            applyFilters();
+        }
+
+        function renderChips() {
+            const typeContainer = document.getElementById("filter-types");
+            typeContainer.innerHTML = "";
+            ALL_TYPES.forEach(type => {
+                const count = PROBLEMS.filter(p => p.type === type).length;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "chip" + (selectedTypes.has(type) ? " active" : "") + (count === 0 ? " disabled" : "");
+                btn.textContent = `${type} (${count})`;
+                btn.onclick = () => {
+                    if (selectedTypes.has(type)) selectedTypes.delete(type);
+                    else selectedTypes.add(type);
+                    renderChips();
+                    applyFilters();
+                };
+                typeContainer.appendChild(btn);
+            });
+        }
+
+        function getFilteredProblems() {
+            const hideImsc = document.getElementById("chk-hide-imsc").checked;
+            return PROBLEMS.filter(p => {
+                if (hideImsc && p.imsc) return false;
+                if (selectedTypes.size > 0 && !selectedTypes.has(p.type)) return false;
+                return true;
+            });
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            const btnList = document.getElementById("btn-list-mode");
+            const btnRand = document.getElementById("btn-random-mode");
+
+            if (mode === "list") {
+                btnList.classList.add("btn-active");
+                btnRand.classList.remove("btn-active");
+                applyFilters();
+            } else {
+                btnRand.classList.add("btn-active");
+                btnList.classList.remove("btn-active");
+                pickRandom();
+            }
+        }
+
+        function pickRandom() {
+            currentMode = "random";
+            document.getElementById("btn-random-mode").classList.add("btn-active");
+            document.getElementById("btn-list-mode").classList.remove("btn-active");
+
+            const pool = getFilteredProblems();
+            document.getElementById("visible-count").textContent = pool.length;
+
+            if (pool.length === 0) {
+                currentRandomId = null;
+                renderProblems([]);
+                return;
+            }
+
+            let chosen = pool[Math.floor(Math.random() * pool.length)];
+            if (pool.length > 1 && chosen.id === currentRandomId) {
+                chosen = pool[(pool.indexOf(chosen) + 1) % pool.length];
+            }
+            currentRandomId = chosen.id;
+            renderProblems([chosen]);
+        }
+
+        function applyFilters() {
+            const filtered = getFilteredProblems();
+            document.getElementById("visible-count").textContent = filtered.length;
+
+            if (currentMode === "list") {
+                renderProblems(filtered);
+            } else {
+                if (!filtered.some(p => p.id === currentRandomId)) {
+                    pickRandom();
+                } else {
+                    const current = filtered.find(p => p.id === currentRandomId);
+                    renderProblems([current]);
+                }
+            }
+        }
+
+        function resetFilters() {
+            selectedTypes.clear();
+            document.getElementById("chk-hide-imsc").checked = false;
+            currentMode = "list";
+            document.getElementById("btn-list-mode").classList.add("btn-active");
+            document.getElementById("btn-random-mode").classList.remove("btn-active");
+            renderChips();
+            applyFilters();
+        }
+
+        function renderProblems(list) {
+            const container = document.getElementById("problems-container");
+            if (list.length === 0) {
+                container.innerHTML = `<div class="empty-state">Nincs a beállított szűrőknek megfelelő feladat.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(p => `
+                <article class="problem-card">
+                    <div class="problem-header">
+                        <div class="problem-meta">
+                            <span class="badge">${p.year}</span>
+                            <span class="badge">${p.type}</span>
+                            ${p.imsc ? '<span class="badge badge-imsc">IMSC</span>' : ''}
+                            <span class="problem-title">${p.title}</span>
+                        </div>
+                        <span class="problem-points">${p.points}</span>
+                    </div>
+                    <div class="problem-body">
+                        ${p.statementHtml}
+                    </div>
+                    <div class="solution-wrapper">
+                        <details class="solution-details">
+                            <summary>Megoldás megtekintése</summary>
+                            <div class="solution-content">
+                                ${p.solutionHtml}
+                            </div>
+                        </details>
+                    </div>
+                </article>
+            `).join("");
+
+            if (window.renderMathInElement) {
+                renderMathInElement(container, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", init);
+    </script>
+</body>
+</html>
