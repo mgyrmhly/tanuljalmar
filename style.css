@@ -426,3 +426,29 @@ details.solution-details[open] summary {
 .solution-content li {
     margin-bottom: 6px;
 }
+
+/* IMSC szűrők elrendezése */
+.imsc-filters {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+/* Főoldali (összesített) véletlen feladat generátor */
+.random-section {
+    max-width: 880px;
+    margin: 28px auto;
+}
+
+.random-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.random-status {
+    font-size: 13px;
+    color: var(--text-muted);
+}
