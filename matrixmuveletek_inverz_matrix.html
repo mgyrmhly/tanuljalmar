@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mátrixműveletek és inverz mátrix</title>
+    <link rel="stylesheet" href="../../../style.css">
+    <!-- KaTeX a matematikai egyenletek pontos megjelenítéséhez -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="../bsz1_2zh.html" class="btn">← Vissza</a>
+    </div>
+
+    <div class="page-wrapper">
+        <h1>Mátrixműveletek és inverz mátrix</h1>
+        <p class="subtitle">Összesen <span id="total-count">0</span> feladat (ebből <span id="visible-count">0</span> megjelenítve)</p>
+
+        <!-- Szűrők -->
+        <div class="filter-box">
+            <div class="filter-header">
+                <span class="filter-title">Szűrés és gyakorlás</span>
+                <button type="button" class="btn btn-small" onclick="resetFilters()">Szűrők törlése</button>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">Megjelenés / típus szerint (ha nincs kijelölve: mind):</span>
+                <div class="chip-list" id="filter-types"></div>
+            </div>
+
+            <div class="filter-controls">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="chk-hide-imsc" onchange="applyFilters()">
+                    <span>IMSC feladatok elrejtése</span>
+                </label>
+
+                <div class="mode-buttons">
+                    <button type="button" id="btn-list-mode" class="btn btn-small btn-active" onclick="setMode('list')">Összes listázása</button>
+                    <button type="button" id="btn-random-mode" class="btn btn-small" onclick="pickRandom()">Véletlen feladat</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feladatok konténer -->
+        <div id="problems-container" class="problems-list"></div>
+    </div>
+
+    <script>
+        const PROBLEMS = [
+            // ==========================================
+            // 2024. ŐSZI FÉLÉV
+            // ==========================================
+            {
+                id: "2024-zh2-5",
+                year: "2024",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 5. feladat (Inverz mátrix és mátrixegyenlet)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az alábbi $A$ mátrix inverzét, majd oldjuk meg az $A \\cdot X - 2B = C$ mátrixegyenletet!</p>
+                    $$A = \\begin{pmatrix} 1 & 3 & 2 \\\\ 2 & 7 & 5 \\\\ 1 & 4 & 4 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 1 & 0 \\\\ -1 & 2 \\\\ 0 & 1 \\end{pmatrix}, \\qquad C = \\begin{pmatrix} 0 & 2 \\\\ 3 & -1 \\\\ 2 & 1 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el a Gauss–Jordan-eliminációt az $(A \\mid I)$ bővített mátrixon:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & 3 & 2 & 1 & 0 & 0 \\\\ 2 & 7 & 5 & 0 & 1 & 0 \\\\ 1 & 4 & 4 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 - 2R_1 \\\\ R_3 - R_1}} \\left(\\begin{array}{ccc|ccc} 1 & 3 & 2 & 1 & 0 & 0 \\\\ 0 & 1 & 1 & -2 & 1 & 0 \\\\ 0 & 1 & 2 & -1 & 0 & 1 \\end{array}\\right) \\xrightarrow{R_3 - R_2} \\left(\\begin{array}{ccc|ccc} 1 & 3 & 2 & 1 & 0 & 0 \\\\ 0 & 1 & 1 & -2 & 1 & 0 \\\\ 0 & 0 & 1 & 1 & -1 & 1 \\end{array}\\right)$$
+                    <p>Visszafelé eliminálva ($R_2 - R_3, \\; R_1 - 2R_3$, majd $R_1 - 3R_2$):</p>
+                    $$\\xrightarrow{\\substack{R_2 - R_3 \\\\ R_1 - 2R_3}} \\left(\\begin{array}{ccc|ccc} 1 & 3 & 0 & -1 & 2 & -2 \\\\ 0 & 1 & 0 & -3 & 2 & -1 \\\\ 0 & 0 & 1 & 1 & -1 & 1 \\end{array}\\right) \\xrightarrow{R_1 - 3R_2} \\left(\\begin{array}{ccc|ccc} 1 & 0 & 0 & 8 & -4 & 1 \\\\ 0 & 1 & 0 & -3 & 2 & -1 \\\\ 0 & 0 & 1 & 1 & -1 & 1 \\end{array}\\right)$$
+                    <p>Így $A^{-1} = \\begin{pmatrix} 8 & -4 & 1 \\\\ -3 & 2 & -1 \\\\ 1 & -1 & 1 \\end{pmatrix}$. Az egyenletet rendezve $A \\cdot X = 2B + C$, majd balról szorozva $A^{-1}$-gyel:</p>
+                    $$2B + C = \\begin{pmatrix} 2 & 0 \\\\ -2 & 4 \\\\ 0 & 2 \\end{pmatrix} + \\begin{pmatrix} 0 & 2 \\\\ 3 & -1 \\\\ 2 & 1 \\end{pmatrix} = \\begin{pmatrix} 2 & 2 \\\\ 1 & 3 \\\\ 2 & 3 \\end{pmatrix}$$
+                    $$X = A^{-1}(2B + C) = \\begin{pmatrix} 8 & -4 & 1 \\\\ -3 & 2 & -1 \\\\ 1 & -1 & 1 \\end{pmatrix} \\begin{pmatrix} 2 & 2 \\\\ 1 & 3 \\\\ 2 & 3 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 14 & 7 \\\\ -6 & -3 \\\\ 3 & 2 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "2024-pzh2-5",
+                year: "2024",
+                type: "Pót-ZH",
+                title: "2. pótZH, 5. feladat (Inverz mátrix és mátrixegyenlet)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az alábbi $A$ mátrix inverzét, majd oldjuk meg az $X \\cdot A + B = 2C$ mátrixegyenletet!</p>
+                    $$A = \\begin{pmatrix} 1 & -2 & 1 \\\\ -1 & 3 & -2 \\\\ 2 & -5 & 4 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 1 & 2 & -1 \\\\ 0 & -3 & 4 \\end{pmatrix}, \\qquad C = \\begin{pmatrix} 2 & 0 & 1 \\\\ 1 & -1 & 3 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Gauss–Jordan-elimináció az $(A \\mid I)$ mátrixon:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & -2 & 1 & 1 & 0 & 0 \\\\ -1 & 3 & -2 & 0 & 1 & 0 \\\\ 2 & -5 & 4 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 + R_1 \\\\ R_3 - 2R_1}} \\left(\\begin{array}{ccc|ccc} 1 & -2 & 1 & 1 & 0 & 0 \\\\ 0 & 1 & -1 & 1 & 1 & 0 \\\\ 0 & -1 & 2 & -2 & 0 & 1 \\end{array}\\right) \\xrightarrow{R_3 + R_2} \\left(\\begin{array}{ccc|ccc} 1 & -2 & 1 & 1 & 0 & 0 \\\\ 0 & 1 & -1 & 1 & 1 & 0 \\\\ 0 & 0 & 1 & -1 & 1 & 1 \\end{array}\\right)$$
+                    <p>Visszafelé ($R_2 + R_3, \\; R_1 - R_3$, majd $R_1 + 2R_2$):</p>
+                    $$\\xrightarrow{\\substack{R_2 + R_3 \\\\ R_1 - R_3}} \\left(\\begin{array}{ccc|ccc} 1 & -2 & 0 & 2 & -1 & -1 \\\\ 0 & 1 & 0 & 0 & 2 & 1 \\\\ 0 & 0 & 1 & -1 & 1 & 1 \\end{array}\\right) \\xrightarrow{R_1 + 2R_2} \\left(\\begin{array}{ccc|ccc} 1 & 0 & 0 & 2 & 3 & 1 \\\\ 0 & 1 & 0 & 0 & 2 & 1 \\\\ 0 & 0 & 1 & -1 & 1 & 1 \\end{array}\\right)$$
+                    <p>Tehát $A^{-1} = \\begin{pmatrix} 2 & 3 & 1 \\\\ 0 & 2 & 1 \\\\ -1 & 1 & 1 \\end{pmatrix}$. Az egyenlet átrendezve $X \\cdot A = 2C - B$:</p>
+                    $$2C - B = \\begin{pmatrix} 4 & 0 & 2 \\\\ 2 & -2 & 6 \\end{pmatrix} - \\begin{pmatrix} 1 & 2 & -1 \\\\ 0 & -3 & 4 \\end{pmatrix} = \\begin{pmatrix} 3 & -2 & 3 \\\\ 2 & 1 & 2 \\end{pmatrix}$$
+                    <p>Jobbról szorozva $A^{-1}$-gyel:</p>
+                    $$X = (2C - B)A^{-1} = \\begin{pmatrix} 3 & -2 & 3 \\\\ 2 & 1 & 2 \\end{pmatrix} \\begin{pmatrix} 2 & 3 & 1 \\\\ 0 & 2 & 1 \\\\ -1 & 1 & 1 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 3 & 8 & 4 \\\\ 2 & 10 & 5 \\end{pmatrix}}$$
+                `
+            },
+
+            // ==========================================
+            // 2023. ŐSZI FÉLÉV
+            // ==========================================
+            {
+                id: "2023-zh2-5",
+                year: "2023",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 5. feladat (Inverz mátrix és mátrixegyenlet)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az $A$ mátrix inverzét, majd oldjuk meg az $X \\cdot A - B = C$ mátrixegyenletet!</p>
+                    $$A = \\begin{pmatrix} 1 & 2 & 1 \\\\ 2 & 5 & 3 \\\\ 1 & 3 & 3 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 1 & 0 & -2 \\\\ 2 & -1 & 3 \\end{pmatrix}, \\qquad C = \\begin{pmatrix} 2 & 3 & 4 \\\\ -1 & 4 & 0 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Gauss–Jordan-elimináció az $(A \\mid I)$ mátrixon:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & 2 & 1 & 1 & 0 & 0 \\\\ 2 & 5 & 3 & 0 & 1 & 0 \\\\ 1 & 3 & 3 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 - 2R_1 \\\\ R_3 - R_1}} \\left(\\begin{array}{ccc|ccc} 1 & 2 & 1 & 1 & 0 & 0 \\\\ 0 & 1 & 1 & -2 & 1 & 0 \\\\ 0 & 1 & 2 & -1 & 0 & 1 \\end{array}\\right) \\xrightarrow{R_3 - R_2} \\left(\\begin{array}{ccc|ccc} 1 & 2 & 1 & 1 & 0 & 0 \\\\ 0 & 1 & 1 & -2 & 1 & 0 \\\\ 0 & 0 & 1 & 1 & -1 & 1 \\end{array}\\right)$$
+                    <p>Visszafelé ($R_2 - R_3, \\; R_1 - R_3$, majd $R_1 - 2R_2$):</p>
+                    $$\\xrightarrow{\\substack{R_2 - R_3 \\\\ R_1 - R_3}} \\left(\\begin{array}{ccc|ccc} 1 & 2 & 0 & 0 & 1 & -1 \\\\ 0 & 1 & 0 & -3 & 2 & -1 \\\\ 0 & 0 & 1 & 1 & -1 & 1 \\end{array}\\right) \\xrightarrow{R_1 - 2R_2} \\left(\\begin{array}{ccc|ccc} 1 & 0 & 0 & 6 & -3 & 1 \\\\ 0 & 1 & 0 & -3 & 2 & -1 \\\\ 0 & 0 & 1 & 1 & -1 & 1 \\end{array}\\right)$$
+                    <p>Tehát $A^{-1} = \\begin{pmatrix} 6 & -3 & 1 \\\\ -3 & 2 & -1 \\\\ 1 & -1 & 1 \\end{pmatrix}$. Az egyenletből $X \\cdot A = B + C$, ahol:</p>
+                    $$B + C = \\begin{pmatrix} 3 & 3 & 2 \\\\ 1 & 3 & 3 \\end{pmatrix}$$
+                    <p>Jobbról szorozva $A^{-1}$-gyel:</p>
+                    $$X = (B + C)A^{-1} = \\begin{pmatrix} 3 & 3 & 2 \\\\ 1 & 3 & 3 \\end{pmatrix} \\begin{pmatrix} 6 & -3 & 1 \\\\ -3 & 2 & -1 \\\\ 1 & -1 & 1 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 11 & -5 & 2 \\\\ 0 & 0 & 1 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "2023-pzh2-5",
+                year: "2023",
+                type: "Pót-ZH",
+                title: "2. pótZH, 5. feladat (Inverz mátrix számítása)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az alábbi mátrix inverzét!</p>
+                    $$A = \\begin{pmatrix} 2 & 1 & -1 \\\\ 1 & 1 & 0 \\\\ 3 & 2 & -1 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Írjuk fel az $(A \\mid I)$ mátrixot, cseréljük fel az $1.$ és $2.$ sort, majd elimináljunk:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & 1 & 0 & 0 & 1 & 0 \\\\ 2 & 1 & -1 & 1 & 0 & 0 \\\\ 3 & 2 & -1 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 - 2R_1 \\\\ R_3 - 3R_1}} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 0 & 0 & 1 & 0 \\\\ 0 & -1 & -1 & 1 & -2 & 0 \\\\ 0 & -1 & -1 & 0 & -3 & 1 \\end{array}\\right) \\xrightarrow{R_3 - R_2} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 0 & 0 & 1 & 0 \\\\ 0 & -1 & -1 & 1 & -2 & 0 \\\\ 0 & 0 & 0 & -1 & -1 & 1 \\end{array}\\right)$$
+                    <p>Mivel a bal oldalon csupa nulla sor keletkezett (az eredeti mátrixban a $3.$ sor az első két sor összege), $\\det(A) = 0$, így a mátrix <strong>nem invertálható</strong> (szinguláris).</p>
+                `
+            },
+            {
+                id: "2023-ppzh2-3",
+                year: "2023",
+                type: "Pótpót-ZH",
+                title: "2. pótpótZH, 3. feladat (Mátrixegyenlet)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az $A \\cdot X \\cdot B = C$ egyenletet az $X$ mátrixra, ha</p>
+                    $$A = \\begin{pmatrix} 2 & 3 \\\\ 1 & 2 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 3 & 4 \\\\ 2 & 3 \\end{pmatrix}, \\qquad C = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}!$$
+                `,
+                solutionHtml: `
+                    <p>Mindkét mátrix determinánsa $1$: $\\det(A) = 4 - 3 = 1, \\; \\det(B) = 9 - 8 = 1$, így a $2 \\times 2$-es inverzképlettel az inverzeik:</p>
+                    $$A^{-1} = \\begin{pmatrix} 2 & -3 \\\\ -1 & 2 \\end{pmatrix}, \\qquad B^{-1} = \\begin{pmatrix} 3 & -4 \\\\ -2 & 3 \\end{pmatrix}$$
+                    <p>Szorozzuk meg az egyenletet balról $A^{-1}$-gyel, jobbról pedig $B^{-1}$-gyel: $X = A^{-1} \\cdot C \\cdot B^{-1}$. Először számítsuk ki $A^{-1} \\cdot C$-t:</p>
+                    $$A^{-1} \\cdot C = \\begin{pmatrix} 2 & -3 \\\\ -1 & 2 \\end{pmatrix} \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix} = \\begin{pmatrix} 2 - 9 & 4 - 12 \\\\ -1 + 6 & -2 + 8 \\end{pmatrix} = \\begin{pmatrix} -7 & -8 \\\\ 5 & 6 \\end{pmatrix}$$
+                    <p>Majd szorozzuk jobbról $B^{-1}$-gyel:</p>
+                    $$X = \\begin{pmatrix} -7 & -8 \\\\ 5 & 6 \\end{pmatrix} \\begin{pmatrix} 3 & -4 \\\\ -2 & 3 \\end{pmatrix} = \\begin{pmatrix} -21 + 16 & 28 - 24 \\\\ 15 - 12 & -20 + 18 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} -5 & 4 \\\\ 3 & -2 \\end{pmatrix}}$$
+                `
+            },
+
+            // ==========================================
+            // 2022. ŐSZI FÉLÉV
+            // ==========================================
+            {
+                id: "2022-zh2-5",
+                year: "2022",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 5. feladat (Inverz mátrix és mátrixegyenlet)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az $A$ mátrix inverzét, majd oldjuk meg az $A \\cdot X + I = B$ mátrixegyenletet!</p>
+                    $$A = \\begin{pmatrix} 1 & -1 & 2 \\\\ 2 & -1 & 3 \\\\ -1 & 2 & -3 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 3 & 1 & 0 \\\\ 1 & 2 & -1 \\\\ 0 & 1 & 2 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el a Gauss–Jordan-eliminációt az $(A \\mid I)$ mátrixon:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & -1 & 2 & 1 & 0 & 0 \\\\ 2 & -1 & 3 & 0 & 1 & 0 \\\\ -1 & 2 & -3 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 - 2R_1 \\\\ R_3 + R_1}} \\left(\\begin{array}{ccc|ccc} 1 & -1 & 2 & 1 & 0 & 0 \\\\ 0 & 1 & -1 & -2 & 1 & 0 \\\\ 0 & 1 & -1 & 1 & 0 & 1 \\end{array}\\right) \\xrightarrow{R_3 - R_2} \\left(\\begin{array}{ccc|ccc} 1 & -1 & 2 & 1 & 0 & 0 \\\\ 0 & 1 & -1 & -2 & 1 & 0 \\\\ 0 & 0 & 0 & 3 & -1 & 1 \\end{array}\\right)$$
+                    <p>Mivel a bal oldalon egy csupa nulla sor jelent meg, az $A$ mátrix rangja kisebb $3$-nál ($\\det(A) = 0$), így <strong>$A$ nem invertálható</strong>.</p>
+                    <p>Az egyenletet átrendezve $A \\cdot X = B - I$, ahol:</p>
+                    $$B - I = \\begin{pmatrix} 2 & 1 & 0 \\\\ 1 & 1 & -1 \\\\ 0 & 1 & 1 \\end{pmatrix}$$
+                    <p>Mivel $A$ sorai között az $R_1 + R_3 = R_2$ összefüggés áll fenn, $A \\cdot X$ (és így $B - I$) sorai között is ennek kellene teljesülnie, de $(2, 1, 0) + (0, 1, 1) = (2, 2, 1) \\ne (1, 1, -1)$, ezért az egyenletnek <strong>nincs megoldása</strong>.</p>
+                `
+            },
+            {
+                id: "2022-pzh2-5",
+                year: "2022",
+                type: "Pót-ZH",
+                title: "2. pótZH, 5. feladat (Inverz mátrix számítása)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az alábbi mátrix inverzét!</p>
+                    $$A = \\begin{pmatrix} 1 & 2 & 3 \\\\ 2 & 5 & 7 \\\\ 3 & 7 & 11 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Gauss–Jordan-eliminációval:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & 2 & 3 & 1 & 0 & 0 \\\\ 2 & 5 & 7 & 0 & 1 & 0 \\\\ 3 & 7 & 11 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 - 2R_1 \\\\ R_3 - 3R_1}} \\left(\\begin{array}{ccc|ccc} 1 & 2 & 3 & 1 & 0 & 0 \\\\ 0 & 1 & 1 & -2 & 1 & 0 \\\\ 0 & 1 & 2 & -3 & 0 & 1 \\end{array}\\right) \\xrightarrow{R_3 - R_2} \\left(\\begin{array}{ccc|ccc} 1 & 2 & 3 & 1 & 0 & 0 \\\\ 0 & 1 & 1 & -2 & 1 & 0 \\\\ 0 & 0 & 1 & -1 & -1 & 1 \\end{array}\\right)$$
+                    <p>Visszafelé eliminálva ($R_2 - R_3, \\; R_1 - 3R_3$, majd $R_1 - 2R_2$):</p>
+                    $$\\xrightarrow{\\substack{R_2 - R_3 \\\\ R_1 - 3R_3}} \\left(\\begin{array}{ccc|ccc} 1 & 2 & 0 & 4 & 3 & -3 \\\\ 0 & 1 & 0 & -1 & 2 & -1 \\\\ 0 & 0 & 1 & -1 & -1 & 1 \\end{array}\\right) \\xrightarrow{R_1 - 2R_2} \\left(\\begin{array}{ccc|ccc} 1 & 0 & 0 & 6 & -1 & -1 \\\\ 0 & 1 & 0 & -1 & 2 & -1 \\\\ 0 & 0 & 1 & -1 & -1 & 1 \\end{array}\\right)$$
+                    <p>Tehát az inverz mátrix:</p>
+                    $$A^{-1} = \\mathbf{\\begin{pmatrix} 6 & -1 & -1 \\\\ -1 & 2 & -1 \\\\ -1 & -1 & 1 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "2022-ppzh2-3",
+                year: "2022",
+                type: "Pótpót-ZH",
+                title: "2. pótpótZH, 3. feladat (Mátrixhatványozás)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az $A^{100}$ mátrixot, ha</p>
+                    $$A = \\begin{pmatrix} 2 & 1 \\\\ -1 & 0 \\end{pmatrix}!$$
+                `,
+                solutionHtml: `
+                    <p>Számítsuk ki $A$ első néhány hatványát:</p>
+                    $$A^2 = \\begin{pmatrix} 2 & 1 \\\\ -1 & 0 \\end{pmatrix} \\begin{pmatrix} 2 & 1 \\\\ -1 & 0 \\end{pmatrix} = \\begin{pmatrix} 3 & 2 \\\\ -2 & -1 \\end{pmatrix}, \\qquad A^3 = \\begin{pmatrix} 3 & 2 \\\\ -2 & -1 \\end{pmatrix} \\begin{pmatrix} 2 & 1 \\\\ -1 & 0 \\end{pmatrix} = \\begin{pmatrix} 4 & 3 \\\\ -3 & -2 \\end{pmatrix}$$
+                    <p>Teljes indukcióval igazolható az általános képlet minden $n \\ge 1$ egészre:</p>
+                    $$A^n = \\begin{pmatrix} n+1 & n \\\\ -n & 1-n \\end{pmatrix}$$
+                    <p><em>(Indukciós lépés: $A^{n+1} = A^n \\cdot A = \\begin{pmatrix} n+1 & n \\\\ -n & 1-n \\end{pmatrix} \\begin{pmatrix} 2 & 1 \\\\ -1 & 0 \\end{pmatrix} = \\begin{pmatrix} 2n+2-n & n+1 \\\\ -2n-1+n & -n \\end{pmatrix} = \\begin{pmatrix} n+2 & n+1 \\\\ -(n+1) & -n \\end{pmatrix}$.)</em></p>
+                    <p>Behelyettesítve $n = 100$-at:</p>
+                    $$A^{100} = \\mathbf{\\begin{pmatrix} 101 & 100 \\\\ -100 & -99 \\end{pmatrix}}$$
+                `
+            },
+
+            // ==========================================
+            // 2021. ŐSZI FÉLÉV
+            // ==========================================
+            {
+                id: "2021-zh2-5",
+                year: "2021",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 5. feladat (Inverz mátrix és mátrixegyenlet)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az alábbi $A$ mátrix inverzét, majd oldjuk meg az $A \\cdot X = B$ mátrixegyenletet!</p>
+                    $$A = \\begin{pmatrix} 2 & 1 & 3 \\\\ 1 & 1 & 2 \\\\ 3 & 2 & 6 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 1 & -1 \\\\ 2 & 0 \\\\ 4 & 1 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Írjuk fel az $(A \\mid I)$ mátrixot, cseréljük fel az $1.$ és $2.$ sort, majd elimináljunk:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & 1 & 2 & 0 & 1 & 0 \\\\ 2 & 1 & 3 & 1 & 0 & 0 \\\\ 3 & 2 & 6 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 - 2R_1 \\\\ R_3 - 3R_1}} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 2 & 0 & 1 & 0 \\\\ 0 & -1 & -1 & 1 & -2 & 0 \\\\ 0 & -1 & 0 & 0 & -3 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_3 - R_2 \\\\ (-1)R_2}} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 2 & 0 & 1 & 0 \\\\ 0 & 1 & 1 & -1 & 2 & 0 \\\\ 0 & 0 & 1 & -1 & -1 & 1 \\end{array}\\right)$$
+                    <p>Visszafelé ($R_2 - R_3, \\; R_1 - 2R_3$, majd $R_1 - R_2$):</p>
+                    $$\\xrightarrow{\\substack{R_2 - R_3 \\\\ R_1 - 2R_3}} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 0 & 2 & 3 & -2 \\\\ 0 & 1 & 0 & 0 & 3 & -1 \\\\ 0 & 0 & 1 & -1 & -1 & 1 \\end{array}\\right) \\xrightarrow{R_1 - R_2} \\left(\\begin{array}{ccc|ccc} 1 & 0 & 0 & 2 & 0 & -1 \\\\ 0 & 1 & 0 & 0 & 3 & -1 \\\\ 0 & 0 & 1 & -1 & -1 & 1 \\end{array}\\right)$$
+                    <p>Így $A^{-1} = \\begin{pmatrix} 2 & 0 & -1 \\\\ 0 & 3 & -1 \\\\ -1 & -1 & 1 \\end{pmatrix}$. Balról szorozva $A^{-1}$-gyel:</p>
+                    $$X = A^{-1}B = \\begin{pmatrix} 2 & 0 & -1 \\\\ 0 & 3 & -1 \\\\ -1 & -1 & 1 \\end{pmatrix} \\begin{pmatrix} 1 & -1 \\\\ 2 & 0 \\\\ 4 & 1 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} -2 & -3 \\\\ 2 & -1 \\\\ 1 & 2 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "2021-pzh2-5",
+                year: "2021",
+                type: "Pót-ZH",
+                title: "2. pótZH, 5. feladat (Mátrixegyenlet)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az $X \\cdot A + B = C$ egyenletet az $X$ mátrixra, ha</p>
+                    $$A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 5 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 2 & -1 \\\\ 0 & 4 \\end{pmatrix}, \\qquad C = \\begin{pmatrix} 5 & 8 \\\\ 3 & 9 \\end{pmatrix}!$$
+                `,
+                solutionHtml: `
+                    <p>Rendezzük át az egyenletet: $X \\cdot A = C - B$, ahol:</p>
+                    $$C - B = \\begin{pmatrix} 5 - 2 & 8 - (-1) \\\\ 3 - 0 & 9 - 4 \\end{pmatrix} = \\begin{pmatrix} 3 & 9 \\\\ 3 & 5 \\end{pmatrix}$$
+                    <p>Határozzuk meg $A^{-1}$-et a $2 \\times 2$-es inverzképlettel ($\\det(A) = 1 \\cdot 5 - 2 \\cdot 3 = -1$):</p>
+                    $$A^{-1} = \\frac{1}{-1} \\begin{pmatrix} 5 & -2 \\\\ -3 & 1 \\end{pmatrix} = \\begin{pmatrix} -5 & 2 \\\\ 3 & -1 \\end{pmatrix}$$
+                    <p>Szorozzuk meg az egyenletet jobbról $A^{-1}$-gyel:</p>
+                    $$X = (C - B)A^{-1} = \\begin{pmatrix} 3 & 9 \\\\ 3 & 5 \\end{pmatrix} \\begin{pmatrix} -5 & 2 \\\\ 3 & -1 \\end{pmatrix} = \\begin{pmatrix} -15 + 27 & 6 - 9 \\\\ -15 + 15 & 6 - 5 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 12 & -3 \\\\ 0 & 1 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "2021-ppzh2-3",
+                year: "2021",
+                type: "Pótpót-ZH",
+                title: "2. pótpótZH, 3. feladat (Paraméteres invertálhatóság és inverz)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>A $p \\in \\mathbb{R}$ paraméter mely értékeire invertálható az alábbi $A_p$ mátrix, és $p = 1$ esetén mennyi az inverze?</p>
+                    $$A_p = \\begin{pmatrix} 1 & 2 & p \\\\ 2 & 5 & 3 \\\\ 1 & 3 & 2 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Számítsuk ki $\\det(A_p)$ értékét (pl. $R_2 - 2R_1$ és $R_3 - R_1$ után):</p>
+                    $$\\det(A_p) = \\begin{vmatrix} 1 & 2 & p \\\\ 0 & 1 & 3 - 2p \\\\ 0 & 1 & 2 - p \\end{vmatrix} = (2 - p) - (3 - 2p) = p - 1$$
+                    <p>A mátrix pontosan akkor invertálható, ha $\\det(A_p) \\ne 0$, vagyis <strong>$p \\ne 1$</strong>. Emiatt $p = 1$ esetén a mátrix <strong>nem invertálható</strong> (szinguláris), tehát nincs inverze.</p>
+                `
+            },
+
+            // ==========================================
+            // 2020. ŐSZI FÉLÉV
+            // ==========================================
+            {
+                id: "2020-zh2-4",
+                year: "2020",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 4. feladat (Inverz mátrix számítása)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg a következő mátrix inverzét, ha létezik!</p>
+                    $$A = \\begin{pmatrix} 1 & 2 & -1 \\\\ 2 & 5 & 0 \\\\ -1 & -1 & 4 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Írjuk fel az $(A \\mid I)$ bővített mátrixot, és végezzük el rajta a Gauss–Jordan-eliminációt:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & 2 & -1 & 1 & 0 & 0 \\\\ 2 & 5 & 0 & 0 & 1 & 0 \\\\ -1 & -1 & 4 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 - 2R_1 \\\\ R_3 + R_1}} \\left(\\begin{array}{ccc|ccc} 1 & 2 & -1 & 1 & 0 & 0 \\\\ 0 & 1 & 2 & -2 & 1 & 0 \\\\ 0 & 1 & 3 & 1 & 0 & 1 \\end{array}\\right) \\xrightarrow{R_3 - R_2} \\left(\\begin{array}{ccc|ccc} 1 & 2 & -1 & 1 & 0 & 0 \\\\ 0 & 1 & 2 & -2 & 1 & 0 \\\\ 0 & 0 & 1 & 3 & -1 & 1 \\end{array}\\right)$$
+                    <p>Visszafelé eliminálva ($R_2 - 2R_3, \\; R_1 + R_3$, majd $R_1 - 2R_2$):</p>
+                    $$\\xrightarrow{\\substack{R_2 - 2R_3 \\\\ R_1 + R_3}} \\left(\\begin{array}{ccc|ccc} 1 & 2 & 0 & 4 & -1 & 1 \\\\ 0 & 1 & 0 & -8 & 3 & -2 \\\\ 0 & 0 & 1 & 3 & -1 & 1 \\end{array}\\right) \\xrightarrow{R_1 - 2R_2} \\left(\\begin{array}{ccc|ccc} 1 & 0 & 0 & 20 & -7 & 5 \\\\ 0 & 1 & 0 & -8 & 3 & -2 \\\\ 0 & 0 & 1 & 3 & -1 & 1 \\end{array}\\right)$$
+                    <p>Tehát a mátrix invertálható, és az inverze:</p>
+                    $$A^{-1} = \\mathbf{\\begin{pmatrix} 20 & -7 & 5 \\\\ -8 & 3 & -2 \\\\ 3 & -1 & 1 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "2020-zh2-5",
+                year: "2020",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 5. feladat (Mátrixegyenlet megoldása)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az $A \\cdot X + B = C \\cdot X$ mátrixegyenletet az $X$ ismeretlen mátrixra, ha</p>
+                    $$A = \\begin{pmatrix} 3 & 1 \\\\ 2 & 4 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 1 & -2 \\\\ 3 & 5 \\end{pmatrix}, \\qquad C = \\begin{pmatrix} 2 & -1 \\\\ 1 & 2 \\end{pmatrix}!$$
+                `,
+                solutionHtml: `
+                    <p>Rendezzük át az egyenletet úgy, hogy az $X$-et tartalmazó tagok egy oldalra kerüljenek:</p>
+                    $$A \\cdot X - C \\cdot X = -B \\implies (A - C) \\cdot X = -B$$
+                    <p>Számítsuk ki az $(A - C)$ mátrixot és annak determinánsát:</p>
+                    $$A - C = \\begin{pmatrix} 3 - 2 & 1 - (-1) \\\\ 2 - 1 & 4 - 2 \\end{pmatrix} = \\begin{pmatrix} 1 & 2 \\\\ 1 & 2 \\end{pmatrix}$$
+                    <p>Mivel $\\det(A - C) = 1 \\cdot 2 - 2 \\cdot 1 = 0$, az $(A - C)$ mátrix szinguláris (nem invertálható).</p>
+                    <p>Vizsgáljuk meg az $(A - C)X = -B$ egyenletet soronként! Mivel $(A - C)$ első és második sora megegyezik, $(A - C)X$ első és második sorának is meg kell egyeznie bármilyen $X$ esetén. Ezzel szemben</p>
+                    $$-B = \\begin{pmatrix} -1 & 2 \\\\ -3 & -5 \\end{pmatrix}$$
+                    <p>amelynek két sora különböző, így az egyenletnek <strong>nincs megoldása</strong>.</p>
+                    <p><em>(Megjegyzés: a hivatalos megoldókulcsban módosított számokkal a végeredmény $X = \\begin{pmatrix} -2 & 3 \\\\ 1 & -1 \\end{pmatrix}$ volt.)</em></p>
+                `
+            },
+            {
+                id: "2020-pzh2-4",
+                year: "2020",
+                type: "Pót-ZH",
+                title: "2. pótZH, 4. feladat (Inverz mátrix és mátrixegyenlet)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az $A$ mátrix inverzét, majd oldjuk meg az $X \\cdot A = B$ egyenletet, ha</p>
+                    $$A = \\begin{pmatrix} 1 & 1 & 2 \\\\ 0 & 1 & 3 \\\\ 2 & 3 & 8 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 2 & 3 & 7 \\\\ -1 & 0 & 1 \\end{pmatrix}!$$
+                `,
+                solutionHtml: `
+                    <p>Először határozzuk meg $A^{-1}$-et Gauss–Jordan-eliminációval:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & 1 & 2 & 1 & 0 & 0 \\\\ 0 & 1 & 3 & 0 & 1 & 0 \\\\ 2 & 3 & 8 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{R_3 - 2R_1} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 2 & 1 & 0 & 0 \\\\ 0 & 1 & 3 & 0 & 1 & 0 \\\\ 0 & 1 & 4 & -2 & 0 & 1 \\end{array}\\right) \\xrightarrow{R_3 - R_2} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 2 & 1 & 0 & 0 \\\\ 0 & 1 & 3 & 0 & 1 & 0 \\\\ 0 & 0 & 1 & -2 & -1 & 1 \\end{array}\\right)$$
+                    <p>Visszafelé ($R_2 - 3R_3, \\; R_1 - 2R_3$, majd $R_1 - R_2$):</p>
+                    $$\\xrightarrow{\\substack{R_2 - 3R_3 \\\\ R_1 - 2R_3}} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 0 & 5 & 2 & -2 \\\\ 0 & 1 & 0 & 6 & 4 & -3 \\\\ 0 & 0 & 1 & -2 & -1 & 1 \\end{array}\\right) \\xrightarrow{R_1 - R_2} \\left(\\begin{array}{ccc|ccc} 1 & 0 & 0 & -1 & -2 & 1 \\\\ 0 & 1 & 0 & 6 & 4 & -3 \\\\ 0 & 0 & 1 & -2 & -1 & 1 \\end{array}\\right)$$
+                    <p>Tehát $A^{-1} = \\begin{pmatrix} -1 & -2 & 1 \\\\ 6 & 4 & -3 \\\\ -2 & -1 & 1 \\end{pmatrix}$. Az egyenletet jobbról szorozva $A^{-1}$-gyel:</p>
+                    $$X = B \\cdot A^{-1} = \\begin{pmatrix} 2 & 3 & 7 \\\\ -1 & 0 & 1 \\end{pmatrix} \\begin{pmatrix} -1 & -2 & 1 \\\\ 6 & 4 & -3 \\\\ -2 & -1 & 1 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 2 & 1 & 0 \\\\ -1 & 1 & 0 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "2020-ppzh2-2",
+                year: "2020",
+                type: "Pótpót-ZH",
+                title: "2. pótpótZH, 2. feladat (Mátrixhatványozás)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Számítsuk ki az $A^{2020}$ mátrixot, ha</p>
+                    $$A = \\begin{pmatrix} 1 & 2 \\\\ 0 & -1 \\end{pmatrix}!$$
+                `,
+                solutionHtml: `
+                    <p>Számítsuk ki az első néhány hatványt a szabályszerűség felismeréséhez:</p>
+                    $$A^2 = \\begin{pmatrix} 1 & 2 \\\\ 0 & -1 \\end{pmatrix} \\begin{pmatrix} 1 & 2 \\\\ 0 & -1 \\end{pmatrix} = \\begin{pmatrix} 1 \\cdot 1 + 2 \\cdot 0 & 1 \\cdot 2 + 2 \\cdot (-1) \\\\ 0 \\cdot 1 + (-1) \\cdot 0 & 0 \\cdot 2 + (-1) \\cdot (-1) \\end{pmatrix} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix} = I$$
+                    <p>Mivel $A^2 = I$ és $2020 = 2 \\cdot 1010$ páros szám:</p>
+                    $$A^{2020} = (A^2)^{1010} = I^{1010} = \\mathbf{\\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}}$$
+                `
+            },
+
+            // ==========================================
+            // FELADATGYŰJTEMÉNY (55–113. feladatokból)
+            // ==========================================
+            {
+                id: "gyujt-57",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "57. feladat (M0) – Inverzek szorzata",
+                points: "M0",
+                imsc: false,
+                statementHtml: `
+                    <p>Legyen $A = \\begin{pmatrix} 0 & 1 \\\\ 1 & 2 \\end{pmatrix}$ és $B = \\begin{pmatrix} 1 & 1 \\\\ 2 & 3 \\end{pmatrix}$. Határozzuk meg az $A^{-1}B^{-1}$ szorzatot!</p>
+                `,
+                solutionHtml: `
+                    <p>Egy $2 \\times 2$-es $M = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ mátrix inverze $M^{-1} = \\frac{1}{ad-bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$:</p>
+                    $$\\det(A) = 0 \\cdot 2 - 1 \\cdot 1 = -1 \\implies A^{-1} = \\frac{1}{-1}\\begin{pmatrix} 2 & -1 \\\\ -1 & 0 \\end{pmatrix} = \\begin{pmatrix} -2 & 1 \\\\ 1 & 0 \\end{pmatrix}$$
+                    $$\\det(B) = 1 \\cdot 3 - 1 \\cdot 2 = 1 \\implies B^{-1} = \\frac{1}{1}\\begin{pmatrix} 3 & -1 \\\\ -2 & 1 \\end{pmatrix} = \\begin{pmatrix} 3 & -1 \\\\ -2 & 1 \\end{pmatrix}$$
+                    <p>A keresett mátrixszorzat:</p>
+                    $$A^{-1}B^{-1} = \\begin{pmatrix} -2 & 1 \\\\ 1 & 0 \\end{pmatrix}\\begin{pmatrix} 3 & -1 \\\\ -2 & 1 \\end{pmatrix} = \\begin{pmatrix} -6 - 2 & 2 + 1 \\\\ 3 + 0 & -1 + 0 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} -8 & 3 \\\\ 3 & -1 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "gyujt-59",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "59. feladat (M1) – Blokkmátrix 1000. hatványa",
+                points: "M1",
+                imsc: false,
+                statementHtml: `
+                    <p>A $100 \\times 100$-as $A$ mátrix bal felső $50 \\times 50$-es részmátrixának minden eleme $6$, a jobb felső $50 \\times 50$-es részmátrix minden eleme $-4$, a bal alsó $50 \\times 50$-es részmátrix minden eleme $9$, végül a jobb alsó $50 \\times 50$-es részmátrix minden eleme $-6$. Határozzuk meg az $A^{1000}$ mátrixot!</p>
+                `,
+                solutionHtml: `
+                    <p>Jelölje $J$ az $50 \\times 50$-es, csupa $1$-esből álló mátrixot. Mivel minden sorában és oszlopában ötven darab $1$-es áll, ezért $J^2 = 50J$. Az $A$ blokkmátrix négyzete:</p>
+                    $$A^2 = \\begin{pmatrix} 6J & -4J \\\\ 9J & -6J \\end{pmatrix}\\begin{pmatrix} 6J & -4J \\\\ 9J & -6J \\end{pmatrix} = \\begin{pmatrix} 36J^2 - 36J^2 & -24J^2 + 24J^2 \\\\ 54J^2 - 54J^2 & -36J^2 + 36J^2 \\end{pmatrix} = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix} = 0$$
+                    <p>Mivel $A^2 = 0$, így $A^{1000} = (A^2)^{500} = \\mathbf{0}$ (a $100 \\times 100$-as nullmátrix).</p>
+                `
+            },
+            {
+                id: "gyujt-60",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "60. feladat (M1) – Mátrixszorzat és determináns",
+                points: "M1",
+                imsc: false,
+                statementHtml: `
+                    <p>A $4 \\times 4$-es $A$ és $B$ mátrixok elemei minden $1 \\le i, j \\le 4$ esetén:</p>
+                    $$a_{i,j} = \\begin{cases} i + j, & \\text{ha } j = 1, 2, \\\\ 9 - i - j, & \\text{ha } j = 3, 4; \\end{cases} \\qquad b_{i,j} = \\begin{cases} j, & \\text{ha } i = 1, 3, \\\\ 1 - j, & \\text{ha } i = 2, 4. \\end{cases}$$
+                    <ol type="a">
+                        <li>Határozzuk meg az $A \\cdot B$ mátrixot!</li>
+                        <li>Határozzuk meg a $B \\cdot A$ mátrix determinánsát!</li>
+                    </ol>
+                `,
+                solutionHtml: `
+                    <ol type="a">
+                        <li>Írjuk fel az $A$ és $B$ mátrixokat, majd végezzük el a szorzást:
+                        $$A \\cdot B = \\begin{pmatrix} 2 & 3 & 5 & 4 \\\\ 3 & 4 & 4 & 3 \\\\ 4 & 5 & 3 & 2 \\\\ 5 & 6 & 2 & 1 \\end{pmatrix} \\begin{pmatrix} 1 & 2 & 3 & 4 \\\\ 0 & -1 & -2 & -3 \\\\ 1 & 2 & 3 & 4 \\\\ 0 & -1 & -2 & -3 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 7 & 7 & 7 & 7 \\\\ 7 & 7 & 7 & 7 \\\\ 7 & 7 & 7 & 7 \\\\ 7 & 7 & 7 & 7 \\end{pmatrix}}$$
+                        </li>
+                        <li>A $B$ mátrix $1.$ és $3.$ sora megegyezik, ezért $\\det(B) = 0$. A szorzástétel alapján:
+                        $$\\det(B \\cdot A) = \\det(B) \\cdot \\det(A) = 0 \\cdot \\det(A) = \\mathbf{0}$$
+                        </li>
+                    </ol>
+                `
+            },
+            {
+                id: "gyujt-61",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "61. feladat (M1) – Hatványmátrix és determináns",
+                points: "M1",
+                imsc: false,
+                statementHtml: `
+                    <p>Döntsük el az alábbi állításokról, hogy teljesülnek-e tetszőleges $A$ négyzetes mátrixra! ($E$-vel jelöltük az egységmátrixot.)</p>
+                    <ol type="a">
+                        <li>Ha van olyan $k \\ge 1$ egész szám, amelyre $A^k = E$, akkor $\\det A = 1$ vagy $\\det A = -1$.</li>
+                        <li>Ha $\\det A = 1$ vagy $\\det A = -1$, akkor van olyan $k \\ge 1$ egész szám, amelyre $A^k = E$.</li>
+                    </ol>
+                `,
+                solutionHtml: `
+                    <ol type="a">
+                        <li><strong>Igaz.</strong> Mindkét oldal determinánsát véve $(\\det A)^k = \\det(A^k) = \\det(E) = 1$. Mivel a valós számok körében az $x^k = 1$ egyenlet megoldásai csak az $1$ és a $-1$, ezért $\\det A \\in \\{1, -1\\}$.</li>
+                        <li><strong>Hamis.</strong> Legyen például $A = \\begin{pmatrix} 2 & 0 \\\\ 0 & \\frac{1}{2} \\end{pmatrix}$. Ekkor $\\det A = 1$, de bármely $k \\ge 1$ esetén $A^k = \\begin{pmatrix} 2^k & 0 \\\\ 0 & 2^{-k} \\end{pmatrix} \\ne E$.</li>
+                    </ol>
+                `
+            },
+            {
+                id: "gyujt-62",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "62. feladat (SM2) – Valós mátrix 100. hatványa",
+                points: "SM2",
+                imsc: false,
+                statementHtml: `
+                    <p>Létezik-e olyan $2 \\times 2$-es valós $A$ mátrix, melyre</p>
+                    $$A^{100} = \\begin{pmatrix} 3 & 6 \\\\ 5 & 4 \\end{pmatrix}?$$
+                `,
+                solutionHtml: `
+                    <p><strong>Nem létezik.</strong> Ha lenne ilyen valós $A$ mátrix, akkor a determinánsok szorzástétele miatt:</p>
+                    $$(\\det A)^{100} = \\det(A^{100}) = 3 \\cdot 4 - 6 \\cdot 5 = 12 - 30 = -18$$
+                    <p>Ez lehetetlen, mert egy valós szám $100$-adik hatványa nem lehet negatív.</p>
+                `
+            },
+            {
+                id: "gyujt-63",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "63. feladat (SM2) – Racionális mátrix 100. hatványa",
+                points: "SM2",
+                imsc: false,
+                statementHtml: `
+                    <p>Létezik-e olyan $2 \\times 2$-es $A$ mátrix, melynek minden eleme racionális és melyre</p>
+                    $$A^{100} = \\begin{pmatrix} 3 & 6 \\\\ 5 & 11 \\end{pmatrix}?$$
+                `,
+                solutionHtml: `
+                    <p><strong>Nem létezik.</strong> Ha $A$ minden eleme racionális, akkor $\\det A \\in \\mathbb{Q}$ is racionális szám. Viszont a determinánsok szorzástétele szerint:</p>
+                    $$(\\det A)^{100} = \\det(A^{100}) = 3 \\cdot 11 - 6 \\cdot 5 = 33 - 30 = 3$$
+                    <p>Azonban $\\sqrt[100]{3}$ irracionális szám, így nincs olyan racionális $\\det A$, amelynek $100$-adik hatványa $3$ lenne.</p>
+                `
+            },
+            {
+                id: "gyujt-64",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "64. feladat (M1) – 3×3-as mátrix inverze",
+                points: "M1",
+                imsc: false,
+                statementHtml: `
+                    <p>Döntsük el, hogy létezik-e inverze az</p>
+                    $$A = \\begin{pmatrix} 1 & -3 & 7 \\\\ -1 & 3 & -6 \\\\ 2 & -5 & 12 \\end{pmatrix}$$
+                    <p>mátrixnak; ha igen, számítsuk is ki!</p>
+                `,
+                solutionHtml: `
+                    <p>Gauss–Jordan-eliminációval az $(A \\mid E)$ bővített mátrixon:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & -3 & 7 & 1 & 0 & 0 \\\\ -1 & 3 & -6 & 0 & 1 & 0 \\\\ 2 & -5 & 12 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 + R_1 \\\\ R_3 - 2R_1}} \\left(\\begin{array}{ccc|ccc} 1 & -3 & 7 & 1 & 0 & 0 \\\\ 0 & 0 & 1 & 1 & 1 & 0 \\\\ 0 & 1 & -2 & -2 & 0 & 1 \\end{array}\\right) \\xrightarrow{R_2 \\leftrightarrow R_3} \\left(\\begin{array}{ccc|ccc} 1 & -3 & 7 & 1 & 0 & 0 \\\\ 0 & 1 & -2 & -2 & 0 & 1 \\\\ 0 & 0 & 1 & 1 & 1 & 0 \\end{array}\\right)$$
+                    <p>Visszafelé eliminálva ($R_2 + 2R_3, \\; R_1 - 7R_3$, majd $R_1 + 3R_2$):</p>
+                    $$\\xrightarrow{\\substack{R_2 + 2R_3 \\\\ R_1 - 7R_3}} \\left(\\begin{array}{ccc|ccc} 1 & -3 & 0 & -6 & -7 & 0 \\\\ 0 & 1 & 0 & 0 & 2 & 1 \\\\ 0 & 0 & 1 & 1 & 1 & 0 \\end{array}\\right) \\xrightarrow{R_1 + 3R_2} \\left(\\begin{array}{ccc|ccc} 1 & 0 & 0 & -6 & -1 & 3 \\\\ 0 & 1 & 0 & 0 & 2 & 1 \\\\ 0 & 0 & 1 & 1 & 1 & 0 \\end{array}\\right)$$
+                    <p>Tehát az inverz létezik, és:</p>
+                    $$A^{-1} = \\mathbf{\\begin{pmatrix} -6 & -1 & 3 \\\\ 0 & 2 & 1 \\\\ 1 & 1 & 0 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "gyujt-65",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "65. feladat (E1) – 4×4-es mátrix inverze",
+                points: "E1",
+                imsc: false,
+                statementHtml: `
+                    <p>Számítsuk ki az</p>
+                    $$A = \\begin{pmatrix} 1 & 0 & 1 & 0 \\\\ 0 & 1 & 0 & 1 \\\\ 1 & 0 & 0 & 1 \\\\ 0 & 1 & 1 & 1 \\end{pmatrix}$$
+                    <p>mátrix inverzét!</p>
+                `,
+                solutionHtml: `
+                    <p>Gauss–Jordan-eliminációval ($R_3 - R_1, \\; R_4 - R_2$, majd $R_4 + R_3$ és $(-1)R_3$):</p>
+                    $$\\left(\\begin{array}{cccc|cccc} 1 & 0 & 1 & 0 & 1 & 0 & 0 & 0 \\\\ 0 & 1 & 0 & 1 & 0 & 1 & 0 & 0 \\\\ 1 & 0 & 0 & 1 & 0 & 0 & 1 & 0 \\\\ 0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_3 - R_1 \\\\ R_4 - R_2}} \\left(\\begin{array}{cccc|cccc} 1 & 0 & 1 & 0 & 1 & 0 & 0 & 0 \\\\ 0 & 1 & 0 & 1 & 0 & 1 & 0 & 0 \\\\ 0 & 0 & -1 & 1 & -1 & 0 & 1 & 0 \\\\ 0 & 0 & 1 & 0 & 0 & -1 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_4 + R_3 \\\\ (-1)R_3}} \\left(\\begin{array}{cccc|cccc} 1 & 0 & 1 & 0 & 1 & 0 & 0 & 0 \\\\ 0 & 1 & 0 & 1 & 0 & 1 & 0 & 0 \\\\ 0 & 0 & 1 & -1 & 1 & 0 & -1 & 0 \\\\ 0 & 0 & 0 & 1 & -1 & -1 & 1 & 1 \\end{array}\\right)$$
+                    <p>Visszafelé ($R_3 + R_4$, majd $R_1 - R_3, \\; R_2 - R_4$):</p>
+                    $$\\xrightarrow{R_3 + R_4} \\left(\\begin{array}{cccc|cccc} 1 & 0 & 1 & 0 & 1 & 0 & 0 & 0 \\\\ 0 & 1 & 0 & 1 & 0 & 1 & 0 & 0 \\\\ 0 & 0 & 1 & 0 & 0 & -1 & 0 & 1 \\\\ 0 & 0 & 0 & 1 & -1 & -1 & 1 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_1 - R_3 \\\\ R_2 - R_4}} \\left(\\begin{array}{cccc|cccc} 1 & 0 & 0 & 0 & 1 & 1 & 0 & -1 \\\\ 0 & 1 & 0 & 0 & 1 & 2 & -1 & -1 \\\\ 0 & 0 & 1 & 0 & 0 & -1 & 0 & 1 \\\\ 0 & 0 & 0 & 1 & -1 & -1 & 1 & 1 \\end{array}\\right)$$
+                    <p>Tehát az inverz mátrix:</p>
+                    $$A^{-1} = \\mathbf{\\begin{pmatrix} 1 & 1 & 0 & -1 \\\\ 1 & 2 & -1 & -1 \\\\ 0 & -1 & 0 & 1 \\\\ -1 & -1 & 1 & 1 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "gyujt-71",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "71. feladat (M2) – Sorvektoros mátrixegyenlet paraméterrel",
+                points: "M2",
+                imsc: false,
+                statementHtml: `
+                    <p>A $t$ paraméter minden értékére döntsük el, hogy létezik-e olyan $\\underline{y}$ sorvektor, amelyre $\\underline{y}A = \\underline{c}$ teljesül, ahol</p>
+                    $$A = \\begin{pmatrix} 5 & 3 & 2 \\\\ 10 & 8 & 7 \\\\ 25 & 19 & 16 \\\\ 5 & -3 & -7 \\end{pmatrix}, \\qquad \\underline{c} = \\begin{pmatrix} 20 & 16 & t \\end{pmatrix}!$$
+                `,
+                solutionHtml: `
+                    <p>Az $\\underline{y}A = \\underline{c}$ egyenlet transzponálva $A^T\\underline{y}^T = \\underline{c}^T$ lineáris egyenletrendszert ad:</p>
+                    $$\\left(\\begin{array}{cccc|c} 5 & 10 & 25 & 5 & 20 \\\\ 3 & 8 & 19 & -3 & 16 \\\\ 2 & 7 & 16 & -7 & t \\end{array}\\right) \\xrightarrow{\\frac{1}{5}R_1} \\left(\\begin{array}{cccc|c} 1 & 2 & 5 & 1 & 4 \\\\ 3 & 8 & 19 & -3 & 16 \\\\ 2 & 7 & 16 & -7 & t \\end{array}\\right) \\xrightarrow{\\substack{R_2 - 3R_1 \\\\ R_3 - 2R_1}} \\left(\\begin{array}{cccc|c} 1 & 2 & 5 & 1 & 4 \\\\ 0 & 2 & 4 & -6 & 4 \\\\ 0 & 3 & 6 & -9 & t - 8 \\end{array}\\right)$$
+                    <p>A $2.$ sort elosztva $2$-vel, majd kivonva a $3$-szorosát a $3.$ sorból ($R_3 - 3R_2$):</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 2 & 5 & 1 & 4 \\\\ 0 & 1 & 2 & -3 & 2 \\\\ 0 & 0 & 0 & 0 & t - 14 \\end{array}\\right)$$
+                    <ul>
+                        <li>Ha <strong>$t \\ne 14$</strong>, akkor az egyenlet ellentmondásos, <strong>nincs megoldás</strong>.</li>
+                        <li>Ha <strong>$t = 14$</strong>, akkor $y_3 = u, \\; y_4 = v \\in \\mathbb{R}$ szabad paraméterekkel $y_2 = 2 - 2u + 3v$ és $y_1 = 4 - 2(2 - 2u + 3v) - 5u - v = -u - 7v$. Így az összes megoldás:
+                        $$\\underline{y} = \\begin{pmatrix} -u - 7v, & 2 - 2u + 3v, & u, & v \\end{pmatrix} \\quad (u, v \\in \\mathbb{R})$$
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyujt-74",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "74. feladat (S2) – Paraméteres invertálhatóság és inverz",
+                points: "S2",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg, hogy a $p$ paraméter mely értékeire lesz invertálható az</p>
+                    $$A = \\begin{pmatrix} 3 & 5 & p \\\\ 4 & 3 & 1 \\\\ 1 & 0 & 3 \\end{pmatrix}$$
+                    <p>mátrix! Ha létezik, adjuk is meg az inverzet!</p>
+                `,
+                solutionHtml: `
+                    <p>Számítsuk ki $\\det(A)$-t (a $3.$ sor szerint kifejtve):</p>
+                    $$\\det(A) = 1 \\cdot (5 - 3p) + 3 \\cdot (9 - 20) = 5 - 3p - 33 = -3p - 28$$
+                    <p>A mátrix akkor invertálható, ha $\\det(A) \\ne 0 \\iff \\mathbf{p \\ne -\\frac{28}{3}}$. Ekkor az adjungált mátrix segítségével az inverz:</p>
+                    $$A^{-1} = \\frac{1}{-3p - 28} \\begin{pmatrix} 9 & -15 & 5 - 3p \\\\ -11 & 9 - p & 4p - 3 \\\\ -3 & 5 & -11 \\end{pmatrix}$$
+                `
+            },
+            {
+                id: "gyujt-75",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "75. feladat (SM2) – Jobb oldali inverz blokkmátrixszal",
+                points: "SM2",
+                imsc: false,
+                statementHtml: `
+                    <p>Legyen $A$ olyan $3 \\times 5$-ös mátrix, amiben az utolsó három oszlop által alkotott $B$ négyzetes részmátrix determinánsa nem nulla. Igaz-e, hogy ekkor mindig létezik olyan $C$ mátrix, amivel $A$-t jobbról megszorozva egységmátrixot kapunk?</p>
+                `,
+                solutionHtml: `
+                    <p><strong>Igaz.</strong> Mivel $\\det(B) \\ne 0$, létezik a $3 \\times 3$-as $B^{-1}$ inverz mátrix. Írjuk fel $A$-t blokkosan: $A = \\begin{pmatrix} M & B \\end{pmatrix}$, ahol $M$ az első két oszlopból álló $3 \\times 2$-es blokk. Válasszuk az $5 \\times 3$-as $C$ mátrixot így:</p>
+                    $$C = \\begin{pmatrix} 0_{2 \\times 3} \\\\ B^{-1} \\end{pmatrix}$$
+                    <p>Ekkor $A \\cdot C = M \\cdot 0_{2 \\times 3} + B \\cdot B^{-1} = 0 + E_3 = \\mathbf{E_3}$.</p>
+                `
+            },
+            {
+                id: "gyujt-76",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "76. feladat (SM2) – Mátrixegyenlet megoldhatósága",
+                points: "SM2",
+                imsc: false,
+                statementHtml: `
+                    <p>Legyen $A$ olyan $n \\times n$-es mátrix, amire $\\det A \\ne 0$, $B$ pedig tetszőleges $n \\times n$-es mátrix. Igaz-e, hogy létezik olyan $n \\times n$-es $X$ mátrix, melyre $AX = B^T$ (vagy $AX = B$)?</p>
+                `,
+                solutionHtml: `
+                    <p><strong>Igaz.</strong> Mivel $\\det A \\ne 0$, az $A$ mátrix reguláris, így létezik az $A^{-1}$ inverz mátrix. Ekkor az $X = A^{-1}B^T$ (illetve $X = A^{-1}B$) mátrixot választva:</p>
+                    $$AX = A(A^{-1}B^T) = (AA^{-1})B^T = E \\cdot B^T = B^T$$
+                `
+            },
+            {
+                id: "gyujt-82",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "82. feladat (M2) – Egész paraméteres mátrix inverze",
+                points: "M2",
+                imsc: false,
+                statementHtml: `
+                    <p>Legyen $A = \\begin{pmatrix} 1 & 2 & 1 \\\\ 2 & 3 & 0 \\\\ 3 & 4 & n \\end{pmatrix}$. Adjuk meg az $n$ egész paraméter azon értékeit, melyekre $A$ invertálható és $\\det(A^{-1})$ pozitív egész szám, majd ezen $n$ értékekre határozzuk meg $A^{-1}$-et!</p>
+                `,
+                solutionHtml: `
+                    <p>Számítsuk ki $\\det(A)$-t ($R_2 - 2R_1, \\; R_3 - 3R_1$):</p>
+                    $$\\det(A) = \\begin{vmatrix} 1 & 2 & 1 \\\\ 0 & -1 & -2 \\\\ 0 & -2 & n - 3 \\end{vmatrix} = (-1)(n - 3) - (-2)(-2) = -n - 1$$
+                    <p>Mivel $\\det(A^{-1}) = \\frac{1}{\\det(A)} = \\frac{1}{-n - 1}$, ahhoz, hogy ez pozitív egész szám legyen ($n \\in \\mathbb{Z}$ mellett), a nevezőnek $1$-nek kell lennie:</p>
+                    $$-n - 1 = 1 \\implies \\mathbf{n = -2}$$
+                    <p>Ekkor $\\det(A) = 1$, és Gauss–Jordan-eliminációval (vagy adjungálttal) az inverz:</p>
+                    $$A = \\begin{pmatrix} 1 & 2 & 1 \\\\ 2 & 3 & 0 \\\\ 3 & 4 & -2 \\end{pmatrix} \\implies A^{-1} = \\mathbf{\\begin{pmatrix} -6 & 8 & -3 \\\\ 4 & -5 & 2 \\\\ -1 & 2 & -1 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "gyujt-86",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "86. feladat (E2) – Szorzatmátrix invertálhatósága",
+                points: "E2",
+                imsc: false,
+                statementHtml: `
+                    <p>Legyenek $A, B$ és $C$ olyan $3 \\times 3$-as mátrixok, melyekre az $ABC$ mátrixnak létezik inverze. Melyek teljesülnek mindig az alábbiak közül?</p>
+                    <ol type="a">
+                        <li>$A + B + C$-nek is létezik inverze.</li>
+                        <li>$CAB$-nek is létezik inverze.</li>
+                        <li>Annak a $6 \\times 6$-os blokkdiagonális mátrixnak is létezik inverze, amelynek bal felső blokkja $ABC$, jobb alsó blokkja $CAB$, a többi elem $0$.</li>
+                    </ol>
+                `,
+                solutionHtml: `
+                    <p>Mivel $ABC$ invertálható, $\\det(ABC) = \\det(A)\\det(B)\\det(C) \\ne 0$, így $\\det(A) \\ne 0$, $\\det(B) \\ne 0$ és $\\det(C) \\ne 0$, azaz $A, B, C$ külön-külön is invertálhatók.</p>
+                    <ol type="a">
+                        <li><strong>Nem teljesül mindig.</strong> Ellenpélda: legyen $A = E$, $B = E$, $C = -2E$. Ekkor $ABC = -2E$ invertálható, de $A + B + C = E + E - 2E = 0$, ami nem invertálható.</li>
+                        <li><strong>Mindig teljesül.</strong> $\\det(CAB) = \\det(C)\\det(A)\\det(B) = \\det(ABC) \\ne 0$, és $(CAB)^{-1} = B^{-1}A^{-1}C^{-1}$.</li>
+                        <li><strong>Mindig teljesül.</strong> A blokkdiagonális mátrix inverze megadható a blokkok inverzeivel:
+                        $$\\begin{pmatrix} ABC & 0 \\\\ 0 & CAB \\end{pmatrix}^{-1} = \\begin{pmatrix} (ABC)^{-1} & 0 \\\\ 0 & (CAB)^{-1} \\end{pmatrix}$$
+                        </li>
+                    </ol>
+                `
+            },
+            {
+                id: "gyujt-88",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "88. feladat (M2) – Jobb oldali inverz és sorfüggetlenség",
+                points: "M2",
+                imsc: false,
+                statementHtml: `
+                    <p>Legyen $A$ $3 \\times 5$-ös, $B$ $5 \\times 3$-as mátrix, melyekre $AB = E_3$. Mutassuk meg, hogy $A$ sorai függetlenek!</p>
+                `,
+                solutionHtml: `
+                    <p>A mátrixszorzat rangjára vonatkozó tétel szerint $r(AB) \\le r(A)$. Mivel $AB = E_3$, ezért $r(AB) = r(E_3) = 3$, így $3 \\le r(A)$.</p>
+                    <p>Mivel $A$-nak összesen $3$ sora van, a sorrangja legfeljebb $3$ lehet, tehát $r(A) = 3$, vagyis <strong>$A$ mindhárom sora lineárisan független</strong>.</p>
+                `
+            },
+            {
+                id: "gyujt-93",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "93. feladat (SM3) – Megoldhatatlan mátrixegyenlet",
+                points: "SM3",
+                imsc: false,
+                statementHtml: `
+                    <p>Tegyük fel, hogy az $n \\times n$-es $A, B, C$ mátrixokra az $AX = B$ egyenlet megoldható, de az $AX = C$ egyenlet nem. Bizonyítsuk be, hogy létezik olyan $n \\times n$-es $D$ mátrix, amelyre a $BX = D$ egyenlet nem megoldható!</p>
+                `,
+                solutionHtml: `
+                    <p>Válasszuk <strong>$D = C$-nek</strong>! Tegyük fel indirekt módon, hogy a $BX = C$ egyenlet megoldható, azaz létezik olyan $X_2$ mátrix, amelyre $BX_2 = C$.</p>
+                    <p>Mivel $AX = B$ is megoldható, létezik olyan $X_1$ mátrix, amelyre $AX_1 = B$. Ekkor a mátrixszorzás asszociativitása miatt:</p>
+                    $$A(X_1 X_2) = (AX_1)X_2 = BX_2 = C$$
+                    <p>tehát $X = X_1 X_2$ megoldása lenne az $AX = C$ egyenletnek, ami ellentmond a feltételnek.</p>
+                `
+            },
+            {
+                id: "gyujt-94",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "94. feladat (M3) – Inverz mátrix sorösszegei és oszlopa",
+                points: "M3",
+                imsc: false,
+                statementHtml: `
+                    <p>Döntsük el, hogy igazak-e az alábbi állítások minden olyan $n \\times n$-es $A$ mátrixra, amelynek van inverze!</p>
+                    <ol type="a">
+                        <li>Ha $A$ első oszlopának minden eleme azonos, akkor $A^{-1}$-ben az elsőt kivéve minden sorban az elemek összege $0$.</li>
+                        <li>Ha $A$-ban az elsőt kivéve minden sorban az elemek összege $0$, akkor $A^{-1}$ első oszlopának minden eleme azonos.</li>
+                    </ol>
+                `,
+                solutionHtml: `
+                    <p>Jelölje $\\underline{1} = (1, 1, \\dots, 1)^T$ a csupa $1$-esből álló oszlopvektort, $\\underline{e}_1 = (1, 0, \\dots, 0)^T$ pedig az első egységvektort. Egy mátrix sorösszegeinek vektorát a mátrix és az $\\underline{1}$ vektor szorzata adja meg.</p>
+                    <ol type="a">
+                        <li><strong>Igaz.</strong> Ha $A$ első oszlopának minden eleme $c$ (ahol $c \\ne 0$, mert $A$ invertálható), akkor $A\\underline{e}_1 = c \\cdot \\underline{1}$. Mindkét oldalt balról $A^{-1}$-gyel szorozva és $c$-vel osztva:
+                        $$A^{-1}\\underline{1} = \\frac{1}{c}\\underline{e}_1 = \\begin{pmatrix} 1/c \\\\ 0 \\\\ \\vdots \\\\ 0 \\end{pmatrix}$$
+                        Ez pontosan azt jelenti, hogy $A^{-1}$-ben a $2., 3., \\dots, n.$ sorok elemösszege $0$.</li>
+                        <li><strong>Igaz.</strong> A feltétel szerint az első sor elemösszege valamilyen $s$ szám (amely $s \\ne 0$, különben $A\\underline{1} = \\underline{0}$ miatt $A$ szinguláris lenne), a többi soré $0$, azaz $A\\underline{1} = s \\cdot \\underline{e}_1$. Balról $A^{-1}$-gyel szorozva és $s$-sel osztva:
+                        $$A^{-1}\\underline{e}_1 = \\frac{1}{s}\\underline{1}$$
+                        Mivel $A^{-1}\\underline{e}_1$ éppen $A^{-1}$ első oszlopa, ennek minden eleme megegyezik ($\\frac{1}{s}$).</li>
+                    </ol>
+                `
+            },
+            {
+                id: "gyujt-96",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "96. feladat (SM2) – Egyenlő négyzetű mátrixok",
+                points: "SM2",
+                imsc: false,
+                statementHtml: `
+                    <p>Léteznek-e olyan $2 \\times 2$-es $A$ és $B$ mátrixok, melyekre $A^2 = B^2$, de $A \\ne B$ és $A \\ne -B$?</p>
+                `,
+                solutionHtml: `
+                    <p><strong>Igen, léteznek.</strong> Válasszuk például a következő két mátrixot:</p>
+                    $$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix} = E, \\qquad B = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}$$
+                    <p>Ekkor $A^2 = E$ és $B^2 = E$, tehát $A^2 = B^2$, miközben nyilvánvalóan $A \\ne B$ és $A \\ne -B = \\begin{pmatrix} -1 & 0 \\\\ 0 & 1 \\end{pmatrix}$.</p>
+                `
+            },
+            {
+                id: "gyujt-97",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "97. feladat (SM2) – Három mátrix előjeles változatai",
+                points: "SM2",
+                imsc: false,
+                statementHtml: `
+                    <p>Léteznek-e olyan $2 \\times 2$-es $A, B, C$ mátrixok, melyekre $A^2 = B^2 = C^2$, és az $A, B, C, -A, -B, -C$ mátrixok mind különbözők?</p>
+                `,
+                solutionHtml: `
+                    <p><strong>Igen, léteznek.</strong> Például végtelen sok olyan mátrix van, amelynek négyzete az egységmátrix ($M^2 = E$): ilyen minden $\\begin{pmatrix} a & b \\\\ c & -a \\end{pmatrix}$ alakú mátrix, amelyre $a^2 + bc = 1$. Válasszuk például:</p>
+                    $$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}, \\qquad C = \\begin{pmatrix} 1 & 1 \\\\ 0 & -1 \\end{pmatrix}$$
+                    <p>Mindhárom mátrix négyzete $E$, és az $A, B, C, -A, -B, -C$ mátrixok páronként különbözők.</p>
+                `
+            },
+            {
+                id: "gyujt-98",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "98. feladat (S3) – Kommutáló mátrixok egyenlősége",
+                points: "S3",
+                imsc: false,
+                statementHtml: `
+                    <p>Legyenek $A$ és $B$ olyan négyzetes mátrixok, melyekre $A^2 = B^2$, $AB = BA$ és $\\det(A + B) \\ne 0$. Igaz-e, hogy ilyenkor $A = B$?</p>
+                `,
+                solutionHtml: `
+                    <p><strong>Igaz.</strong> Mivel $AB = BA$ (a két mátrix felcserélhető), érvényes a nevezetes szorzat-azonosság:</p>
+                    $$(A + B)(A - B) = A^2 - AB + BA - B^2 = A^2 - B^2 = 0$$
+                    <p>Mivel $\\det(A + B) \\ne 0$, az $(A + B)$ mátrix invertálható. Szorozzuk meg a fenti egyenletet balról $(A + B)^{-1}$-gyel:</p>
+                    $$(A + B)^{-1}(A + B)(A - B) = (A + B)^{-1} \\cdot 0 \\implies A - B = 0 \\implies \\mathbf{A = B}$$
+                `
+            },
+
+            // ==========================================
+            // AI GYAKORLÓ (10 ZH-szintű generált feladat)
+            // ==========================================
+            {
+                id: "ai-gen-1",
+                year: "AI Gyakorló",
+                type: "AI Gyakorló",
+                title: "1. gyakorlófeladat (Inverz mátrix és bal oldali mátrixegyenlet)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az alábbi $A$ mátrix inverzét, majd oldjuk meg az $A \\cdot X + B = 3C$ mátrixegyenletet!</p>
+                    $$A = \\begin{pmatrix} 1 & 2 & -1 \\\\ 2 & 5 & -1 \\\\ -1 & -1 & 3 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 2 & -1 \\\\ 1 & 4 \\\\ -3 & 2 \\end{pmatrix}, \\qquad C = \\begin{pmatrix} 1 & 0 \\\\ 1 & 2 \\\\ -1 & 1 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el a Gauss–Jordan-eliminációt az $(A \\mid I)$ bővített mátrixon:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & 2 & -1 & 1 & 0 & 0 \\\\ 2 & 5 & -1 & 0 & 1 & 0 \\\\ -1 & -1 & 3 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 - 2R_1 \\\\ R_3 + R_1}} \\left(\\begin{array}{ccc|ccc} 1 & 2 & -1 & 1 & 0 & 0 \\\\ 0 & 1 & 1 & -2 & 1 & 0 \\\\ 0 & 1 & 2 & 1 & 0 & 1 \\end{array}\\right) \\xrightarrow{R_3 - R_2} \\left(\\begin{array}{ccc|ccc} 1 & 2 & -1 & 1 & 0 & 0 \\\\ 0 & 1 & 1 & -2 & 1 & 0 \\\\ 0 & 0 & 1 & 3 & -1 & 1 \\end{array}\\right)$$
+                    <p>Visszafelé eliminálva ($R_2 - R_3, \\; R_1 + R_3$, majd $R_1 - 2R_2$):</p>
+                    $$\\xrightarrow{\\substack{R_2 - R_3 \\\\ R_1 + R_3}} \\left(\\begin{array}{ccc|ccc} 1 & 2 & 0 & 4 & -1 & 1 \\\\ 0 & 1 & 0 & -5 & 2 & -1 \\\\ 0 & 0 & 1 & 3 & -1 & 1 \\end{array}\\right) \\xrightarrow{R_1 - 2R_2} \\left(\\begin{array}{ccc|ccc} 1 & 0 & 0 & 14 & -5 & 3 \\\\ 0 & 1 & 0 & -5 & 2 & -1 \\\\ 0 & 0 & 1 & 3 & -1 & 1 \\end{array}\\right)$$
+                    <p>Így $A^{-1} = \\begin{pmatrix} 14 & -5 & 3 \\\\ -5 & 2 & -1 \\\\ 3 & -1 & 1 \\end{pmatrix}$. Az egyenletből $A \\cdot X = 3C - B$, ahol:</p>
+                    $$3C - B = \\begin{pmatrix} 3 & 0 \\\\ 3 & 6 \\\\ -3 & 3 \\end{pmatrix} - \\begin{pmatrix} 2 & -1 \\\\ 1 & 4 \\\\ -3 & 2 \\end{pmatrix} = \\begin{pmatrix} 1 & 1 \\\\ 2 & 2 \\\\ 0 & 1 \\end{pmatrix}$$
+                    <p>Balról szorozva $A^{-1}$-gyel:</p>
+                    $$X = A^{-1}(3C - B) = \\begin{pmatrix} 14 & -5 & 3 \\\\ -5 & 2 & -1 \\\\ 3 & -1 & 1 \\end{pmatrix} \\begin{pmatrix} 1 & 1 \\\\ 2 & 2 \\\\ 0 & 1 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 4 & 7 \\\\ -1 & -2 \\\\ 1 & 2 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "ai-gen-2",
+                year: "AI Gyakorló",
+                type: "AI Gyakorló",
+                title: "2. gyakorlófeladat (Inverz mátrix és jobb oldali mátrixegyenlet)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az alábbi $A$ mátrix inverzét, majd oldjuk meg az $X \\cdot A - 2B = C$ mátrixegyenletet!</p>
+                    $$A = \\begin{pmatrix} 1 & -1 & 2 \\\\ 2 & -1 & 5 \\\\ -1 & 2 & -1 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 1 & 0 & -1 \\\\ 2 & -1 & 1 \\end{pmatrix}, \\qquad C = \\begin{pmatrix} -1 & 2 & 3 \\\\ -2 & 3 & 0 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Gauss–Jordan-elimináció az $(A \\mid I)$ mátrixon:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & -1 & 2 & 1 & 0 & 0 \\\\ 2 & -1 & 5 & 0 & 1 & 0 \\\\ -1 & 2 & -1 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 - 2R_1 \\\\ R_3 + R_1}} \\left(\\begin{array}{ccc|ccc} 1 & -1 & 2 & 1 & 0 & 0 \\\\ 0 & 1 & 1 & -2 & 1 & 0 \\\\ 0 & 1 & 1 & 1 & 0 & 1 \\end{array}\\right)$$
+                    <p><em>(Vigyázat: az $R_3 + R_1$ lépésben a jobb alsó elem $-1 + 2 = 1$, tehát $R_3$ megegyezik $R_2$-vel!)</em></p>
+                    <p>Mivel a $2.$ és $3.$ sor a bal oldalon megegyezik ($R_3 - R_2$ után csupa $0$ sor keletkezik), $\\det(A) = 0$, így <strong>$A$ nem invertálható</strong>.</p>
+                    <p>Az $X \\cdot A = 2B + C$ egyenlethez számítsuk ki a jobb oldalt:</p>
+                    $$2B + C = \\begin{pmatrix} 2 & 0 & -2 \\\\ 4 & -2 & 2 \\end{pmatrix} + \\begin{pmatrix} -1 & 2 & 3 \\\\ -2 & 3 & 0 \\end{pmatrix} = \\begin{pmatrix} 1 & 2 & 1 \\\\ 2 & 1 & 2 \\end{pmatrix}$$
+                    <p>Mivel $A$ oszlopai között a $C_3 = 3C_1 + C_2$ összefüggés áll fenn ($2 = 3(1) + (-1)$, $5 = 3(2) + (-1)$, $-1 = 3(-1) + 2$), ezért $X \\cdot A$ oszlopaira is teljesülnie kellene ennek. Ellenőrizzük $2B + C$ első sorára: $3 \\cdot 1 + 2 = 5 \\ne 1$, így az egyenletnek <strong>nincs megoldása</strong>.</p>
+                `
+            },
+            {
+                id: "ai-gen-3",
+                year: "AI Gyakorló",
+                type: "AI Gyakorló",
+                title: "3. gyakorlófeladat (Inverz mátrix és jobb oldali szorzás)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az alábbi $A$ mátrix inverzét, majd oldjuk meg az $X \\cdot A + B = C$ mátrixegyenletet!</p>
+                    $$A = \\begin{pmatrix} 2 & 1 & 1 \\\\ 1 & 1 & 1 \\\\ 3 & 2 & 3 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 1 & -2 & 0 \\\\ 3 & 1 & 2 \\end{pmatrix}, \\qquad C = \\begin{pmatrix} 4 & 0 & 3 \\\\ 5 & 2 & 4 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Cseréljük fel az $1.$ és $2.$ sort az $(A \\mid I)$ bővített mátrixban, majd elimináljunk:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & 1 & 1 & 0 & 1 & 0 \\\\ 2 & 1 & 1 & 1 & 0 & 0 \\\\ 3 & 2 & 3 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 - 2R_1 \\\\ R_3 - 3R_1}} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 1 & 0 & 1 & 0 \\\\ 0 & -1 & -1 & 1 & -2 & 0 \\\\ 0 & -1 & 0 & 0 & -3 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_3 - R_2 \\\\ (-1)R_2}} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 1 & 0 & 1 & 0 \\\\ 0 & 1 & 1 & -1 & 2 & 0 \\\\ 0 & 0 & 1 & -1 & -1 & 1 \\end{array}\\right)$$
+                    <p>Visszafelé ($R_2 - R_3, \\; R_1 - R_3$, majd $R_1 - R_2$):</p>
+                    $$\\xrightarrow{\\substack{R_2 - R_3 \\\\ R_1 - R_3}} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 0 & 1 & 2 & -1 \\\\ 0 & 1 & 0 & 0 & 3 & -1 \\\\ 0 & 0 & 1 & -1 & -1 & 1 \\end{array}\\right) \\xrightarrow{R_1 - R_2} \\left(\\begin{array}{ccc|ccc} 1 & 0 & 0 & 1 & -1 & 0 \\\\ 0 & 1 & 0 & 0 & 3 & -1 \\\\ 0 & 0 & 1 & -1 & -1 & 1 \\end{array}\\right)$$
+                    <p>Tehát $A^{-1} = \\begin{pmatrix} 1 & -1 & 0 \\\\ 0 & 3 & -1 \\\\ -1 & -1 & 1 \\end{pmatrix}$. Az egyenletből $X \\cdot A = C - B$, ahol:</p>
+                    $$C - B = \\begin{pmatrix} 3 & 2 & 3 \\\\ 2 & 1 & 2 \\end{pmatrix}$$
+                    <p>Jobbról szorozva $A^{-1}$-gyel:</p>
+                    $$X = (C - B)A^{-1} = \\begin{pmatrix} 3 & 2 & 3 \\\\ 2 & 1 & 2 \\end{pmatrix} \\begin{pmatrix} 1 & -1 & 0 \\\\ 0 & 3 & -1 \\\\ -1 & -1 & 1 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 0 & 0 & 1 \\\\ 0 & -1 & 1 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "ai-gen-4",
+                year: "AI Gyakorló",
+                type: "AI Gyakorló",
+                title: "4. gyakorlófeladat (Kétoldali mátrixegyenlet: A·X·B = C)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az $A \\cdot X \\cdot B + D = C$ mátrixegyenletet az $X$ ismeretlen mátrixra, ha</p>
+                    $$A = \\begin{pmatrix} 3 & 5 \\\\ 1 & 2 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 4 & 3 \\\\ 5 & 4 \\end{pmatrix}, \\qquad C = \\begin{pmatrix} 7 & 5 \\\\ 4 & 3 \\end{pmatrix}, \\qquad D = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}!$$
+                `,
+                solutionHtml: `
+                    <p>Rendezzük át az egyenletet: $A \\cdot X \\cdot B = C - D$, ahol:</p>
+                    $$C - D = \\begin{pmatrix} 7 - 2 & 5 - 1 \\\\ 4 - 1 & 3 - 1 \\end{pmatrix} = \\begin{pmatrix} 5 & 4 \\\\ 3 & 2 \\end{pmatrix}$$
+                    <p>Határozzuk meg $A$ és $B$ inverzét ($\\det(A) = 6 - 5 = 1$, $\\det(B) = 16 - 15 = 1$):</p>
+                    $$A^{-1} = \\begin{pmatrix} 2 & -5 \\\\ -1 & 3 \\end{pmatrix}, \\qquad B^{-1} = \\begin{pmatrix} 4 & -3 \\\\ -5 & 4 \\end{pmatrix}$$
+                    <p>Szorozzuk meg az egyenletet balról $A^{-1}$-gyel, jobbról pedig $B^{-1}$-gyel: $X = A^{-1}(C - D)B^{-1}$.</p>
+                    $$A^{-1}(C - D) = \\begin{pmatrix} 2 & -5 \\\\ -1 & 3 \\end{pmatrix} \\begin{pmatrix} 5 & 4 \\\\ 3 & 2 \\end{pmatrix} = \\begin{pmatrix} 10 - 15 & 8 - 10 \\\\ -5 + 9 & -4 + 6 \\end{pmatrix} = \\begin{pmatrix} -5 & -2 \\\\ 4 & 2 \\end{pmatrix}$$
+                    $$X = \\begin{pmatrix} -5 & -2 \\\\ 4 & 2 \\end{pmatrix} \\begin{pmatrix} 4 & -3 \\\\ -5 & 4 \\end{pmatrix} = \\begin{pmatrix} -20 + 10 & 15 - 8 \\\\ 16 - 10 & -12 + 8 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} -10 & 7 \\\\ 6 & -4 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "ai-gen-5",
+                year: "AI Gyakorló",
+                type: "AI Gyakorló",
+                title: "5. gyakorlófeladat (Kiemeléses mátrixegyenlet: A·X + X·B helyett A·X - 2X = B)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az $A \\cdot X - 2X = B$ mátrixegyenletet az $X$ ismeretlen mátrixra, ha</p>
+                    $$A = \\begin{pmatrix} 3 & 2 & 1 \\\\ 1 & 4 & 2 \\\\ 2 & 3 & 5 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 2 & 1 \\\\ 3 & 0 \\\\ 4 & 2 \\end{pmatrix}!$$
+                `,
+                solutionHtml: `
+                    <p>Emeljük ki $X$-et jobbról az egységmátrix ($I$) segítségével: $(A - 2I)X = B$, ahol:</p>
+                    $$M = A - 2I = \\begin{pmatrix} 1 & 2 & 1 \\\\ 1 & 2 & 2 \\\\ 2 & 3 & 3 \\end{pmatrix}$$
+                    <p>Határozzuk meg $M^{-1}$-et Gauss–Jordan-eliminációval:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & 2 & 1 & 1 & 0 & 0 \\\\ 1 & 2 & 2 & 0 & 1 & 0 \\\\ 2 & 3 & 3 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 - R_1 \\\\ R_3 - 2R_1}} \\left(\\begin{array}{ccc|ccc} 1 & 2 & 1 & 1 & 0 & 0 \\\\ 0 & 0 & 1 & -1 & 1 & 0 \\\\ 0 & -1 & 1 & -2 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 \\leftrightarrow R_3 \\\\ (-1)R_2}} \\left(\\begin{array}{ccc|ccc} 1 & 2 & 1 & 1 & 0 & 0 \\\\ 0 & 1 & -1 & 2 & 0 & -1 \\\\ 0 & 0 & 1 & -1 & 1 & 0 \\end{array}\\right)$$
+                    <p>Visszafelé ($R_2 + R_3, \\; R_1 - R_3$, majd $R_1 - 2R_2$):</p>
+                    $$\\xrightarrow{\\substack{R_2 + R_3 \\\\ R_1 - R_3}} \\left(\\begin{array}{ccc|ccc} 1 & 2 & 0 & 2 & -1 & 0 \\\\ 0 & 1 & 0 & 1 & 1 & -1 \\\\ 0 & 0 & 1 & -1 & 1 & 0 \\end{array}\\right) \\xrightarrow{R_1 - 2R_2} \\left(\\begin{array}{ccc|ccc} 1 & 0 & 0 & 0 & -3 & 2 \\\\ 0 & 1 & 0 & 1 & 1 & -1 \\\\ 0 & 0 & 1 & -1 & 1 & 0 \\end{array}\\right)$$
+                    <p>Így $M^{-1} = \\begin{pmatrix} 0 & -3 & 2 \\\\ 1 & 1 & -1 \\\\ -1 & 1 & 0 \\end{pmatrix}$. Balról szorozva $M^{-1}$-gyel:</p>
+                    $$X = M^{-1}B = \\begin{pmatrix} 0 & -3 & 2 \\\\ 1 & 1 & -1 \\\\ -1 & 1 & 0 \\end{pmatrix} \\begin{pmatrix} 2 & 1 \\\\ 3 & 0 \\\\ 4 & 2 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} -1 & 4 \\\\ 1 & -1 \\\\ 1 & -1 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "ai-gen-6",
+                year: "AI Gyakorló",
+                type: "AI Gyakorló",
+                title: "6. gyakorlófeladat (Mátrixhatványozás teljes indukcióval)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az $A^{2026}$ mátrixot, ha</p>
+                    $$A = \\begin{pmatrix} 1 & 3 \\\\ 0 & 1 \\end{pmatrix}!$$
+                `,
+                solutionHtml: `
+                    <p>Számítsuk ki $A$ első néhány hatványát:</p>
+                    $$A^2 = \\begin{pmatrix} 1 & 3 \\\\ 0 & 1 \\end{pmatrix} \\begin{pmatrix} 1 & 3 \\\\ 0 & 1 \\end{pmatrix} = \\begin{pmatrix} 1 & 6 \\\\ 0 & 1 \\end{pmatrix}, \\qquad A^3 = \\begin{pmatrix} 1 & 6 \\\\ 0 & 1 \\end{pmatrix} \\begin{pmatrix} 1 & 3 \\\\ 0 & 1 \\end{pmatrix} = \\begin{pmatrix} 1 & 9 \\\\ 0 & 1 \\end{pmatrix}$$
+                    <p>Teljes indukcióval igazoljuk, hogy minden $n \\ge 1$ egész számra $A^n = \\begin{pmatrix} 1 & 3n \\\\ 0 & 1 \\end{pmatrix}$:</p>
+                    <ul>
+                        <li>$n = 1$-re igaz.</li>
+                        <li>Indukciós lépés ($n \\to n+1$):
+                        $$A^{n+1} = A^n \\cdot A = \\begin{pmatrix} 1 & 3n \\\\ 0 & 1 \\end{pmatrix} \\begin{pmatrix} 1 & 3 \\\\ 0 & 1 \\end{pmatrix} = \\begin{pmatrix} 1 & 3n + 3 \\\\ 0 & 1 \\end{pmatrix} = \\begin{pmatrix} 1 & 3(n+1) \\\\ 0 & 1 \\end{pmatrix}$$
+                        </li>
+                    </ul>
+                    <p>Behelyettesítve $n = 2026$-ot ($3 \\cdot 2026 = 6078$):</p>
+                    $$A^{2026} = \\mathbf{\\begin{pmatrix} 1 & 6078 \\\\ 0 & 1 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "ai-gen-7",
+                year: "AI Gyakorló",
+                type: "AI Gyakorló",
+                title: "7. gyakorlófeladat (Periodikus mátrix hatványozása)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Számítsuk ki az $A^{100}$ mátrixot, ha</p>
+                    $$A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 1 \\end{pmatrix}!$$
+                `,
+                solutionHtml: `
+                    <p>Számítsuk ki $A$ kis kitevőjű hatványait:</p>
+                    $$A^2 = \\begin{pmatrix} 0 & -1 \\\\ 1 & 1 \\end{pmatrix} \\begin{pmatrix} 0 & -1 \\\\ 1 & 1 \\end{pmatrix} = \\begin{pmatrix} -1 & -1 \\\\ 1 & 0 \\end{pmatrix}$$
+                    $$A^3 = A^2 \\cdot A = \\begin{pmatrix} -1 & -1 \\\\ 1 & 0 \\end{pmatrix} \\begin{pmatrix} 0 & -1 \\\\ 1 & 1 \\end{pmatrix} = \\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix} = -I$$
+                    <p>Ebből következik, hogy $A^6 = (A^3)^2 = (-I)^2 = I$. Osszuk el a $100$-at $6$-tal maradékosan: $100 = 6 \\cdot 16 + 4$, így:</p>
+                    $$A^{100} = (A^6)^{16} \\cdot A^4 = I^{16} \\cdot A^3 \\cdot A = (-I) \\cdot A = -A = \\mathbf{\\begin{pmatrix} 0 & 1 \\\\ -1 & -1 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "ai-gen-8",
+                year: "AI Gyakorló",
+                type: "AI Gyakorló",
+                title: "8. gyakorlófeladat (Paraméteres invertálhatóság és inverz)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>A $p \\in \\mathbb{R}$ valós paraméter mely értékeire invertálható az alábbi $A_p$ mátrix, és $p = 2$ esetén adjuk meg az inverzét!</p>
+                    $$A_p = \\begin{pmatrix} 1 & 1 & 2 \\\\ 2 & 3 & p \\\\ 1 & 2 & 3 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Számítsuk ki $\\det(A_p)$ értékét ($R_2 - 2R_1$ és $R_3 - R_1$ után):</p>
+                    $$\\det(A_p) = \\begin{vmatrix} 1 & 1 & 2 \\\\ 0 & 1 & p - 4 \\\\ 0 & 1 & 1 \\end{vmatrix} = 1 - (p - 4) = 5 - p$$
+                    <p>A mátrix pontosan akkor invertálható, ha $\\det(A_p) \\ne 0$, azaz <strong>$p \\ne 5$</strong>.</p>
+                    <p>Legyen $p = 2$, ekkor $A_2 = \\begin{pmatrix} 1 & 1 & 2 \\\\ 2 & 3 & 2 \\\\ 1 & 2 & 3 \\end{pmatrix}$. Gauss–Jordan-eliminációval:</p>
+                    $$\\left(\\begin{array}{ccc|ccc} 1 & 1 & 2 & 1 & 0 & 0 \\\\ 2 & 3 & 2 & 0 & 1 & 0 \\\\ 1 & 2 & 3 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 - 2R_1 \\\\ R_3 - R_1}} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 2 & 1 & 0 & 0 \\\\ 0 & 1 & -2 & -2 & 1 & 0 \\\\ 0 & 1 & 1 & -1 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_3 - R_2 \\\\ \\frac{1}{3}R_3}} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 2 & 1 & 0 & 0 \\\\ 0 & 1 & -2 & -2 & 1 & 0 \\\\ 0 & 0 & 1 & \\frac{1}{3} & -\\frac{1}{3} & \\frac{1}{3} \\end{array}\\right)$$
+                    <p>Visszafelé ($R_2 + 2R_3, \\; R_1 - 2R_3$, majd $R_1 - R_2$):</p>
+                    $$\\xrightarrow{\\substack{R_2 + 2R_3 \\\\ R_1 - 2R_3}} \\left(\\begin{array}{ccc|ccc} 1 & 1 & 0 & \\frac{1}{3} & \\frac{2}{3} & -\\frac{2}{3} \\\\ 0 & 1 & 0 & -\\frac{4}{3} & \\frac{1}{3} & \\frac{2}{3} \\\\ 0 & 0 & 1 & \\frac{1}{3} & -\\frac{1}{3} & \\frac{1}{3} \\end{array}\\right) \\xrightarrow{R_1 - R_2} \\left(\\begin{array}{ccc|ccc} 1 & 0 & 0 & \\frac{5}{3} & \\frac{1}{3} & -\\frac{4}{3} \\\\ 0 & 1 & 0 & -\\frac{4}{3} & \\frac{1}{3} & \\frac{2}{3} \\\\ 0 & 0 & 1 & \\frac{1}{3} & -\\frac{1}{3} & \\frac{1}{3} \\end{array}\\right)$$
+                    <p>Tehát $A_2^{-1} = \\mathbf{\\frac{1}{3}\\begin{pmatrix} 5 & 1 & -4 \\\\ -4 & 1 & 2 \\\\ 1 & -1 & 1 \\end{pmatrix}}$.</p>
+                `
+            },
+            {
+                id: "ai-gen-9",
+                year: "AI Gyakorló",
+                type: "AI Gyakorló",
+                title: "9. gyakorlófeladat (4×4-es blokk-háromszögmátrix inverze)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az alábbi $4 \\times 4$-es mátrix inverzét!</p>
+                    $$A = \\begin{pmatrix} 1 & 2 & 1 & 0 \\\\ 3 & 7 & 0 & 2 \\\\ 0 & 0 & 2 & 5 \\\\ 0 & 0 & 1 & 3 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Gauss–Jordan-eliminációval az $(A \\mid I)$ bővített mátrixon ($R_2 - 3R_1$, majd $R_3 \\leftrightarrow R_4$ és $R_4 - 2R_3$):</p>
+                    $$\\left(\\begin{array}{cccc|cccc} 1 & 2 & 1 & 0 & 1 & 0 & 0 & 0 \\\\ 3 & 7 & 0 & 2 & 0 & 1 & 0 & 0 \\\\ 0 & 0 & 2 & 5 & 0 & 0 & 1 & 0 \\\\ 0 & 0 & 1 & 3 & 0 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{R_2 - 3R_1 \\\\ R_3 \\leftrightarrow R_4}} \\left(\\begin{array}{cccc|cccc} 1 & 2 & 1 & 0 & 1 & 0 & 0 & 0 \\\\ 0 & 1 & -3 & 2 & -3 & 1 & 0 & 0 \\\\ 0 & 0 & 1 & 3 & 0 & 0 & 0 & 1 \\\\ 0 & 0 & 2 & 5 & 0 & 0 & 1 & 0 \\end{array}\\right) \\xrightarrow{\\substack{R_4 - 2R_3 \\\\ (-1)R_4}} \\left(\\begin{array}{cccc|cccc} 1 & 2 & 1 & 0 & 1 & 0 & 0 & 0 \\\\ 0 & 1 & -3 & 2 & -3 & 1 & 0 & 0 \\\\ 0 & 0 & 1 & 3 & 0 & 0 & 0 & 1 \\\\ 0 & 0 & 0 & 1 & 0 & 0 & -1 & 2 \\end{array}\\right)$$
+                    <p>Visszafelé eliminálva ($R_3 - 3R_4, \\; R_2 - 2R_4$, majd $R_2 + 3R_3, \\; R_1 - R_3$, végül $R_1 - 2R_2$):</p>
+                    $$\\xrightarrow{\\substack{R_3 - 3R_4 \\\\ R_2 - 2R_4}} \\left(\\begin{array}{cccc|cccc} 1 & 2 & 1 & 0 & 1 & 0 & 0 & 0 \\\\ 0 & 1 & -3 & 0 & -3 & 1 & 2 & -4 \\\\ 0 & 0 & 1 & 0 & 0 & 0 & 3 & -5 \\\\ 0 & 0 & 0 & 1 & 0 & 0 & -1 & 2 \\end{array}\\right) \\xrightarrow{\\substack{R_2 + 3R_3 \\\\ R_1 - R_3}} \\left(\\begin{array}{cccc|cccc} 1 & 2 & 0 & 0 & 1 & 0 & -3 & 5 \\\\ 0 & 1 & 0 & 0 & -3 & 1 & 11 & -19 \\\\ 0 & 0 & 1 & 0 & 0 & 0 & 3 & -5 \\\\ 0 & 0 & 0 & 1 & 0 & 0 & -1 & 2 \\end{array}\\right) \\xrightarrow{R_1 - 2R_2} \\left(\\begin{array}{cccc|cccc} 1 & 0 & 0 & 0 & 7 & -2 & -25 & 43 \\\\ 0 & 1 & 0 & 0 & -3 & 1 & 11 & -19 \\\\ 0 & 0 & 1 & 0 & 0 & 0 & 3 & -5 \\\\ 0 & 0 & 0 & 1 & 0 & 0 & -1 & 2 \\end{array}\\right)$$
+                    <p>Tehát az inverz mátrix:</p>
+                    $$A^{-1} = \\mathbf{\\begin{pmatrix} 7 & -2 & -25 & 43 \\\\ -3 & 1 & 11 & -19 \\\\ 0 & 0 & 3 & -5 \\\\ 0 & 0 & -1 & 2 \\end{pmatrix}}$$
+                `
+            },
+            {
+                id: "ai-gen-10",
+                year: "AI Gyakorló",
+                type: "AI Gyakorló",
+                title: "10. gyakorlófeladat (Inverz kifejezése mátrixpolinomból – IMSC)",
+                points: "6* feladat",
+                imsc: true,
+                statementHtml: `
+                    <p>Legyen $A$ olyan $n \\times n$-es valós mátrix, amelyre teljesül az $A^2 - 3A + 2I = 0$ egyenlet. Igazoljuk, hogy $A$ és $A - 4I$ is invertálható, és fejezzük ki mindkettő inverzét $A$ és $I$ lineáris kombinációjaként!</p>
+                `,
+                solutionHtml: `
+                    <ol>
+                        <li><strong>$A^{-1}$ meghatározása:</strong> Rendezzük át a megadott mátrixegyenletet:
+                        $$3A - A^2 = 2I \\implies A \\cdot \\left(\\frac{1}{2}(3I - A)\\right) = I$$
+                        Mivel $A$ és $\\frac{1}{2}(3I - A)$ felcserélhető, és szorzatuk $I$, ezért $A$ invertálható, és
+                        $$A^{-1} = \\mathbf{\\frac{3}{2}I - \\frac{1}{2}A}$$</li>
+                        <li><strong>$(A - 4I)^{-1}$ meghatározása:</strong> Írjuk fel az $A^2 - 3A + 2I = 0$ kifejezést $(A - 4I)$ hatványai szerint (polinomosztással: $x^2 - 3x + 2 = (x - 4)(x + 1) + 6$):
+                        $$(A - 4I)(A + I) + 6I = 0 \\implies (A - 4I)(A + I) = -6I$$
+                        Osszuk el mindkét oldalt $(-6)$-tal:
+                        $$(A - 4I) \\cdot \\left(-\\frac{1}{6}(A + I)\\right) = I$$
+                        Tehát $A - 4I$ is invertálható, és az inverze:
+                        $$(A - 4I)^{-1} = \\mathbf{-\\frac{1}{6}A - \\frac{1}{6}I}$$</li>
+                    </ol>
+                `
+            }
+        ];
+
+        const ALL_TYPES = ["Zárthelyi", "Pót-ZH", "Pótpót-ZH", "Feladatgyűjtemény", "AI Gyakorló"];
+
+        let selectedTypes = new Set();
+        let currentMode = "list";
+        let currentRandomId = null;
+
+        function init() {
+            document.getElementById("total-count").textContent = PROBLEMS.length;
+            renderChips();
+            applyFilters();
+        }
+
+        function renderChips() {
+            const typeContainer = document.getElementById("filter-types");
+            typeContainer.innerHTML = "";
+            ALL_TYPES.forEach(type => {
+                const count = PROBLEMS.filter(p => p.type === type).length;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "chip" + (selectedTypes.has(type) ? " active" : "") + (count === 0 ? " disabled" : "");
+                btn.textContent = `${type} (${count})`;
+                btn.onclick = () => {
+                    if (selectedTypes.has(type)) selectedTypes.delete(type);
+                    else selectedTypes.add(type);
+                    renderChips();
+                    applyFilters();
+                };
+                typeContainer.appendChild(btn);
+            });
+        }
+
+        function getFilteredProblems() {
+            const hideImsc = document.getElementById("chk-hide-imsc").checked;
+            return PROBLEMS.filter(p => {
+                if (hideImsc && p.imsc) return false;
+                if (selectedTypes.size > 0 && !selectedTypes.has(p.type)) return false;
+                return true;
+            });
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            const btnList = document.getElementById("btn-list-mode");
+            const btnRand = document.getElementById("btn-random-mode");
+
+            if (mode === "list") {
+                btnList.classList.add("btn-active");
+                btnRand.classList.remove("btn-active");
+                applyFilters();
+            } else {
+                btnRand.classList.add("btn-active");
+                btnList.classList.remove("btn-active");
+                pickRandom();
+            }
+        }
+
+        function pickRandom() {
+            currentMode = "random";
+            document.getElementById("btn-random-mode").classList.add("btn-active");
+            document.getElementById("btn-list-mode").classList.remove("btn-active");
+
+            const pool = getFilteredProblems();
+            document.getElementById("visible-count").textContent = pool.length;
+
+            if (pool.length === 0) {
+                currentRandomId = null;
+                renderProblems([]);
+                return;
+            }
+
+            let chosen = pool[Math.floor(Math.random() * pool.length)];
+            if (pool.length > 1 && chosen.id === currentRandomId) {
+                chosen = pool[(pool.indexOf(chosen) + 1) % pool.length];
+            }
+            currentRandomId = chosen.id;
+            renderProblems([chosen]);
+        }
+
+        function applyFilters() {
+            const filtered = getFilteredProblems();
+            document.getElementById("visible-count").textContent = filtered.length;
+
+            if (currentMode === "list") {
+                renderProblems(filtered);
+            } else {
+                if (!filtered.some(p => p.id === currentRandomId)) {
+                    pickRandom();
+                } else {
+                    const current = filtered.find(p => p.id === currentRandomId);
+                    renderProblems([current]);
+                }
+            }
+        }
+
+        function resetFilters() {
+            selectedTypes.clear();
+            document.getElementById("chk-hide-imsc").checked = false;
+            currentMode = "list";
+            document.getElementById("btn-list-mode").classList.add("btn-active");
+            document.getElementById("btn-random-mode").classList.remove("btn-active");
+            renderChips();
+            applyFilters();
+        }
+
+        function renderProblems(list) {
+            const container = document.getElementById("problems-container");
+            if (list.length === 0) {
+                container.innerHTML = `<div class="empty-state">Nincs a beállított szűrőknek megfelelő feladat.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(p => `
+                <article class="problem-card">
+                    <div class="problem-header">
+                        <div class="problem-meta">
+                            <span class="badge">${p.year}</span>
+                            <span class="badge">${p.type}</span>
+                            ${p.imsc ? '<span class="badge badge-imsc">6* / IMSC</span>' : ''}
+                            <span class="problem-title">${p.title}</span>
+                        </div>
+                        <span class="problem-points">${p.points}</span>
+                    </div>
+                    <div class="problem-body">
+                        ${p.statementHtml}
+                    </div>
+                    <div class="solution-wrapper">
+                        <details class="solution-details">
+                            <summary>Megoldás megtekintése</summary>
+                            <div class="solution-content">
+                                ${p.solutionHtml}
+                            </div>
+                        </details>
+                    </div>
+                </article>
+            `).join("");
+
+            if (window.renderMathInElement) {
+                renderMathInElement(container, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", init);
+    </script>
+</body>
+</html>

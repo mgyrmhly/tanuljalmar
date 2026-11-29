@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analízis 1 - 2. ZH</title>
+    <link rel="stylesheet" href="../../style.css">
+    <!-- KaTeX a matematikai egyenletek pontos megjelenítéséhez -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        .katex { font-size: 1.05em; }
+        .katex-display { margin: 0.75em 0; overflow-x: auto; overflow-y: hidden; }
+        .random-section {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .random-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .random-status {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="../analizis.html" class="btn">← Vissza</a>
+    </div>
+
+    <div class="container" id="topic-links">
+        <a href="analizi1_2zh/derivalas.html" class="btn">Deriválás</a>
+        <a href="analizi1_2zh/folytonossag_es_szakadasi_helyek.html" class="btn">Folytonosság és szakadási helyek</a>
+        <a href="analizi1_2zh/fuggvenyvizsgalat.html" class="btn">Függvényvizsgálat</a>
+        <a href="analizi1_2zh/implicit_derivalas.html" class="btn">Implicit deriválás</a>
+        <a href="analizi1_2zh/lhospital_szabaly.html" class="btn">L'Hospital-szabály</a>
+        <a href="analizi1_2zh/parameteres_gorbe_es_erinto.html" class="btn">Paraméteres görbe és érintő</a>
+        <a href="analizi1_2zh/szelsoertek_szamitas.html" class="btn">Szélsőérték számítás</a>
+    </div>
+
+    <!-- Véletlen feladat generátor -->
+    <div class="random-section">
+        <div class="random-controls">
+            <button type="button" id="btn-random-all" class="btn btn-active" onclick="generateRandomProblem()">
+                Véletlen feladat (összes témakörből)
+            </button>
+            <span id="random-status" class="random-status"></span>
+        </div>
+
+        <div id="random-problem-container" class="problems-list"></div>
+    </div>
+
+    <script>
+        let cachedProblems = null;
+        let lastProblemKey = null;
+
+        // Zárójel-egyensúly alapján biztonságosan kinyeri a const PROBLEMS = [...] tömböt a HTML szövegből
+        function extractProblemsFromHtml(htmlText) {
+            const match = htmlText.match(/const\s+PROBLEMS\s*=\s*\[/);
+            if (!match) return [];
+
+            const startIdx = match.index + match[0].length - 1; // a nyitó '[' pozíciója
+            let depth = 0;
+            let inString = null;
+            let escape = false;
+            let endIdx = -1;
+
+            for (let i = startIdx; i < htmlText.length; i++) {
+                const ch = htmlText[i];
+
+                if (escape) {
+                    escape = false;
+                    continue;
+                }
+                if (ch === "\\") {
+                    escape = true;
+                    continue;
+                }
+                if (inString) {
+                    if (ch === inString) inString = null;
+                    continue;
+                }
+                if (ch === '"' || ch === "'" || ch === "`") {
+                    inString = ch;
+                    continue;
+                }
+                if (ch === "[") {
+                    depth++;
+                } else if (ch === "]") {
+                    depth--;
+                    if (depth === 0) {
+                        endIdx = i;
+                        break;
+                    }
+                }
+            }
+
+            if (endIdx === -1) return [];
+
+            const arrayLiteral = htmlText.slice(startIdx, endIdx + 1);
+            return new Function("return " + arrayLiteral)();
+        }
+
+        async function loadAllProblems() {
+            if (cachedProblems !== null) return cachedProblems;
+
+            const statusEl = document.getElementById("random-status");
+            statusEl.textContent = "Feladatok betöltése a témakörökből...";
+
+            const links = Array.from(document.querySelectorAll("#topic-links a"));
+            const all = [];
+
+            await Promise.all(
+                links.map(async (link) => {
+                    const topicName = link.textContent.trim();
+                    const href = link.getAttribute("href");
+                    try {
+                        const res = await fetch(href);
+                        if (!res.ok) return;
+                        const html = await res.text();
+                        const problems = extractProblemsFromHtml(html);
+                        problems.forEach((p) => {
+                            all.push({
+                                ...p,
+                                topic: topicName,
+                                topicHref: href,
+                                _uniqueKey: `${href}::${p.id}`
+                            });
+                        });
+                    } catch (err) {
+                        console.warn(`Nem sikerült betölteni: ${href}`, err);
+                    }
+                })
+            );
+
+            cachedProblems = all;
+            return all;
+        }
+
+        async function generateRandomProblem() {
+            const btn = document.getElementById("btn-random-all");
+            const statusEl = document.getElementById("random-status");
+            const container = document.getElementById("random-problem-container");
+
+            btn.disabled = true;
+
+            try {
+                const pool = await loadAllProblems();
+
+                if (pool.length === 0) {
+                    statusEl.textContent = "";
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            Nem sikerült feladatokat betölteni. (Ha helyi fájlból, <code>file://</code> útvonalról nyitottad meg az oldalt, indítsd el egy helyi webszerverrel, pl. VS Code Live Serverrel.)
+                        </div>
+                    `;
+                    return;
+                }
+
+                statusEl.textContent = `Összesen ${pool.length} elérhető feladatból sorsolva`;
+
+                let chosen = pool[Math.floor(Math.random() * pool.length)];
+                if (pool.length > 1 && chosen._uniqueKey === lastProblemKey) {
+                    chosen = pool[(pool.indexOf(chosen) + 1) % pool.length];
+                }
+                lastProblemKey = chosen._uniqueKey;
+
+                container.innerHTML = `
+                    <article class="problem-card">
+                        <div class="problem-header">
+                            <div class="problem-meta">
+                                <a href="${chosen.topicHref}" class="badge" style="text-decoration: none;">${chosen.topic}</a>
+                                <span class="badge">${chosen.year}</span>
+                                <span class="badge">${chosen.type}</span>
+                                ${chosen.imsc ? '<span class="badge badge-imsc">IMSC</span>' : ''}
+                                <span class="problem-title">${chosen.title}</span>
+                            </div>
+                            <span class="problem-points">${chosen.points}</span>
+                        </div>
+                        <div class="problem-body">
+                            ${chosen.statementHtml}
+                        </div>
+                        <div class="solution-wrapper">
+                            <details class="solution-details">
+                                <summary>Megoldás megtekintése</summary>
+                                <div class="solution-content">
+                                    ${chosen.solutionHtml}
+                                </div>
+                            </details>
+                        </div>
+                    </article>
+                `;
+
+                if (window.renderMathInElement) {
+                    renderMathInElement(container, {
+                        delimiters: [
+                            { left: "$$", right: "$$", display: true },
+                            { left: "$", right: "$", display: false }
+                        ],
+                        throwOnError: false
+                    });
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+
+</body>
+</html>

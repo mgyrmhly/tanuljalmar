@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mátrixok rangja és maximális független részrendszerek</title>
+    <link rel="stylesheet" href="../../../style.css">
+    <!-- KaTeX a matematikai egyenletek pontos megjelenítéséhez -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="../bsz1_2zh.html" class="btn">← Vissza</a>
+    </div>
+
+    <div class="page-wrapper">
+        <h1>Mátrixok rangja és maximális független részrendszerek</h1>
+        <p class="subtitle">Összesen <span id="total-count">0</span> feladat (ebből <span id="visible-count">0</span> megjelenítve)</p>
+
+        <!-- Szűrők -->
+        <div class="filter-box">
+            <div class="filter-header">
+                <span class="filter-title">Szűrés és gyakorlás</span>
+                <button type="button" class="btn btn-small" onclick="resetFilters()">Szűrők törlése</button>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">Megjelenés / típus szerint (ha nincs kijelölve: mind):</span>
+                <div class="chip-list" id="filter-types"></div>
+            </div>
+
+            <div class="filter-controls">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="chk-hide-imsc" onchange="applyFilters()">
+                    <span>IMSC feladatok elrejtése</span>
+                </label>
+
+                <div class="mode-buttons">
+                    <button type="button" id="btn-list-mode" class="btn btn-small btn-active" onclick="setMode('list')">Összes listázása</button>
+                    <button type="button" id="btn-random-mode" class="btn btn-small" onclick="pickRandom()">Véletlen feladat</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feladatok konténer -->
+        <div id="problems-container" class="problems-list"></div>
+    </div>
+
+    <script>
+        const PROBLEMS = [
+            // ==========================================
+            // 2024. ŐSZI FÉLÉV
+            // ==========================================
+            {
+                id: "2024-zh2-6",
+                year: "2024",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 6. feladat (Maximális független részrendszer és rang)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az alábbi vektorrendszer egy maximális lineárisan független részrendszerét, és írjuk fel a többi vektort a kiválasztott vektorok lineáris kombinációjaként!</p>
+                    $$v_1 = \\begin{pmatrix} 1 \\\\ -1 \\\\ 2 \\\\ 0 \\end{pmatrix}, \\qquad v_2 = \\begin{pmatrix} 2 \\\\ -1 \\\\ 5 \\\\ 1 \\end{pmatrix}, \\qquad v_3 = \\begin{pmatrix} 0 \\\\ 1 \\\\ 1 \\\\ 1 \\end{pmatrix}, \\qquad v_4 = \\begin{pmatrix} 3 \\\\ -2 \\\\ 7 \\\\ 1 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Írjuk a vektorokat egy mátrix oszlopaiba, és végezzük el a Gauss–Jordan-eliminációt ($R_2 + R_1, \\; R_3 - 2R_1$, majd $R_3 - R_2, \\; R_4 - R_2, \\; R_1 - 2R_2$):</p>
+                    $$\\begin{pmatrix} 1 & 2 & 0 & 3 \\\\ -1 & -1 & 1 & -2 \\\\ 2 & 5 & 1 & 7 \\\\ 0 & 1 & 1 & 1 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & 0 & 3 \\\\ 0 & 1 & 1 & 1 \\\\ 0 & 1 & 1 & 1 \\\\ 0 & 1 & 1 & 1 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 0 & -2 & 1 \\\\ 0 & 1 & 1 & 1 \\\\ 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix}$$
+                    <p>A vezéregyesek az $1.$ és a $2.$ oszlopban állnak, ezért egy maximális lineárisan független részrendszer a <strong>$\\{v_1, v_2\\}$</strong> (a generált altér dimenziója, azaz a rang $2$). A többi vektor felírása a redukált lépcsős alak oszlopairól leolvasva:</p>
+                    $$v_3 = -2v_1 + v_2, \\qquad v_4 = v_1 + v_2$$
+                `
+            },
+            {
+                id: "2024-pzh2-6",
+                year: "2024",
+                type: "Pót-ZH",
+                title: "2. pótZH, 6. feladat (Paraméteres rang)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az $a \\in \\mathbb{R}$ paraméter függvényében az alábbi mátrix rangját!</p>
+                    $$A_a = \\begin{pmatrix} 1 & 2 & -1 & 3 \\\\ 2 & 4 & a & 6 \\\\ -1 & -2 & 3 & a-1 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Alkalmazzuk az $R_2 - 2R_1$ és $R_3 + R_1$ sorműveleteket:</p>
+                    $$A_a \\sim \\begin{pmatrix} 1 & 2 & -1 & 3 \\\\ 0 & 0 & a+2 & 0 \\\\ 0 & 0 & 2 & a+2 \\end{pmatrix}$$
+                    <p>Vizsgáljuk meg a $2.$ és $3.$ sor által alkotott jobb alsó $2 \\times 2$-es blokkot:</p>
+                    <ul>
+                        <li><strong>Ha $a = -2$:</strong> A mátrix
+                        $$\\begin{pmatrix} 1 & 2 & -1 & 3 \\\\ 0 & 0 & 0 & 0 \\\\ 0 & 0 & 2 & 0 \\end{pmatrix}$$
+                        alakú, amelyben $2$ nemnulla sor van, így <strong>$r(A_{-2}) = 2$</strong>.</li>
+                        <li><strong>Ha $a \\ne -2$:</strong> A $2.$ sorban $a + 2 \\ne 0$ (ebből a $3.$ oszlop $3.$ eleme is kinullázható), és a $3.$ sor $4.$ eleme is $a + 2 \\ne 0$, így mindhárom sor független: <strong>$r(A_a) = 3$</strong>.</li>
+                    </ul>
+                `
+            },
+
+            // ==========================================
+            // 2023. ŐSZI FÉLÉV
+            // ==========================================
+            {
+                id: "2023-zh2-6",
+                year: "2023",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 6. feladat (Maximális független részrendszer és paraméter)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>A $k \\in \\mathbb{R}$ paraméter mely értékeire lesz lineárisan független az alábbi vektorrendszer? Ha lineárisan összefüggő, adjunk meg egy maximális lineárisan független részrendszert!</p>
+                    $$v_1 = \\begin{pmatrix} 1 \\\\ 2 \\\\ 3 \\end{pmatrix}, \\qquad v_2 = \\begin{pmatrix} 2 \\\\ 5 \\\\ 7 \\end{pmatrix}, \\qquad v_3 = \\begin{pmatrix} 1 \\\\ 3 \\\\ k \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Írjuk a vektorokat egy $3 \\times 3$-as mátrix oszlopaiba, és hozzuk lépcsős alakra ($R_2 - 2R_1, \\; R_3 - 3R_1$, majd $R_3 - R_2$):</p>
+                    $$\\begin{pmatrix} 1 & 2 & 1 \\\\ 2 & 5 & 3 \\\\ 3 & 7 & k \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & 1 \\\\ 0 & 1 & 1 \\\\ 0 & 1 & k-3 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & 1 \\\\ 0 & 1 & 1 \\\\ 0 & 0 & k-4 \\end{pmatrix}$$
+                    <ul>
+                        <li>A rendszer pontosan akkor <strong>lineárisan független</strong>, ha a mátrix rangja $3$, azaz $k - 4 \\ne 0 \\iff \\mathbf{k \\ne 4}$.</li>
+                        <li>Ha <strong>$k = 4$</strong>, a rendszer lineárisan összefüggő, a rang $2$, és az első két oszlopban álló vezéregyesek miatt egy maximális független részrendszer a <strong>$\\{v_1, v_2\\}$</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "2023-pzh2-6",
+                year: "2023",
+                type: "Pót-ZH",
+                title: "2. pótZH, 6. feladat (Mátrix rangja)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az alábbi mátrix rangját!</p>
+                    $$A = \\begin{pmatrix} 1 & -1 & 2 & 1 \\\\ 3 & -2 & 5 & 4 \\\\ 2 & -3 & 5 & 1 \\\\ 4 & -3 & 7 & 5 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el az $R_2 - 3R_1, \\; R_3 - 2R_1, \\; R_4 - 4R_1$ sorműveleteket, majd az $R_3 + R_2$ és $R_4 - R_2$ lépéseket:</p>
+                    $$A \\sim \\begin{pmatrix} 1 & -1 & 2 & 1 \\\\ 0 & 1 & -1 & 1 \\\\ 0 & -1 & 1 & -1 \\\\ 0 & 1 & -1 & 1 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & -1 & 2 & 1 \\\\ 0 & 1 & -1 & 1 \\\\ 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix}$$
+                    <p>A lépcsős alakban $2$ nemnulla sor található, tehát <strong>$r(A) = 2$</strong>.</p>
+                `
+            },
+            {
+                id: "2023-ppzh2-4",
+                year: "2023",
+                type: "Pótpót-ZH",
+                title: "2. pótpótZH, 4. feladat (Maximális független részrendszer)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az alábbi vektorok egy maximális lineárisan független részrendszerét, valamint az általuk generált altér dimenzióját!</p>
+                    $$w_1 = (1, 1, 2, -1), \\quad w_2 = (2, 3, 5, -1), \\quad w_3 = (0, 1, 1, 1), \\quad w_4 = (3, 4, 7, -2), \\quad w_5 = (1, 0, 1, -2)$$
+                `,
+                solutionHtml: `
+                    <p>Állítsuk a vektorokat oszlopokként egy mátrixba, és elimináljunk ($R_2 - R_1, \\; R_3 - 2R_1, \\; R_4 + R_1$, majd $R_3 - R_2, \\; R_4 - R_2$):</p>
+                    $$\\begin{pmatrix} 1 & 2 & 0 & 3 & 1 \\\\ 1 & 3 & 1 & 4 & 0 \\\\ 2 & 5 & 1 & 7 & 1 \\\\ -1 & -1 & 1 & -2 & -2 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & 0 & 3 & 1 \\\\ 0 & 1 & 1 & 1 & -1 \\\\ 0 & 1 & 1 & 1 & -1 \\\\ 0 & 1 & 1 & 1 & -1 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & 0 & 3 & 1 \\\\ 0 & 1 & 1 & 1 & -1 \\\\ 0 & 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & 0 \\end{pmatrix}$$
+                    <p>A lépcsős alakban az $1.$ és $2.$ oszlopban vannak a vezérelemek, így egy maximális lineárisan független részrendszer a <strong>$\\{w_1, w_2\\}$</strong>, a generált altér dimenziója pedig <strong>$2$</strong>.</p>
+                `
+            },
+
+            // ==========================================
+            // 2022. ŐSZI FÉLÉV
+            // ==========================================
+            {
+                id: "2022-zh2-6",
+                year: "2022",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 6. feladat (Paraméteres rang)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg a $c \\in \\mathbb{R}$ paraméter függvényében az alábbi mátrix rangját!</p>
+                    $$A_c = \\begin{pmatrix} 1 & -1 & 2 & 3 \\\\ 2 & -2 & 5 & c \\\\ -1 & 1 & -1 & 0 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el az $R_2 - 2R_1$ és $R_3 + R_1$ műveleteket, majd az $R_3 - R_2$ lépést:</p>
+                    $$A_c \\sim \\begin{pmatrix} 1 & -1 & 2 & 3 \\\\ 0 & 0 & 1 & c-6 \\\\ 0 & 0 & 1 & 3 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & -1 & 2 & 3 \\\\ 0 & 0 & 1 & c-6 \\\\ 0 & 0 & 0 & 9-c \\end{pmatrix}$$
+                    <ul>
+                        <li><strong>Ha $c = 9$:</strong> Az utolsó sor csupa nulla lesz, így <strong>$r(A_9) = 2$</strong>.</li>
+                        <li><strong>Ha $c \\ne 9$:</strong> A $3.$ sorban $9 - c \\ne 0$, így mindhárom sor független, tehát <strong>$r(A_c) = 3$</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "2022-pzh2-6",
+                year: "2022",
+                type: "Pót-ZH",
+                title: "2. pótZH, 6. feladat (Maximális független részrendszer)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Válasszunk ki az alábbi vektorok közül egy maximális lineárisan független részrendszert, és a többi vektort fejezzük ki ezek lineáris kombinációjaként!</p>
+                    $$u_1 = (1, 2, 1, 0), \\quad u_2 = (2, 5, 3, 1), \\quad u_3 = (0, 1, 1, 1), \\quad u_4 = (3, 7, 4, 1)$$
+                `,
+                solutionHtml: `
+                    <p>Írjuk a vektorokat oszlopvektorként egy mátrixba, és végezzük el a Gauss–Jordan-eliminációt ($R_2 - 2R_1, \\; R_3 - R_1$, majd $R_3 - R_2, \\; R_4 - R_2, \\; R_1 - 2R_2$):</p>
+                    $$\\begin{pmatrix} 1 & 2 & 0 & 3 \\\\ 2 & 5 & 1 & 7 \\\\ 1 & 3 & 1 & 4 \\\\ 0 & 1 & 1 & 1 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & 0 & 3 \\\\ 0 & 1 & 1 & 1 \\\\ 0 & 1 & 1 & 1 \\\\ 0 & 1 & 1 & 1 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 0 & -2 & 1 \\\\ 0 & 1 & 1 & 1 \\\\ 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix}$$
+                    <p>A vezéregyesek az $1.$ és a $2.$ oszlopban vannak, így egy maximális lineárisan független részrendszer az <strong>$\\{u_1, u_2\\}$</strong>. A redukált lépcsős alak oszlopaiból közvetlenül leolvashatók a lineáris kombinációs együtthatók:</p>
+                    $$u_3 = -2u_1 + u_2, \\qquad u_4 = u_1 + u_2$$
+                `
+            },
+            {
+                id: "2022-ppzh2-4",
+                year: "2022",
+                type: "Pótpót-ZH",
+                title: "2. pótpótZH, 4. feladat (Mátrix rangja)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az alábbi mátrix rangját!</p>
+                    $$A = \\begin{pmatrix} 1 & 3 & -2 & 4 & 1 \\\\ 2 & 6 & -3 & 9 & 4 \\\\ -1 & -3 & 4 & -2 & 3 \\\\ 3 & 9 & -5 & 13 & 5 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Elimináljunk az $1.$ sorral ($R_2 - 2R_1, \\; R_3 + R_1, \\; R_4 - 3R_1$), majd a $2.$ sorral ($R_3 - 2R_2, \\; R_4 - R_2$):</p>
+                    $$A \\sim \\begin{pmatrix} 1 & 3 & -2 & 4 & 1 \\\\ 0 & 0 & 1 & 1 & 2 \\\\ 0 & 0 & 2 & 2 & 4 \\\\ 0 & 0 & 1 & 1 & 2 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 3 & -2 & 4 & 1 \\\\ 0 & 0 & 1 & 1 & 2 \\\\ 0 & 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & 0 \\end{pmatrix}$$
+                    <p>Mivel $2$ nemnulla sor maradt a lépcsős alakban, <strong>$r(A) = 2$</strong>.</p>
+                `
+            },
+
+            // ==========================================
+            // 2021. ŐSZI FÉLÉV
+            // ==========================================
+            {
+                id: "2021-pzh2-6",
+                year: "2021",
+                type: "Pót-ZH",
+                title: "2. pótZH, 6. feladat (Maximális független részrendszer és rang)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az alábbi vektorrendszer egy maximális lineárisan független részrendszerét, valamint a vektorrendszer által generált altér dimenzióját!</p>
+                    $$v_1 = \\begin{pmatrix} 1 \\\\ 2 \\\\ -1 \\\\ 3 \\end{pmatrix}, \\quad v_2 = \\begin{pmatrix} 2 \\\\ 4 \\\\ -2 \\\\ 6 \\end{pmatrix}, \\quad v_3 = \\begin{pmatrix} -1 \\\\ 1 \\\\ 2 \\\\ 0 \\end{pmatrix}, \\quad v_4 = \\begin{pmatrix} 1 \\\\ 5 \\\\ 0 \\\\ 6 \\end{pmatrix}, \\quad v_5 = \\begin{pmatrix} 0 \\\\ 3 \\\\ 1 \\\\ 3 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Írjuk a vektorokat oszlopokként egy mátrixba, és hozzuk lépcsős alakra sorműveletekkel (az oszlopok közötti lineáris összefüggések a sorműveletek során változatlanok maradnak; $R_2 - 2R_1, \\; R_3 + R_1, \\; R_4 - 3R_1$, majd $R_2 - 3R_3, \\; R_4 - 3R_3$):</p>
+                    $$\\begin{pmatrix} 1 & 2 & -1 & 1 & 0 \\\\ 2 & 4 & 1 & 5 & 3 \\\\ -1 & -2 & 2 & 0 & 1 \\\\ 3 & 6 & 0 & 6 & 3 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & -1 & 1 & 0 \\\\ 0 & 0 & 3 & 3 & 3 \\\\ 0 & 0 & 1 & 1 & 1 \\\\ 0 & 0 & 3 & 3 & 3 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & -1 & 1 & 0 \\\\ 0 & 0 & 1 & 1 & 1 \\\\ 0 & 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & 0 \\end{pmatrix}$$
+                    <p>A lépcsős alakban a vezérelemek az $1.$ és a $3.$ oszlopban találhatók. Ezért egy maximális lineárisan független részrendszer a <strong>$\\{v_1, v_3\\}$</strong>, a generált altér dimenziója (a mátrix rangja) pedig <strong>$2$</strong>.</p>
+                `
+            },
+            {
+                id: "2021-ppzh2-4",
+                year: "2021",
+                type: "Pótpót-ZH",
+                title: "2. pótpótZH, 4. feladat (Mátrix rangja)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az alábbi mátrix rangját!</p>
+                    $$A = \\begin{pmatrix} 2 & -1 & 3 & 1 \\\\ 4 & -2 & 5 & 3 \\\\ -2 & 1 & -4 & 0 \\\\ 6 & -3 & 8 & 4 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Alkalmazzuk az $R_2 - 2R_1, \\; R_3 + R_1, \\; R_4 - 3R_1$ sorműveleteket, majd az $R_3 - R_2$ és $R_4 - R_2$ lépéseket:</p>
+                    $$A \\sim \\begin{pmatrix} 2 & -1 & 3 & 1 \\\\ 0 & 0 & -1 & 1 \\\\ 0 & 0 & -1 & 1 \\\\ 0 & 0 & -1 & 1 \\end{pmatrix} \\sim \\begin{pmatrix} 2 & -1 & 3 & 1 \\\\ 0 & 0 & -1 & 1 \\\\ 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix}$$
+                    <p>A lépcsős alakban $2$ nemnulla sor található, így <strong>$r(A) = 2$</strong>.</p>
+                `
+            },
+
+            // ==========================================
+            // 2020. ŐSZI FÉLÉV
+            // ==========================================
+            {
+                id: "2020-zh2-6star",
+                year: "2020",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 6*. feladat (Elméleti / IMSC)",
+                points: "6* feladat",
+                imsc: true,
+                statementHtml: `
+                    <p>Legyen $A$ egy $n \\times n$-es ($n \\ge 2$) valós mátrix. Mi lehet az $\\operatorname{adj}(A)$ adjungált mátrix rangja $r(A)$ függvényében? Igazoljuk állításunkat!</p>
+                `,
+                solutionHtml: `
+                    <p>Az adjungált mátrix elemei az $(n - 1) \\times (n - 1)$-es előjeles aldeterminánsok (transzponálva), és teljesül rá az $A \\cdot \\operatorname{adj}(A) = \\det(A) \\cdot I$ összefüggés. Három esetet különböztetünk meg $r(A)$ értéke szerint:</p>
+                    <ol>
+                        <li><strong>Ha $r(A) = n$:</strong> Ekkor $\\det(A) \\ne 0$, így $\\operatorname{adj}(A) = \\det(A) \\cdot A^{-1}$ szintén invertálható, tehát <strong>$r(\\operatorname{adj}(A)) = n$</strong>.</li>
+                        <li><strong>Ha $r(A) = n - 1$:</strong> Ekkor $\\det(A) = 0$, így $A \\cdot \\operatorname{adj}(A) = 0$, ami azt jelenti, hogy $\\operatorname{adj}(A)$ minden oszlopa benne van az $A\\underline{x} = \\underline{0}$ homogén egyenletrendszer megoldásterében (magterében). A dimenziótétel szerint $\\dim \\ker(A) = n - r(A) = 1$, így $r(\\operatorname{adj}(A)) \\le 1$. Mivel $r(A) = n - 1$, van legalább egy nemnulla $(n - 1) \\times (n - 1)$-es aldetermináns, tehát $\\operatorname{adj}(A) \\ne 0$, vagyis <strong>$r(\\operatorname{adj}(A)) = 1$</strong>.</li>
+                        <li><strong>Ha $r(A) \\le n - 2$:</strong> Ekkor minden $(n - 1) \\times (n - 1)$-es részmátrix rangja legfeljebb $n - 2$, így minden $(n - 1)$-edrendű aldetermináns $0$. Ezért $\\operatorname{adj}(A) = 0$, azaz <strong>$r(\\operatorname{adj}(A)) = 0$</strong>.</li>
+                    </ol>
+                `
+            },
+            {
+                id: "2020-pzh2-5",
+                year: "2020",
+                type: "Pót-ZH",
+                title: "2. pótZH, 5. feladat (Mátrix rangja)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az alábbi mátrix rangját!</p>
+                    $$A = \\begin{pmatrix} 1 & -2 & 3 & -1 & 2 \\\\ 2 & -4 & 7 & 1 & 5 \\\\ -1 & 2 & -2 & 4 & -1 \\\\ 3 & -6 & 10 & 0 & 7 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el a Gauss-eliminációt a sorokon ($R_2 - 2R_1, \\; R_3 + R_1, \\; R_4 - 3R_1$, majd $R_3 - R_2, \\; R_4 - R_2$):</p>
+                    $$A \\sim \\begin{pmatrix} 1 & -2 & 3 & -1 & 2 \\\\ 0 & 0 & 1 & 3 & 1 \\\\ 0 & 0 & 1 & 3 & 1 \\\\ 0 & 0 & 1 & 3 & 1 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & -2 & 3 & -1 & 2 \\\\ 0 & 0 & 1 & 3 & 1 \\\\ 0 & 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & 0 \\end{pmatrix}$$
+                    <p>A lépcsős alakban $2$ nemnulla sor (vezérelem) maradt, így a mátrix rangja <strong>$r(A) = 2$</strong>.</p>
+                `
+            },
+            {
+                id: "2020-ppzh2-3",
+                year: "2020",
+                type: "Pótpót-ZH",
+                title: "2. pótpótZH, 3. feladat (Paraméteres rang)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg a $p \\in \\mathbb{R}$ paraméter függvényében az alábbi mátrix rangját!</p>
+                    $$A_p = \\begin{pmatrix} 1 & 2 & p & 1 \\\\ 2 & p+2 & 4 & 2 \\\\ 1 & 2 & 2 & p \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el az $R_2 - 2R_1$ és $R_3 - R_1$ sorműveleteket:</p>
+                    $$A_p \\sim \\begin{pmatrix} 1 & 2 & p & 1 \\\\ 0 & p-2 & 4-2p & 0 \\\\ 0 & 0 & 2-p & p-1 \\end{pmatrix} = \\begin{pmatrix} 1 & 2 & p & 1 \\\\ 0 & p-2 & -2(p-2) & 0 \\\\ 0 & 0 & -(p-2) & p-1 \\end{pmatrix}$$
+                    <ul>
+                        <li><strong>Ha $p = 2$:</strong> A mátrix
+                        $$\\begin{pmatrix} 1 & 2 & 2 & 1 \\\\ 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 1 \\end{pmatrix}$$
+                        alakot ölt, amelyben $2$ független sor van, tehát <strong>$r(A_2) = 2$</strong>.</li>
+                        <li><strong>Ha $p \\ne 2$:</strong> A $2.$ sorban $p - 2 \\ne 0$, a $3.$ sorban pedig $-(p - 2) \\ne 0$, így mindhárom sorban van vezérelem, vagyis <strong>$r(A_p) = 3$</strong>.</li>
+                    </ul>
+                `
+            },
+
+            // ==========================================
+            // FELADATGYŰJTEMÉNY (55–113. feladatokból)
+            // ==========================================
+            {
+                id: "gyujt-72",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "72. feladat (M2) – Részmátrix rangja",
+                points: "M2",
+                imsc: false,
+                statementHtml: `
+                    <p>Legyen $A$ tetszőleges $6 \\times 8$-as mátrix, melynek rangja $3$. Igaz-e, hogy mindig kiválasztható olyan $4 \\times 6$-os részmátrixa, melynek rangja szintén $3$?</p>
+                `,
+                solutionHtml: `
+                    <p><strong>Igaz.</strong> Mivel $r(A) = 3$, kiválasztható $A$-nak $3$ lineárisan független sora; az általuk alkotott $3 \\times 8$-as részmátrix rangja is $3$. Ennek a $3 \\times 8$-as mátrixnak az oszloprangja is $3$, így kiválasztható belőle $3$ lineárisan független oszlop, amelyek metszetében egy $3 \\times 3$-as, $3$-as rangú részmátrix áll.</p>
+                    <p>Ehhez hozzácsapva tetszőlegesen még $1$ sort és $3$ oszlopot az eredeti mátrixból, egy $4 \\times 6$-os részmátrixot kapunk, amelynek rangja legalább $3$ (a tartalmazott $3 \\times 3$-as blokk miatt) és legfeljebb $3$ (mert $A$ részmátrixa), tehát pontosan $3$.</p>
+                `
+            },
+            {
+                id: "gyujt-77",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "77. feladat (SM2) – Paraméteres rangszámítás",
+                points: "SM2",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az alábbi mátrix rangját a $c$ valós érték függvényében!</p>
+                    $$A_c = \\begin{pmatrix} 1 & 3 & 1 \\\\ 2 & 1 & c \\\\ 1 & 4 & 1 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzünk sorműveleteket ($R_2 - 2R_1, \\; R_3 - R_1$, majd $R_2 \\leftrightarrow R_3$ és $R_3 + 5R_2$):</p>
+                    $$\\begin{pmatrix} 1 & 3 & 1 \\\\ 0 & -5 & c-2 \\\\ 0 & 1 & 0 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 3 & 1 \\\\ 0 & 1 & 0 \\\\ 0 & -5 & c-2 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 3 & 1 \\\\ 0 & 1 & 0 \\\\ 0 & 0 & c-2 \\end{pmatrix}$$
+                    <ul>
+                        <li>Ha <strong>$c = 2$</strong>, a $3.$ sor csupa nulla, így <strong>$r(A_2) = 2$</strong>.</li>
+                        <li>Ha <strong>$c \\ne 2$</strong>, három független sor van, így <strong>$r(A_c) = 3$</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyujt-78",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "78. feladat (SM2) – Paraméteres rangszámítás (4×5-ös mátrix)",
+                points: "SM2",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az alábbi mátrix rangját a $p$ valós paraméter minden értékére!</p>
+                    $$A_p = \\begin{pmatrix} 2 & 8 & 6 & 4 & 2 \\\\ 1 & 2 & -1 & 12 & 7 \\\\ -1 & 3 & 12 & 0 & 0 \\\\ 5 & 22 & 19 & p & p+3 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Osszuk az $1.$ sort $2$-vel ($\\frac{1}{2}R_1$), majd végezzük el az $R_2 - R_1, \\; R_3 + R_1, \\; R_4 - 5R_1$ sorműveleteket:</p>
+                    $$\\begin{pmatrix} 1 & 4 & 3 & 2 & 1 \\\\ 1 & 2 & -1 & 12 & 7 \\\\ -1 & 3 & 12 & 0 & 0 \\\\ 5 & 22 & 19 & p & p+3 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 4 & 3 & 2 & 1 \\\\ 0 & -2 & -4 & 10 & 6 \\\\ 0 & 7 & 15 & 2 & 1 \\\\ 0 & 2 & 4 & p-10 & p-2 \\end{pmatrix}$$
+                    <p>Osszuk a $2.$ sort $(-2)$-vel, adjuk hozzá a $4.$ sorhoz ($R_4 + R_2$), majd elimináljuk a $3.$ sort a $2.$ sorral ($R_3 - 7R_2$):</p>
+                    $$\\sim \\begin{pmatrix} 1 & 4 & 3 & 2 & 1 \\\\ 0 & 1 & 2 & -5 & -3 \\\\ 0 & 7 & 15 & 2 & 1 \\\\ 0 & 0 & 0 & p-15 & p-5 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 4 & 3 & 2 & 1 \\\\ 0 & 1 & 2 & -5 & -3 \\\\ 0 & 0 & 1 & 37 & 22 \\\\ 0 & 0 & 0 & p-15 & p-5 \\end{pmatrix}$$
+                    <p>Mivel a $4.$ sorban $p - 15$ és $p - 5$ nem lehet egyszerre $0$ (különbségük $10$), a $4.$ sor soha nem válik csupa nullává, így <strong>minden $p \\in \\mathbb{R}$ esetén $r(A_p) = 4$</strong>.</p>
+                `
+            },
+            {
+                id: "gyujt-79",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "79. feladat (E2) – Szimmetrikus paraméteres mátrix rangja",
+                points: "E2",
+                imsc: false,
+                statementHtml: `
+                    <p>Számítsuk ki a következő mátrix rangját $x$ minden lehetséges valós értékére!</p>
+                    $$A_x = \\begin{pmatrix} 1 & 1 & x \\\\ 1 & x & 1 \\\\ x & 1 & 1 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Számítsuk ki $\\det(A_x)$-et (pl. adjuk az $1.$ sorhoz a többi sort, majd emeljük ki $(x + 2)$-t):</p>
+                    $$\\det(A_x) = (x + 2)\\begin{vmatrix} 1 & 1 & 1 \\\\ 1 & x & 1 \\\\ x & 1 & 1 \\end{vmatrix} = (x + 2)\\begin{vmatrix} 1 & 1 & 1 \\\\ 0 & x-1 & 0 \\\\ 0 & 1-x & 1-x \\end{vmatrix} = (x + 2)(x - 1)^2$$
+                    <ul>
+                        <li>Ha <strong>$x \\ne 1$ és $x \\ne -2$</strong>, akkor $\\det(A_x) \\ne 0$, tehát <strong>$r(A_x) = 3$</strong>.</li>
+                        <li>Ha <strong>$x = -2$</strong>, akkor $\\begin{pmatrix} 1 & 1 & -2 \\\\ 1 & -2 & 1 \\\\ -2 & 1 & 1 \\end{pmatrix}$ első két sora független, a $3.$ sor az első kettő összegének $(-1)$-szerese, így <strong>$r(A_{-2}) = 2$</strong>.</li>
+                        <li>Ha <strong>$x = 1$</strong>, minden elem $1$, így a mátrix minden sora azonos: <strong>$r(A_1) = 1$</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyujt-80",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "80. feladat (E2) – Paraméteres rangszámítás",
+                points: "E2",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az alábbi mátrix rangját a $t$ valós paraméter minden lehetséges értékére!</p>
+                    $$A_t = \\begin{pmatrix} 1 & 2 & 1 \\\\ 3 & 2 & 3 \\\\ 1 & -2 & t \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzünk sorműveleteket ($R_2 - 3R_1, \\; R_3 - R_1$, majd $R_3 - R_2$):</p>
+                    $$\\begin{pmatrix} 1 & 2 & 1 \\\\ 0 & -4 & 0 \\\\ 0 & -4 & t-1 \\end{pmatrix} \\xrightarrow{R_3 - R_2} \\begin{pmatrix} 1 & 2 & 1 \\\\ 0 & -4 & 0 \\\\ 0 & 0 & t-1 \\end{pmatrix}$$
+                    <ul>
+                        <li>Ha <strong>$t = 1$</strong>, a $3.$ sor nullázódik, így <strong>$r(A_1) = 2$</strong>.</li>
+                        <li>Ha <strong>$t \\ne 1$</strong>, mindhárom sorban van vezérelem, így <strong>$r(A_t) = 3$</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyujt-81",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "81. feladat (E2) – Paraméteres rangszámítás (3×4-es mátrix)",
+                points: "E2",
+                imsc: false,
+                statementHtml: `
+                    <p>Számítsuk ki a következő mátrix rangját $x$ minden lehetséges valós értékére!</p>
+                    $$A_x = \\begin{pmatrix} 1 & -1 & 3 & x \\\\ 1 & -5 & 1 & 3x \\\\ 8 & -6 & 25 & 2 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Elimináljunk az $1.$ sorral ($R_2 - R_1, \\; R_3 - 8R_1$), majd végezzük el az $R_2 + 2R_3$ és $R_2 \\leftrightarrow R_3$ lépéseket:</p>
+                    $$\\begin{pmatrix} 1 & -1 & 3 & x \\\\ 0 & -4 & -2 & 2x \\\\ 0 & 2 & 1 & 2-8x \\end{pmatrix} \\xrightarrow{R_2 + 2R_3} \\begin{pmatrix} 1 & -1 & 3 & x \\\\ 0 & 0 & 0 & 4-14x \\\\ 0 & 2 & 1 & 2-8x \\end{pmatrix} \\xrightarrow{R_2 \\leftrightarrow R_3} \\begin{pmatrix} 1 & -1 & 3 & x \\\\ 0 & 2 & 1 & 2-8x \\\\ 0 & 0 & 0 & 4-14x \\end{pmatrix}$$
+                    <ul>
+                        <li>Ha <strong>$x = \\frac{2}{7}$</strong>, akkor $4 - 14x = 0$, így a $3.$ sor csupa nulla, és <strong>$r(A_{2/7}) = 2$</strong>.</li>
+                        <li>Ha <strong>$x \\ne \\frac{2}{7}$</strong>, akkor $4 - 14x \\ne 0$, így mindhárom sor független, és <strong>$r(A_x) = 3$</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyujt-83",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "83. feladat (M2) – Kifeszítés és rang",
+                points: "M2",
+                imsc: false,
+                statementHtml: `
+                    <p>Legyen $A$ egy $50 \\times 100$-as mátrix. Tegyük fel, hogy bárhogyan is választjuk a $\\underline{b} \\in \\mathbb{R}^{50}$ vektort, mindig található olyan $\\underline{x} \\in \\mathbb{R}^{100}$ vektor, amelyre $A \\cdot \\underline{x} = \\underline{b}$. Határozzuk meg $A$ rangját!</p>
+                `,
+                solutionHtml: `
+                    <p>Az $A \\cdot \\underline{x}$ szorzat $A$ oszlopvektorainak lineáris kombinációja. A feltétel szerint $A$ oszlopai kifeszítik a teljes $\\mathbb{R}^{50}$ teret, így az oszloptér dimenziója (azaz $A$ oszloprangja, ami egyenlő a rangjával) <strong>$r(A) = 50$</strong>.</p>
+                `
+            },
+            {
+                id: "gyujt-84",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "84. feladat (M2) – Rang növelése elemek megváltoztatásával",
+                points: "M2",
+                imsc: false,
+                statementHtml: `
+                    <p>Egy $10 \\times 10$-es mátrix rangja $3$. Mutassuk meg, hogy legalább $7$ elemét meg kell változtatnunk ahhoz, hogy a kapott mátrix rangja $10$ legyen!</p>
+                `,
+                solutionHtml: `
+                    <p>Egyetlen elem megváltoztatása egy mátrixban legfeljebb $1$-gyel növelheti a rangot (mivel a módosított mátrix felírható az eredeti mátrix és egyetlen nemnulla elemet tartalmazó, $1$-es rangú mátrix összegeként, és $r(A + E_{ij}) \\le r(A) + r(E_{ij}) = r(A) + 1$).</p>
+                    <p>Ahhoz, hogy a rang $3$-ról $10$-re nőjön, a növekedés legalább $10 - 3 = 7$, ezért <strong>legalább $7$ elemet</strong> meg kell változtatni.</p>
+                `
+            },
+            {
+                id: "gyujt-85",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "85. feladat (M2) – Lépcsős alak rangja paraméterrel",
+                points: "M2",
+                imsc: false,
+                statementHtml: `
+                    <p>Megválasztható-e a $p$ paraméter értéke úgy, hogy az alábbi mátrix rangja $3$ legyen? Ha igen, hogyan?</p>
+                    $$A_p = \\begin{pmatrix} 3 & 8 & 6 & 9 & 4 & 11 \\\\ 0 & 5 & 7 & 2 & 1 & 10 \\\\ 0 & 0 & p & p & 0 & 0 \\\\ 0 & 0 & 0 & 0 & p & 0 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p><strong>Nem választható meg így.</strong> A mátrix lépcsős alakú: az $1.$ sor főeleme $3 \\ne 0$, a $2.$ soré $5 \\ne 0$.</p>
+                    <ul>
+                        <li>Ha $p = 0$, akkor mind a $3.$, mind a $4.$ sor csupa nullává válik, így a rang $2$ lesz.</li>
+                        <li>Ha $p \\ne 0$, akkor a $3.$ sorban és a $4.$ sorban is megjelenik egy-egy vezérelem (a $3.$, illetve az $5.$ oszlopban), így a rang $4$ lesz.</li>
+                    </ul>
+                    <p>Tehát $r(A_p)$ csak $2$ vagy $4$ lehet, <strong>$3$ soha</strong>.</p>
+                `
+            },
+            {
+                id: "gyujt-88",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "88. feladat (M2) – Jobb oldali inverz és sorfüggetlenség",
+                points: "M2",
+                imsc: false,
+                statementHtml: `
+                    <p>Legyen $A$ $3 \\times 5$-ös, $B$ $5 \\times 3$-as mátrix, melyekre teljesül, hogy $AB$ a $3 \\times 3$-as egységmátrix. Mutassuk meg, hogy $A$ sorai függetlenek!</p>
+                `,
+                solutionHtml: `
+                    <p>Mátrixszorzat rangjára teljesül az $r(AB) \\le r(A)$ egyenlőtlenség. Mivel $r(AB) = r(E_3) = 3$, így $3 \\le r(A)$.</p>
+                    <p>Másrészt $A$-nak $3$ sora van, ezért $r(A) \\le 3$, amiből <strong>$r(A) = 3$</strong> következik, tehát $A$ mindhárom sora lineárisan független.</p>
+                `
+            },
+            {
+                id: "gyujt-89",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "89. feladat (SM2) – Idempotens mátrix lehetséges rangjai",
+                points: "SM2",
+                imsc: false,
+                statementHtml: `
+                    <p>Legyen $A$ olyan $2 \\times 2$-es mátrix, melyre $A^2 = A$. Mennyi lehet $A$ rangja?</p>
+                `,
+                solutionHtml: `
+                    <p>Az $A$ mátrix $2 \\times 2$-es, így $r(A) \\in \\{0, 1, 2\\}$, és <strong>mindhárom érték lehetséges</strong>:</p>
+                    <ul>
+                        <li><strong>$r(A) = 0$:</strong> például $A = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$ esetén $A^2 = A$.</li>
+                        <li><strong>$r(A) = 1$:</strong> például $A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}$ esetén $A^2 = A$.</li>
+                        <li><strong>$r(A) = 2$:</strong> például $A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$ esetén $A^2 = A$.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyujt-95",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "95. feladat (SM2) – AB és BA rangjának összehasonlítása",
+                points: "SM2",
+                imsc: false,
+                statementHtml: `
+                    <p>Igaz-e, hogy tetszőleges $A$ és $B$ $n \\times n$-es mátrixokra $AB$ és $BA$ rangja azonos?</p>
+                `,
+                solutionHtml: `
+                    <p><strong>Hamis.</strong> Legyen például $n = 2$ és</p>
+                    $$A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}$$
+                    <p>Ekkor $AB = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$, aminek rangja $0$, míg $BA = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$, aminek rangja $1$.</p>
+                `
+            },
+            {
+                id: "gyujt-99",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "99. feladat (S2) – Nullablokkot tartalmazó mátrix rangja",
+                points: "S2",
+                imsc: false,
+                statementHtml: `
+                    <p>Egy $10 \\times 10$-es mátrix első hat sorában az első öt elem (összesen tehát $30$ elem) $0$. Megadható-e a többi elem úgy, hogy a mátrix rangja $10$ legyen?</p>
+                `,
+                solutionHtml: `
+                    <p><strong>Nem adható meg.</strong> Az első $6$ sor a bal oldali $5$ koordinátán csupa $0$-t tartalmaz, így ezek a sorvektorok egy legfeljebb $5$ dimenziós altérben helyezkednek el (csak az utolsó $5$ koordinátájuk lehet nemnulla). Emiatt az első $6$ sor biztosan lineárisan összefüggő, így a mátrix rangja legfeljebb $9$ lehet, soha nem érheti el a $10$-et.</p>
+                `
+            },
+            {
+                id: "gyujt-110",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "110. feladat (SM3) – Rang csökkentése elemek megváltoztatásával",
+                points: "SM3",
+                imsc: false,
+                statementHtml: `
+                    <p>Egy $6 \\times 6$-os mátrix rangja $4$. Elérhető-e két alkalmas elem megváltoztatásával, hogy a rangja $2$ legyen?</p>
+                `,
+                solutionHtml: `
+                    <p><strong>Igen, elérhető.</strong> Például ha a mátrix egy diagonális mátrix, amelynek főátlójában négy darab $1$-es és két darab $0$ áll ($A = \\operatorname{diag}(1, 1, 1, 1, 0, 0)$), akkor $r(A) = 4$.</p>
+                    <p>Ha a főátló két $1$-es elemét $0$-ra változtatjuk, a kapott mátrix $A' = \\operatorname{diag}(1, 1, 0, 0, 0, 0)$ lesz, amelynek rangja $2$. <em>(Általánosan: két elem megváltoztatása legfeljebb $2$-vel csökkentheti a rangot, és ez a korlát éles.)</em></p>
+                `
+            },
+
+            // ==========================================
+            // GYAKORLÓ FELADATOK (ZH nehézségű)
+            // ==========================================
+            {
+                id: "gyak-1",
+                year: "Gyakorló",
+                type: "Gyakorló",
+                title: "1. gyakorló feladat (Maximális független részrendszer és kifejezés)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az alábbi vektorrendszer egy maximális lineárisan független részrendszerét, és írjuk fel a többi vektort a kiválasztott vektorok lineáris kombinációjaként!</p>
+                    $$v_1 = \\begin{pmatrix} 1 \\\\ 2 \\\\ -1 \\\\ 1 \\end{pmatrix}, \\quad v_2 = \\begin{pmatrix} 2 \\\\ 5 \\\\ -1 \\\\ 4 \\end{pmatrix}, \\quad v_3 = \\begin{pmatrix} -1 \\\\ 0 \\\\ 3 \\\\ 3 \\end{pmatrix}, \\quad v_4 = \\begin{pmatrix} 3 \\\\ 6 \\\\ -3 \\\\ 3 \\end{pmatrix}, \\quad v_5 = \\begin{pmatrix} 1 \\\\ 4 \\\\ 1 \\\\ 7 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Írjuk a vektorokat egy mátrix oszlopaiba, és végezzük el a Gauss–Jordan-eliminációt ($R_2 - 2R_1, \\; R_3 + R_1, \\; R_4 - R_1$):</p>
+                    $$\\begin{pmatrix} 1 & 2 & -1 & 3 & 1 \\\\ 2 & 5 & 0 & 6 & 4 \\\\ -1 & -1 & 3 & -3 & 1 \\\\ 1 & 4 & 3 & 3 & 7 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & -1 & 3 & 1 \\\\ 0 & 1 & 2 & 0 & 2 \\\\ 0 & 1 & 2 & 0 & 2 \\\\ 0 & 2 & 4 & 0 & 6 \\end{pmatrix}$$
+                    <p>Elimináljunk a $2.$ sorral ($R_3 - R_2, \\; R_4 - 2R_2$, majd $\\frac{1}{2}R_4$ és $R_1 - 2R_2, \\; R_1 + 5R_4, \\; R_2 - 2R_4$):</p>
+                    $$\\sim \\begin{pmatrix} 1 & 2 & -1 & 3 & 1 \\\\ 0 & 1 & 2 & 0 & 2 \\\\ 0 & 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & 2 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 0 & -5 & 3 & 0 \\\\ 0 & 1 & 2 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & 1 \\\\ 0 & 0 & 0 & 0 & 0 \\end{pmatrix}$$
+                    <p>A vezéregyesek az $1.$, $2.$ és $5.$ oszlopban állnak, ezért egy maximális lineárisan független részrendszer a <strong>$\\{v_1, v_2, v_5\\}$</strong> (a generált altér dimenziója $3$). A többi vektor felírása:</p>
+                    $$v_3 = -5v_1 + 2v_2, \\qquad v_4 = 3v_1$$
+                `
+            },
+            {
+                id: "gyak-2",
+                year: "Gyakorló",
+                type: "Gyakorló",
+                title: "2. gyakorló feladat (Paraméteres rangszámítás 4×4-es mátrixra)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az $a \\in \\mathbb{R}$ paraméter függvényében az alábbi mátrix rangját!</p>
+                    $$A_a = \\begin{pmatrix} 1 & 1 & 2 & a \\\\ 2 & a+1 & 4 & 2a \\\\ 1 & 1 & a & 2 \\\\ 3 & a+2 & 6 & 3a \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el az $R_2 - 2R_1, \\; R_3 - R_1, \\; R_4 - 3R_1$ sorműveleteket:</p>
+                    $$A_a \\sim \\begin{pmatrix} 1 & 1 & 2 & a \\\\ 0 & a-1 & 0 & 0 \\\\ 0 & 0 & a-2 & 2-a \\\\ 0 & a-1 & 0 & 0 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 1 & 2 & a \\\\ 0 & a-1 & 0 & 0 \\\\ 0 & 0 & a-2 & -(a-2) \\\\ 0 & 0 & 0 & 0 \\end{pmatrix}$$
+                    <p>A $4.$ sor minden $a$ esetén csupa nulla, így a rang legfeljebb $3$:</p>
+                    <ul>
+                        <li><strong>Ha $a = 1$:</strong> A $2.$ sor nullázódik, míg a $3.$ sorban $-1 \\ne 0$, így <strong>$r(A_1) = 2$</strong>.</li>
+                        <li><strong>Ha $a = 2$:</strong> A $3.$ sor nullázódik, míg a $2.$ sorban $1 \\ne 0$, így <strong>$r(A_2) = 2$</strong>.</li>
+                        <li><strong>Ha $a \\ne 1$ és $a \\ne 2$:</strong> Az első három sor mindegyikében van nemnulla vezérelem, így <strong>$r(A_a) = 3$</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyak-3",
+                year: "Gyakorló",
+                type: "Gyakorló",
+                title: "3. gyakorló feladat (Vektorrendszer függetlensége paraméterrel)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>A $p \\in \\mathbb{R}$ paraméter mely értékeire lesz lineárisan független az alábbi vektorrendszer? Ha lineárisan összefüggő, adjunk meg egy maximális lineárisan független részrendszert!</p>
+                    $$u_1 = \\begin{pmatrix} 1 \\\\ 3 \\\\ 2 \\\\ 1 \\end{pmatrix}, \\qquad u_2 = \\begin{pmatrix} 2 \\\\ 7 \\\\ 5 \\\\ 4 \\end{pmatrix}, \\qquad u_3 = \\begin{pmatrix} 1 \\\\ 4 \\\\ 3 \\\\ p \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Írjuk a vektorokat egy $4 \\times 3$-as mátrix oszlopaiba, és hozzuk lépcsős alakra ($R_2 - 3R_1, \\; R_3 - 2R_1, \\; R_4 - R_1$):</p>
+                    $$\\begin{pmatrix} 1 & 2 & 1 \\\\ 3 & 7 & 4 \\\\ 2 & 5 & 3 \\\\ 1 & 4 & p \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & 1 \\\\ 0 & 1 & 1 \\\\ 0 & 1 & 1 \\\\ 0 & 2 & p-1 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & 1 \\\\ 0 & 1 & 1 \\\\ 0 & 0 & p-3 \\\\ 0 & 0 & 0 \\end{pmatrix}$$
+                    <ul>
+                        <li>A vektorrendszer pontosan akkor <strong>lineárisan független</strong>, ha a rang $3$, azaz $p - 3 \\ne 0 \\iff \\mathbf{p \\ne 3}$.</li>
+                        <li>Ha <strong>$p = 3$</strong>, a rendszer összefüggő, a rang $2$, és az első két oszlopban álló vezéregyesek miatt egy maximális lineárisan független részrendszer az <strong>$\\{u_1, u_2\\}$</strong> (ekkor $u_3 = -u_1 + u_2$).</li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyak-4",
+                year: "Gyakorló",
+                type: "Gyakorló",
+                title: "4. gyakorló feladat (Kétparaméteres mátrix rangja)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az $a, b \\in \\mathbb{R}$ paraméterek függvényében az alábbi mátrix rangját!</p>
+                    $$M_{a,b} = \\begin{pmatrix} 1 & -2 & 1 & 4 \\\\ 2 & -4 & a & 8 \\\\ -1 & 2 & 3 & b \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el az $R_2 - 2R_1$ és $R_3 + R_1$ sorműveleteket:</p>
+                    $$M_{a,b} \\sim \\begin{pmatrix} 1 & -2 & 1 & 4 \\\\ 0 & 0 & a-2 & 0 \\\\ 0 & 0 & 4 & b+4 \\end{pmatrix}$$
+                    <p>Vizsgáljuk a $2.$ és $3.$ sort:</p>
+                    <ul>
+                        <li><strong>Ha $a = 2$ és $b = -4$:</strong> Mind a $2.$, mind a $3.$ sor csupa nulla lesz, így <strong>$r(M_{2,-4}) = 1$</strong>.</li>
+                        <li><strong>Ha $a = 2$ és $b \\ne -4$:</strong> A $2.$ sor csupa nulla, de a $3.$ sor nemnulla, így <strong>$r(M_{2,b}) = 2$</strong>.</li>
+                        <li><strong>Ha $a \\ne 2$ és $b = -4$:</strong> A $2.$ sorban $a - 2 \\ne 0$, a $3.$ sor $4.$ eleme $0$, így a $3.$ oszlopból a $3.$ sor kinullázható: <strong>$r(M_{a,-4}) = 2$</strong>.</li>
+                        <li><strong>Ha $a \\ne 2$ és $b \\ne -4$:</strong> A $2.$ sorban $a - 2 \\ne 0$, a $3.$ sor utolsó elemében pedig $b + 4 \\ne 0$, így mindhárom sor független: <strong>$r(M_{a,b}) = 3$</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyak-5",
+                year: "Gyakorló",
+                type: "Gyakorló",
+                title: "5. gyakorló feladat (Sorvektorok maximális független részrendszere)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az alábbi sorvektorok egy maximális lineárisan független részrendszerét, és határozzuk meg az általuk kifeszített altér dimenzióját!</p>
+                    $$s_1 = (2, -1, 3, 1, 4), \\quad s_2 = (4, -2, 6, 2, 8), \\quad s_3 = (1, 0, 2, -1, 3), \\quad s_4 = (3, -1, 5, 0, 7), \\quad s_5 = (0, 1, 1, -3, 2)$$
+                `,
+                solutionHtml: `
+                    <p>Állítsuk a vektorokat oszlopokként egy mátrixba (hogy az elemi sorműveletek megőrizzék az oszlopok közti lineáris összefüggéseket), és hozzuk lépcsős alakra ($R_1 \\leftrightarrow R_2$ előjellel, majd elimináció):</p>
+                    $$\\begin{pmatrix} 2 & 4 & 1 & 3 & 0 \\\\ -1 & -2 & 0 & -1 & 1 \\\\ 3 & 6 & 2 & 5 & 1 \\\\ 1 & 2 & -1 & 0 & -3 \\\\ 4 & 8 & 3 & 7 & 2 \\end{pmatrix} \\xrightarrow{R_1 \\leftrightarrow R_4} \\begin{pmatrix} 1 & 2 & -1 & 0 & -3 \\\\ -1 & -2 & 0 & -1 & 1 \\\\ 3 & 6 & 2 & 5 & 1 \\\\ 2 & 4 & 1 & 3 & 0 \\\\ 4 & 8 & 3 & 7 & 2 \\end{pmatrix}$$
+                    <p>Elimináljunk az $1.$ sorral ($R_2 + R_1, \\; R_3 - 3R_1, \\; R_4 - 2R_1, \\; R_5 - 4R_1$):</p>
+                    $$\\sim \\begin{pmatrix} 1 & 2 & -1 & 0 & -3 \\\\ 0 & 0 & -1 & -1 & -2 \\\\ 0 & 0 & 5 & 5 & 10 \\\\ 0 & 0 & 3 & 3 & 6 \\\\ 0 & 0 & 7 & 7 & 14 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & -1 & 0 & -3 \\\\ 0 & 0 & 1 & 1 & 2 \\\\ 0 & 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & 0 \\end{pmatrix}$$
+                    <p>A vezérelemek az $1.$ és a $3.$ oszlopban állnak, ezért egy maximális lineárisan független részrendszer az <strong>$\\{s_1, s_3\\}$</strong>, az általuk kifeszített altér dimenziója pedig <strong>$2$</strong>.</p>
+                `
+            },
+            {
+                id: "gyak-6",
+                year: "Gyakorló",
+                type: "Gyakorló",
+                title: "6. gyakorló feladat (Nagyobb méretű mátrix rangja)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az alábbi $4 \\times 5$-ös mátrix rangját!</p>
+                    $$A = \\begin{pmatrix} 1 & -2 & 4 & -1 & 3 \\\\ 2 & -3 & 9 & 1 & 7 \\\\ -1 & 4 & -2 & 7 & -1 \\\\ 3 & -5 & 13 & 0 & 10 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el az $R_2 - 2R_1, \\; R_3 + R_1, \\; R_4 - 3R_1$ sorműveleteket:</p>
+                    $$A \\sim \\begin{pmatrix} 1 & -2 & 4 & -1 & 3 \\\\ 0 & 1 & 1 & 3 & 1 \\\\ 0 & 2 & 2 & 6 & 2 \\\\ 0 & 1 & 1 & 3 & 1 \\end{pmatrix}$$
+                    <p>A $3.$ sor a $2.$ sor kétszerese, a $4.$ sor pedig megegyezik a $2.$ sorral ($R_3 - 2R_2, \\; R_4 - R_2$):</p>
+                    $$A \\sim \\begin{pmatrix} 1 & -2 & 4 & -1 & 3 \\\\ 0 & 1 & 1 & 3 & 1 \\\\ 0 & 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & 0 \\end{pmatrix}$$
+                    <p>A lépcsős alakban $2$ nemnulla sor található, tehát <strong>$r(A) = 2$</strong>.</p>
+                `
+            },
+            {
+                id: "gyak-7",
+                year: "Gyakorló",
+                type: "Gyakorló",
+                title: "7. gyakorló feladat (Mátrixszorzat rangja és blokkmátrix)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Legyen $A$ egy $4 \\times 3$-as mátrix, amelynek oszlopai lineárisan függetlenek, és legyen $B$ egy $3 \\times 5$-ös mátrix, amelyre $r(B) = 2$. Mennyi lehet az $A \\cdot B$ szorzatmátrix rangja? Válaszát indokolja!</p>
+                `,
+                solutionHtml: `
+                    <p>Mivel $A$ $4 \\times 3$-as és $3$ oszlopa lineárisan független, $r(A) = 3$. Ennek megfelelően létezik olyan $C$ $3 \\times 4$-es bal inverze (például egy alkalmas $3 \\times 3$-as reguláris részmátrix inverzének kiegészítése nullákkal), amelyre $C \\cdot A = E_3$.</p>
+                    <p>A szorzat rangjára vonatkozó egyenlőtlenség alapján:</p>
+                    <ul>
+                        <li>Egyrészt $r(AB) \\le r(B) = 2$.</li>
+                        <li>Másrészt $2 = r(B) = r(E_3 B) = r(CAB) \\le r(AB)$.</li>
+                    </ul>
+                    <p>A két egyenlőtlenségből következik, hogy <strong>$r(AB) = 2$</strong> egyértelműen meghatározott.</p>
+                `
+            },
+            {
+                id: "gyak-8",
+                year: "Gyakorló",
+                type: "Gyakorló",
+                title: "8. gyakorló feladat (Vektor felírása bázisban / lineáris kombináció)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Igazoljuk, hogy az alábbi $v_1, v_2, v_3$ vektorok lineárisan függetlenek, majd határozzuk meg, hogy a $c \\in \\mathbb{R}$ paraméter mely értékére esik a $w$ vektor a $\\langle v_1, v_2, v_3 \\rangle$ altérbe, és erre az értékre írjuk fel $w$-t $v_1, v_2, v_3$ lineáris kombinációjaként!</p>
+                    $$v_1 = \\begin{pmatrix} 1 \\\\ 1 \\\\ 0 \\\\ 2 \\end{pmatrix}, \\quad v_2 = \\begin{pmatrix} 2 \\\\ 3 \\\\ 1 \\\\ 5 \\end{pmatrix}, \\quad v_3 = \\begin{pmatrix} -1 \\\\ 0 \\\\ 2 \\\\ 1 \\end{pmatrix}, \\qquad w = \\begin{pmatrix} 2 \\\\ 4 \\\\ 3 \\\\ c \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Írjuk a vektorokat egy $4 \\times 4$-es mátrix oszlopaiba, és végezzük el a Gauss–Jordan-eliminációt ($R_2 - R_1, \\; R_4 - 2R_1$):</p>
+                    $$\\begin{pmatrix} 1 & 2 & -1 & 2 \\\\ 1 & 3 & 0 & 4 \\\\ 0 & 1 & 2 & 3 \\\\ 2 & 5 & 1 & c \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & -1 & 2 \\\\ 0 & 1 & 1 & 2 \\\\ 0 & 1 & 2 & 3 \\\\ 0 & 1 & 3 & c-4 \\end{pmatrix}$$
+                    <p>Folytassuk az eliminációt ($R_3 - R_2, \\; R_4 - R_2$, majd $R_4 - 2R_3$):</p>
+                    $$\\sim \\begin{pmatrix} 1 & 2 & -1 & 2 \\\\ 0 & 1 & 1 & 2 \\\\ 0 & 0 & 1 & 1 \\\\ 0 & 0 & 2 & c-6 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & -1 & 2 \\\\ 0 & 1 & 1 & 2 \\\\ 0 & 0 & 1 & 1 \\\\ 0 & 0 & 0 & c-8 \\end{pmatrix}$$
+                    <ul>
+                        <li>Az első három oszlopban $3$ vezéregyes van, tehát <strong>$v_1, v_2, v_3$ lineárisan függetlenek</strong>.</li>
+                        <li>A $w$ vektor pontosan akkor lineáris kombinációja $v_1, v_2, v_3$-nak, ha a bővített mátrix rangja is $3$, azaz $c - 8 = 0 \\iff \\mathbf{c = 8}$.</li>
+                        <li>Ha $c = 8$, folytassuk a redukált lépcsős alakig ($R_2 - R_3, \\; R_1 + R_3$, majd $R_1 - 2R_2$):
+                        $$\\sim \\begin{pmatrix} 1 & 2 & 0 & 3 \\\\ 0 & 1 & 0 & 1 \\\\ 0 & 0 & 1 & 1 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 0 & 0 & 1 \\\\ 0 & 1 & 0 & 1 \\\\ 0 & 0 & 1 & 1 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix}$$
+                        tehát <strong>$w = v_1 + v_2 + v_3$</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyak-9",
+                year: "Gyakorló",
+                type: "Gyakorló",
+                title: "9. gyakorló feladat (Négyzetes paraméteres mátrix rangja)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az $m \\in \\mathbb{R}$ paraméter minden lehetséges értékére az alábbi mátrix rangját!</p>
+                    $$B_m = \\begin{pmatrix} m & 1 & 1 \\\\ 1 & m & 1 \\\\ 1 & 1 & m^2 \\end{pmatrix}$$
+                `,
+                solutionHtml: `
+                    <p>Cseréljük fel az $1.$ és a $2.$ sort ($R_1 \\leftrightarrow R_2$), majd végezzük el az $R_2 - mR_1$ és $R_3 - R_1$ műveleteket:</p>
+                    $$B_m \\sim \\begin{pmatrix} 1 & m & 1 \\\\ m & 1 & 1 \\\\ 1 & 1 & m^2 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & m & 1 \\\\ 0 & 1-m^2 & 1-m \\\\ 0 & 1-m & m^2-1 \\end{pmatrix}$$
+                    <p>Adjuk a $3.$ sorhoz a $2.$ sort ($R_3 + R_2$), és emeljük ki az $(1 - m)$ tényezőket:</p>
+                    $$\\sim \\begin{pmatrix} 1 & m & 1 \\\\ 0 & (1-m)(1+m) & 1-m \\\\ 0 & (1-m)(2+m) & m(m-1) \\end{pmatrix}$$
+                    <ul>
+                        <li><strong>Ha $m = 1$:</strong> A $2.$ és a $3.$ sor is csupa nulla lesz, így <strong>$r(B_1) = 1$</strong>.</li>
+                        <li><strong>Ha $m \\ne 1$:</strong> Osszuk el a $2.$ és a $3.$ sort $(1 - m)$-mel:
+                        $$\\sim \\begin{pmatrix} 1 & m & 1 \\\\ 0 & m+1 & 1 \\\\ 0 & m+2 & -m \\end{pmatrix}$$
+                        A jobb alsó $2 \\times 2$-es blokk determinánsa: $-m(m + 1) - (m + 2) = -m^2 - 2m - 2 = -(m + 1)^2 - 1$. Ez minden valós $m$-re szigorúan negatív (nem nulla), így a $2.$ és a $3.$ sor mindig független, tehát <strong>minden $m \\ne 1$ esetén $r(B_m) = 3$</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyak-10",
+                year: "Gyakorló",
+                type: "Gyakorló",
+                title: "10. gyakorló feladat (Elméleti / IMSC – Frobenius-egyenlőtlenség speciális esete)",
+                points: "6* feladat",
+                imsc: true,
+                statementHtml: `
+                    <p>Legyen $A$ egy $n \\times n$-es valós mátrix, amelyre $A^2 = 0$. Igazoljuk, hogy $r(A) \\le \\lfloor \\frac{n}{2} \\rfloor$, és adjunk példát minden $n \\ge 2$ esetén olyan $A$ mátrixra, amelyre az egyenlőség teljesül!</p>
+                `,
+                solutionHtml: `
+                    <p>Az $A^2 = A \\cdot A = 0$ feltétel azt jelenti, hogy $A$ minden oszlopvektora benne van az $A\\underline{x} = \\underline{0}$ homogén egyenletrendszer megoldásterében (magterében), vagyis $\\operatorname{Im}(A) \\subseteq \\ker(A)$.</p>
+                    <p>Ebből a dimenziókra következik, hogy:</p>
+                    $$r(A) = \\dim \\operatorname{Im}(A) \\le \\dim \\ker(A)$$
+                    <p>A dimenziótétel szerint $\\dim \\operatorname{Im}(A) + \\dim \\ker(A) = n$, azaz $r(A) + \\dim \\ker(A) = n$. Behelyettesítve a fenti becslést:</p>
+                    $$2r(A) \\le r(A) + \\dim \\ker(A) = n \\implies r(A) \\le \\frac{n}{2}$$
+                    <p>Mivel $r(A)$ egész szám, <strong>$r(A) \\le \\lfloor \\frac{n}{2} \\rfloor$</strong>.</p>
+                    <p><strong>Példa az egyenlőségre:</strong> Legyen $k = \\lfloor \\frac{n}{2} \\rfloor$, és definiáljuk az $A = (a_{ij})_{n \\times n}$ mátrixot úgy, hogy $a_{i, i+k} = 1$ minden $1 \\le i \\le k$ esetén, az összes többi elem pedig $0$. Ekkor $A$-nak $k$ darab független sora (és oszlopa) van, így $r(A) = k = \\lfloor \\frac{n}{2} \\rfloor$, valamint $A^2 = 0$ (mivel $i + 2k > n$).</p>
+                `
+            }
+        ];
+
+        const ALL_TYPES = ["Zárthelyi", "Pót-ZH", "Pótpót-ZH", "Feladatgyűjtemény", "Gyakorló"];
+
+        let selectedTypes = new Set();
+        let currentMode = "list";
+        let currentRandomId = null;
+
+        function init() {
+            document.getElementById("total-count").textContent = PROBLEMS.length;
+            renderChips();
+            applyFilters();
+        }
+
+        function renderChips() {
+            const typeContainer = document.getElementById("filter-types");
+            typeContainer.innerHTML = "";
+            ALL_TYPES.forEach(type => {
+                const count = PROBLEMS.filter(p => p.type === type).length;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "chip" + (selectedTypes.has(type) ? " active" : "") + (count === 0 ? " disabled" : "");
+                btn.textContent = `${type} (${count})`;
+                btn.onclick = () => {
+                    if (selectedTypes.has(type)) selectedTypes.delete(type);
+                    else selectedTypes.add(type);
+                    renderChips();
+                    applyFilters();
+                };
+                typeContainer.appendChild(btn);
+            });
+        }
+
+        function getFilteredProblems() {
+            const hideImsc = document.getElementById("chk-hide-imsc").checked;
+            return PROBLEMS.filter(p => {
+                if (hideImsc && p.imsc) return false;
+                if (selectedTypes.size > 0 && !selectedTypes.has(p.type)) return false;
+                return true;
+            });
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            const btnList = document.getElementById("btn-list-mode");
+            const btnRand = document.getElementById("btn-random-mode");
+
+            if (mode === "list") {
+                btnList.classList.add("btn-active");
+                btnRand.classList.remove("btn-active");
+                applyFilters();
+            } else {
+                btnRand.classList.add("btn-active");
+                btnList.classList.remove("btn-active");
+                pickRandom();
+            }
+        }
+
+        function pickRandom() {
+            currentMode = "random";
+            document.getElementById("btn-random-mode").classList.add("btn-active");
+            document.getElementById("btn-list-mode").classList.remove("btn-active");
+
+            const pool = getFilteredProblems();
+            document.getElementById("visible-count").textContent = pool.length;
+
+            if (pool.length === 0) {
+                currentRandomId = null;
+                renderProblems([]);
+                return;
+            }
+
+            let chosen = pool[Math.floor(Math.random() * pool.length)];
+            if (pool.length > 1 && chosen.id === currentRandomId) {
+                chosen = pool[(pool.indexOf(chosen) + 1) % pool.length];
+            }
+            currentRandomId = chosen.id;
+            renderProblems([chosen]);
+        }
+
+        function applyFilters() {
+            const filtered = getFilteredProblems();
+            document.getElementById("visible-count").textContent = filtered.length;
+
+            if (currentMode === "list") {
+                renderProblems(filtered);
+            } else {
+                if (!filtered.some(p => p.id === currentRandomId)) {
+                    pickRandom();
+                } else {
+                    const current = filtered.find(p => p.id === currentRandomId);
+                    renderProblems([current]);
+                }
+            }
+        }
+
+        function resetFilters() {
+            selectedTypes.clear();
+            document.getElementById("chk-hide-imsc").checked = false;
+            currentMode = "list";
+            document.getElementById("btn-list-mode").classList.add("btn-active");
+            document.getElementById("btn-random-mode").classList.remove("btn-active");
+            renderChips();
+            applyFilters();
+        }
+
+        function renderProblems(list) {
+            const container = document.getElementById("problems-container");
+            if (list.length === 0) {
+                container.innerHTML = `<div class="empty-state">Nincs a beállított szűrőknek megfelelő feladat.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(p => `
+                <article class="problem-card">
+                    <div class="problem-header">
+                        <div class="problem-meta">
+                            <span class="badge">${p.year}</span>
+                            <span class="badge">${p.type}</span>
+                            ${p.imsc ? '<span class="badge badge-imsc">6* / IMSC</span>' : ''}
+                            <span class="problem-title">${p.title}</span>
+                        </div>
+                        <span class="problem-points">${p.points}</span>
+                    </div>
+                    <div class="problem-body">
+                        ${p.statementHtml}
+                    </div>
+                    <div class="solution-wrapper">
+                        <details class="solution-details">
+                            <summary>Megoldás megtekintése</summary>
+                            <div class="solution-content">
+                                ${p.solutionHtml}
+                            </div>
+                        </details>
+                    </div>
+                </article>
+            `).join("");
+
+            if (window.renderMathInElement) {
+                renderMathInElement(container, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", init);
+    </script>
+</body>
+</html>

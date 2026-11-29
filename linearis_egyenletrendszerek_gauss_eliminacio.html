@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lineáris egyenletrendszerek (Gauss-elimináció)</title>
+    <link rel="stylesheet" href="../../../style.css">
+    <!-- KaTeX a matematikai egyenletek pontos megjelenítéséhez -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="../bsz1_2zh.html" class="btn">← Vissza</a>
+    </div>
+
+    <div class="page-wrapper">
+        <h1>Lineáris egyenletrendszerek (Gauss-elimináció)</h1>
+        <p class="subtitle">Összesen <span id="total-count">0</span> feladat (ebből <span id="visible-count">0</span> megjelenítve)</p>
+
+        <!-- Szűrők -->
+        <div class="filter-box">
+            <div class="filter-header">
+                <span class="filter-title">Szűrés és gyakorlás</span>
+                <button type="button" class="btn btn-small" onclick="resetFilters()">Szűrők törlése</button>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">Megjelenés / típus szerint (ha nincs kijelölve: mind):</span>
+                <div class="chip-list" id="filter-types"></div>
+            </div>
+
+            <div class="filter-controls">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="chk-hide-imsc" onchange="applyFilters()">
+                    <span>IMSC feladatok elrejtése</span>
+                </label>
+
+                <div class="mode-buttons">
+                    <button type="button" id="btn-list-mode" class="btn btn-small btn-active" onclick="setMode('list')">Összes listázása</button>
+                    <button type="button" id="btn-random-mode" class="btn btn-small" onclick="pickRandom()">Véletlen feladat</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feladatok konténer -->
+        <div id="problems-container" class="problems-list"></div>
+    </div>
+
+    <script>
+        const PROBLEMS = [
+            // ==========================================
+            // ZÁRTHELYI ÉS PÓT-ZH FELADATOK
+            // ==========================================
+            {
+                id: "2024-zh2-2",
+                year: "2024",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 2. feladat (2024. nov. 26.)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>A $p$ valós paraméter minden értékére döntsük el, hogy az alábbi egyenletrendszer megoldható-e és ha igen, adjuk is meg az összes megoldását.</p>
+                    $$\\begin{aligned}
+                    x_1 - 4x_3 &= 3 \\\\
+                    2x_1 - 8x_3 + 5x_4 - 10x_5 &= 26 \\\\
+                    5x_1 - 2x_2 - 26x_3 + 2x_4 &= 13 \\\\
+                    -3x_1 - 3x_2 + 3x_3 + 6x_4 + p \\cdot x_5 &= 0
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>A kibővített együtthatómátrixra Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{ccccc|c} 1 & 0 & -4 & 0 & 0 & 3 \\\\ 2 & 0 & -8 & 5 & -10 & 26 \\\\ 5 & -2 & -26 & 2 & 0 & 13 \\\\ -3 & -3 & 3 & 6 & p & 0 \\end{array}\\right) \\sim \\left(\\begin{array}{ccccc|c} 1 & 0 & -4 & 0 & 0 & 3 \\\\ 0 & -2 & -6 & 2 & 0 & -2 \\\\ 0 & 0 & 0 & 5 & -10 & 20 \\\\ 0 & -3 & -9 & 6 & p & 9 \\end{array}\\right) \\sim$$
+                    $$\\sim \\left(\\begin{array}{ccccc|c} 1 & 0 & -4 & 0 & 0 & 3 \\\\ 0 & 1 & 3 & -1 & 0 & 1 \\\\ 0 & 0 & 0 & 1 & -2 & 4 \\\\ 0 & 0 & 0 & 3 & p & 12 \\end{array}\\right) \\sim \\left(\\begin{array}{ccccc|c} 1 & 0 & -4 & 0 & 0 & 3 \\\\ 0 & 1 & 3 & -1 & 0 & 1 \\\\ 0 & 0 & 0 & 1 & -2 & 4 \\\\ 0 & 0 & 0 & 0 & p+6 & 0 \\end{array}\\right)$$
+                    <p><strong>1. eset: $p \\ne -6$</strong></p>
+                    <p>A negyedik sort $(p+6)$-tal osztva, majd a redukált lépcsős alakig folytatva:</p>
+                    $$\\left(\\begin{array}{ccccc|c} 1 & 0 & -4 & 0 & 0 & 3 \\\\ 0 & 1 & 3 & 0 & 0 & 5 \\\\ 0 & 0 & 0 & 1 & 0 & 4 \\\\ 0 & 0 & 0 & 0 & 1 & 0 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($x_3 = \\alpha \\in \\mathbb{R}$ szabad paraméter):</p>
+                    <p>$x_1 = 3 + 4\\alpha, \\quad x_2 = 5 - 3\\alpha, \\quad x_3 = \\alpha, \\quad x_4 = 4, \\quad x_5 = 0 \\quad (\\alpha \\in \\mathbb{R})$.</p>
+                    <p><strong>2. eset: $p = -6$</strong></p>
+                    <p>A negyedik sor csupa nulla sor, elhagyható. A redukált lépcsős alak:</p>
+                    $$\\left(\\begin{array}{ccccc|c} 1 & 0 & -4 & 0 & 0 & 3 \\\\ 0 & 1 & 3 & 0 & -2 & 5 \\\\ 0 & 0 & 0 & 1 & -2 & 4 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($x_3 = \\alpha \\in \\mathbb{R}, \\; x_5 = \\beta \\in \\mathbb{R}$ szabad paraméterek):</p>
+                    <p>$x_1 = 3 + 4\\alpha, \\quad x_2 = 5 - 3\\alpha + 2\\beta, \\quad x_3 = \\alpha, \\quad x_4 = 4 + 2\\beta, \\quad x_5 = \\beta \\quad (\\alpha, \\beta \\in \\mathbb{R})$.</p>
+                `
+            },
+            {
+                id: "2024-pzh2-2",
+                year: "2024",
+                type: "Pót-ZH",
+                title: "PótZH (2. ZH pótlása), 2. feladat (2024. dec. 9.)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p><strong>(a)</strong> A $p$ és $q$ valós paraméterek minden értékére adjuk meg az alábbi egyenletrendszer megoldásainak számát.</p>
+                    <p><strong>(b)</strong> Ha $p$-nek és $q$-nak van olyan értéke, amelyre az egyenletrendszernek végtelen sok megoldása van, akkor a $p$ és $q$ ezen értékeire adjuk meg az összes megoldást.</p>
+                    $$\\begin{aligned}
+                    x_1 - 2x_2 + 5x_3 &= -4 \\\\
+                    x_1 - 4x_2 + 15x_3 + 5x_4 &= -13 \\\\
+                    x_1 + 9x_3 - 2x_4 &= 2 \\\\
+                    x_1 - 5x_2 + 2x_3 + p \\cdot x_4 &= q
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>A kibővített együtthatómátrixra Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & -2 & 5 & 0 & -4 \\\\ 1 & -4 & 15 & 5 & -13 \\\\ 1 & 0 & 9 & -2 & 2 \\\\ 1 & -5 & 2 & p & q \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -2 & 5 & 0 & -4 \\\\ 0 & -2 & 10 & 5 & -9 \\\\ 0 & 2 & 4 & -2 & 6 \\\\ 0 & -3 & -3 & p & q+4 \\end{array}\\right)$$
+                    <p>Cseréljük fel a 2. és 3. sort, és osszuk a 2. sort $2$-vel:</p>
+                    $$\\sim \\left(\\begin{array}{cccc|c} 1 & -2 & 5 & 0 & -4 \\\\ 0 & 1 & 2 & -1 & 3 \\\\ 0 & -2 & 10 & 5 & -9 \\\\ 0 & -3 & -3 & p & q+4 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -2 & 5 & 0 & -4 \\\\ 0 & 1 & 2 & -1 & 3 \\\\ 0 & 0 & 14 & 3 & -3 \\\\ 0 & 0 & 3 & p-3 & q+13 \\end{array}\\right)$$
+                    <p>A 3. sor $\\frac{3}{14}$-szeresét kivonva a 4. sorból:</p>
+                    $$\\sim \\left(\\begin{array}{cccc|c} 1 & -2 & 5 & 0 & -4 \\\\ 0 & 1 & 2 & -1 & 3 \\\\ 0 & 0 & 14 & 3 & -3 \\\\ 0 & 0 & 0 & p - \\frac{51}{14} & q + \\frac{191}{14} \\end{array}\\right)$$
+                    <p><strong>(a) Megoldások száma:</strong></p>
+                    <ul>
+                        <li>Ha $p \\ne \\frac{51}{14}$ (és $q \\in \\mathbb{R}$ tetszőleges): $4$ vezéregyes keletkezik $\\implies$ <strong>$1$ (egyértelmű) megoldás</strong> van.</li>
+                        <li>Ha $p = \\frac{51}{14}$ és $q = -\\frac{191}{14}$: az utolsó sor csupa nulla sor, $3$ vezéregyes marad $\\implies$ <strong>végtelen sok megoldás</strong> van.</li>
+                        <li>Ha $p = \\frac{51}{14}$ és $q \\ne -\\frac{191}{14}$: tilos sor keletkezik $\\implies$ <strong>$0$ (nincs) megoldás</strong>.</li>
+                    </ul>
+                    <p><strong>(b) Az összes megoldás $p = \\frac{51}{14}, \\; q = -\\frac{191}{14}$ esetén:</strong></p>
+                    <p>Legyen $x_4 = \\alpha \\in \\mathbb{R}$ szabad paraméter. Ekkor a 3. sorból $x_3 = -\\frac{3}{14} - \\frac{3}{14}\\alpha$, a 2. sorból $x_2 = 3 + \\alpha - 2x_3 = \\frac{24}{7} + \\frac{10}{7}\\alpha$, az 1. sorból pedig $x_1 = -4 + 2x_2 - 5x_3 = \\frac{55}{14} + \\frac{55}{14}\\alpha$ ($\\alpha \\in \\mathbb{R}$).</p>
+                `
+            },
+            {
+                id: "2024-ppzh2-2",
+                year: "2024",
+                type: "Pótpót-ZH",
+                title: "PótpótZH (2. ZH pótlása), 2. feladat (2024. dec. 16.)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p><strong>(a)</strong> Döntsük el, hogy az alábbi egyenletrendszer megoldható-e és ha igen, adjuk is meg az összes megoldását.</p>
+                    <p><strong>(b)</strong> Cseréljük ki mindhárom egyenletben az egyenlőség jobb oldalán álló számot nullára és oldjuk meg a feladatot a kapott egyenletrendszerre is.</p>
+                    $$\\begin{aligned}
+                    10x_1 + 40x_2 + 30x_3 + 100x_4 &= 170 \\\\
+                    4x_1 + 16x_2 + 9x_3 + 31x_4 &= 56 \\\\
+                    2x_1 + 8x_2 + 11x_3 + 35x_4 &= 50
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p><strong>(a)</strong> Osszuk az első egyenletet $10$-zel, majd végezzük el a Gauss-eliminációt:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 4 & 3 & 10 & 17 \\\\ 4 & 16 & 9 & 31 & 56 \\\\ 2 & 8 & 11 & 35 & 50 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 4 & 3 & 10 & 17 \\\\ 0 & 0 & -3 & -9 & -12 \\\\ 0 & 0 & 5 & 15 & 16 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 4 & 3 & 10 & 17 \\\\ 0 & 0 & 1 & 3 & 4 \\\\ 0 & 0 & 0 & 0 & -4 \\end{array}\\right)$$
+                    <p>Az utolsó sorban tilos sor keletkezett ($0 = -4$), így az eredeti egyenletrendszernek <strong>nincs megoldása</strong>.</p>
+                    <p><strong>(b)</strong> Ha a jobb oldalon csupa $0$ áll, ugyanazokkal a lépésekkel a következő redukált lépcsős alakra jutunk:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 4 & 3 & 10 & 0 \\\\ 0 & 0 & 1 & 3 & 0 \\\\ 0 & 0 & 0 & 0 & 0 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 4 & 0 & 1 & 0 \\\\ 0 & 0 & 1 & 3 & 0 \\end{array}\\right)$$
+                    <p>A homogén egyenletrendszer megoldható, végtelen sok megoldása van ($x_2 = \\alpha \\in \\mathbb{R}, \\; x_4 = \\beta \\in \\mathbb{R}$ szabad paraméterek):</p>
+                    <p>$x_1 = -4\\alpha - \\beta, \\quad x_2 = \\alpha, \\quad x_3 = -3\\beta, \\quad x_4 = \\beta \\quad (\\alpha, \\beta \\in \\mathbb{R})$.</p>
+                `
+            },
+            {
+                id: "2023-zh2-1",
+                year: "2023",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 1. feladat (2023. dec. 1.)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>A $p$ és $q$ valós paraméterek minden értékére adjuk meg az alábbi egyenletrendszer megoldásainak számát.</p>
+                    $$\\begin{aligned}
+                    -x_1 - 4x_2 + 3x_3 + 5x_4 &= 0 \\\\
+                    2x_1 + 5x_2 - 24x_3 + (3p-1)x_4 &= 0 \\\\
+                    3x_1 + 17x_2 + 22x_3 + (q-5p)x_4 &= 0
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p><strong>1. módszer (Elméleti érvelés):</strong></p>
+                    <p>A rendszer homogén, így $x_1 = x_2 = x_3 = x_4 = 0$ biztosan megoldás (tehát a rendszer megoldható). Mivel az egyenletek száma ($3$) kisebb, mint az ismeretlenek száma ($4$), az egyenletrendszer nem lehet egyértelműen megoldható. Következésképp a $p$ és $q$ <strong>minden valós értékére végtelen sok megoldása van</strong>.</p>
+                    <p><strong>2. módszer (Gauss-eliminációval):</strong></p>
+                    $$\\left(\\begin{array}{cccc|c} -1 & -4 & 3 & 5 & 0 \\\\ 2 & 5 & -24 & 3p-1 & 0 \\\\ 3 & 17 & 22 & q-5p & 0 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 4 & -3 & -5 & 0 \\\\ 0 & -3 & -18 & 3p+9 & 0 \\\\ 0 & 5 & 31 & q-5p+15 & 0 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 4 & -3 & -5 & 0 \\\\ 0 & 1 & 6 & -p-3 & 0 \\\\ 0 & 0 & 1 & q+30 & 0 \\end{array}\\right)$$
+                    <p>A lépcsős alakban nincs tilos sor, és a 4. oszlopban nincs vezéregyes ($x_4 = \\alpha \\in \\mathbb{R}$ szabad paraméter), ezért <strong>minden $p, q \\in \\mathbb{R}$ esetén végtelen sok megoldás van</strong>.</p>
+                `
+            },
+            {
+                id: "2023-pzh2-1",
+                year: "2023",
+                type: "Pót-ZH",
+                title: "2. pótZH, 1. feladat (2023. dec. 11.)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Létezik-e az alábbi egyenletrendszernek olyan megoldása, melyre $x_1 = 3(x_4)^3 - 2x_4 + 1$?</p>
+                    $$\\begin{aligned}
+                    x_1 + 3x_2 + 2x_3 + 4x_4 &= 2 \\\\
+                    2x_1 + 7x_2 + 5x_3 + 10x_4 &= 6 \\\\
+                    -x_1 - 2x_2 - x_3 + 5x_4 &= 7
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>A kibővített együtthatómátrixra Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 3 & 2 & 4 & 2 \\\\ 2 & 7 & 5 & 10 & 6 \\\\ -1 & -2 & -1 & 5 & 7 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 3 & 2 & 4 & 2 \\\\ 0 & 1 & 1 & 2 & 2 \\\\ 0 & 1 & 1 & 9 & 9 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 3 & 2 & 4 & 2 \\\\ 0 & 1 & 1 & 2 & 2 \\\\ 0 & 0 & 0 & 1 & 1 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 0 & -1 & 0 & -2 \\\\ 0 & 1 & 1 & 0 & 0 \\\\ 0 & 0 & 0 & 1 & 1 \\end{array}\\right)$$
+                    <p>A redukált lépcsős alak alapján az összes megoldás ($x_3 = \\alpha \\in \\mathbb{R}$ szabad paraméterrel):</p>
+                    <p>$x_1 = \\alpha - 2, \\quad x_2 = -\\alpha, \\quad x_3 = \\alpha, \\quad x_4 = 1$.</p>
+                    <p>Behelyettesítve a mellékfeltételbe: $\\alpha - 2 = 3 \\cdot 1^3 - 2 \\cdot 1 + 1 = 2 \\implies \\alpha = 4$.</p>
+                    <p>Mivel $\\alpha \\in \\mathbb{R}$ tetszőleges lehet, $\\alpha = 4$ választható, tehát <strong>igen, létezik ilyen megoldás</strong> (a $(2, -4, 4, 1)^T$ vektor).</p>
+                `
+            },
+            {
+                id: "2023-ppzh2-1",
+                year: "2023",
+                type: "Pótpót-ZH",
+                title: "PótpótZH (2. ZH pótlása), 1. feladat (2023. dec. 18.)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Az alábbi egyenletrendszernek megoldása $x_1 = x_2 = x_3 = x_4 = 1$, nincs viszont olyan megoldása, melyben valamelyik változó értéke $2$ lenne. Adjuk meg az egyenletrendszer összes megoldását.</p>
+                    $$\\begin{aligned}
+                    x_1 + 2x_2 + 2x_3 - 2x_4 &= 3 \\\\
+                    2x_1 + 3x_2 - 2x_3 + x_4 &= 4 \\\\
+                    x_1 - 2x_2 - x_3 + 3x_4 &= 1 \\\\
+                    3x_1 + 3x_2 + x_3 + x_4 &= 8
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p><strong>Okos észrevétel:</strong> Ha az egyenletrendszernek végtelen sok megoldása lenne, akkor legalább egy szabad paraméter ($\\alpha \\in \\mathbb{R}$) szerepelne a megoldásokban, amelynek értékét úgy megválasztva, hogy az adott változó $2$ legyen, kapnánk olyan megoldást, ahol valamelyik változó $2$. Mivel ilyen megoldás nincs, az egyenletrendszernek <strong>csak egyetlen megoldása van</strong>, amely a megadott $(1, 1, 1, 1)^T$.</p>
+                    <p><strong>Ellenőrzés Gauss-eliminációval:</strong></p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 2 & 2 & -2 & 3 \\\\ 2 & 3 & -2 & 1 & 4 \\\\ 1 & -2 & -1 & 3 & 1 \\\\ 3 & 3 & 1 & 1 & 8 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 2 & 2 & -2 & 3 \\\\ 0 & -1 & -6 & 5 & -2 \\\\ 0 & -4 & -3 & 5 & -2 \\\\ 0 & -3 & -5 & 7 & -1 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 2 & 2 & -2 & 3 \\\\ 0 & 1 & 6 & -5 & 2 \\\\ 0 & 0 & 21 & -15 & 6 \\\\ 0 & 0 & 13 & -8 & 5 \\end{array}\\right)$$
+                    <p>A 3. és 4. sorból $7x_3 - 5x_4 = 2$ és $13x_3 - 8x_4 = 5$, aminek egyértelmű megoldása $x_3 = 1, x_4 = 1$, innen $x_2 = 1, x_1 = 1$. Így az egyetlen megoldás: $x_1 = 1, x_2 = 1, x_3 = 1, x_4 = 1$.</p>
+                `
+            },
+            {
+                id: "2022-zh2-1",
+                year: "2022",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 1. feladat (2022. dec. 2.)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Döntsük el, hogy a $p$ valós paraméter milyen értékeire van megoldása az alábbi egyenletrendszernek. Ha van megoldás, adjuk is meg az összeset.</p>
+                    $$\\begin{aligned}
+                    -x_1 + 3x_2 - 2x_3 + x_4 &= 0 \\\\
+                    4x_1 - 12x_2 + 13x_3 - 4x_4 &= 15 \\\\
+                    3x_1 - 9x_2 + 2x_3 + (p-3)x_4 &= p^2 - 2p - 12
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Gauss-eliminációt alkalmazva:</p>
+                    $$\\left(\\begin{array}{cccc|c} -1 & 3 & -2 & 1 & 0 \\\\ 4 & -12 & 13 & -4 & 15 \\\\ 3 & -9 & 2 & p-3 & p^2-2p-12 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -3 & 2 & -1 & 0 \\\\ 0 & 0 & 5 & 0 & 15 \\\\ 0 & 0 & -4 & p & p^2-2p-12 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -3 & 2 & -1 & 0 \\\\ 0 & 0 & 1 & 0 & 3 \\\\ 0 & 0 & 0 & p & p^2-2p \\end{array}\\right)$$
+                    <p><strong>1. eset: $p \\ne 0$</strong></p>
+                    <p>A harmadik sort $p$-vel osztva, majd a redukált lépcsős alakig folytatva:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & -3 & 2 & -1 & 0 \\\\ 0 & 0 & 1 & 0 & 3 \\\\ 0 & 0 & 0 & 1 & p-2 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -3 & 0 & 0 & p-8 \\\\ 0 & 0 & 1 & 0 & 3 \\\\ 0 & 0 & 0 & 1 & p-2 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($x_2 = \\alpha \\in \\mathbb{R}$ szabad paraméter):</p>
+                    <p>$x_1 = p - 8 + 3\\alpha, \\quad x_2 = \\alpha, \\quad x_3 = 3, \\quad x_4 = p - 2 \\quad (\\alpha \\in \\mathbb{R})$.</p>
+                    <p><strong>2. eset: $p = 0$</strong></p>
+                    <p>A harmadik sor csupa nulla sor, elhagyható:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & -3 & 2 & -1 & 0 \\\\ 0 & 0 & 1 & 0 & 3 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -3 & 0 & -1 & -6 \\\\ 0 & 0 & 1 & 0 & 3 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($x_2 = \\alpha \\in \\mathbb{R}$ és $x_4 = \\beta \\in \\mathbb{R}$ szabad paraméterek):</p>
+                    <p>$x_1 = -6 + 3\\alpha + \\beta, \\quad x_2 = \\alpha, \\quad x_3 = 3, \\quad x_4 = \\beta \\quad (\\alpha, \\beta \\in \\mathbb{R})$.</p>
+                `
+            },
+            {
+                id: "2022-pzh2-2",
+                year: "2022",
+                type: "Pót-ZH",
+                title: "2. pótZH, 2. feladat (2022. dec. 12.)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az alábbi egyenletrendszer megoldásainak számát a $p, q$ valós paraméterek minden értékére. (Magukat a megoldásokat tehát nem kell megadni.)</p>
+                    $$\\begin{aligned}
+                    x_1 + 2x_2 + 4x_3 &= 8 \\\\
+                    x_1 + 3x_2 + p \\cdot x_3 &= 9 \\\\
+                    x_1 + q \\cdot x_2 + 4x_3 &= p + 4
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>A kibővített együtthatómátrixra Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{ccc|c} 1 & 2 & 4 & 8 \\\\ 1 & 3 & p & 9 \\\\ 1 & q & 4 & p+4 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & 4 & 8 \\\\ 0 & 1 & p-4 & 1 \\\\ 0 & q-2 & 0 & p-4 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & 4 & 8 \\\\ 0 & 1 & p-4 & 1 \\\\ 0 & 0 & (4-p)(q-2) & (p-4)-(q-2) \\end{array}\\right)$$
+                    <ul>
+                        <li><strong>Ha $p \\ne 4$ és $q \\ne 2$:</strong> $(4-p)(q-2) \\ne 0$, így leoszthatunk vele, minden oszlopban lesz vezéregyes $\\implies$ <strong>$1$ (egyértelmű) megoldás</strong> van.</li>
+                        <li><strong>Ha $p = 4$ és $q = 2$:</strong> az utolsó sor csupa nulla sorrá válik, így $2$ vezéregyes marad $\\implies$ <strong>végtelen sok megoldás</strong> van.</li>
+                        <li><strong>Ha $p = 4$ és $q \\ne 2$, VAGY $p \\ne 4$ és $q = 2$:</strong> a bal oldalon csupa nulla áll, a jobb oldalon viszont $(p-4)-(q-2) \\ne 0$, azaz tilos sor keletkezik $\\implies$ <strong>nincs megoldás ($0$ megoldás)</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "2022-ppzh2-2",
+                year: "2022",
+                type: "Pótpót-ZH",
+                title: "PótpótZH (2. ZH pótlása), 2. feladat (2022. dec. 19.)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az alábbi egyenletrendszert a $p$ valós paraméter minden értékére.</p>
+                    $$\\begin{aligned}
+                    x_1 + 2x_2 + 4x_3 &= 6 \\\\
+                    2x_1 + 6x_2 + p \\cdot x_3 &= 12 \\\\
+                    x_1 + 8x_2 + 6x_3 &= 6
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el a Gauss-eliminációt:</p>
+                    $$\\left(\\begin{array}{ccc|c} 1 & 2 & 4 & 6 \\\\ 2 & 6 & p & 12 \\\\ 1 & 8 & 6 & 6 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & 4 & 6 \\\\ 0 & 2 & p-8 & 0 \\\\ 0 & 6 & 2 & 0 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & 4 & 6 \\\\ 0 & 1 & \\frac{p-8}{2} & 0 \\\\ 0 & 1 & \\frac{1}{3} & 0 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & 4 & 6 \\\\ 0 & 1 & \\frac{1}{3} & 0 \\\\ 0 & 0 & \\frac{3p-26}{6} & 0 \\end{array}\\right)$$
+                    <ul>
+                        <li><strong>Ha $p \\ne \\frac{26}{3}$:</strong> a harmadik sort oszthatjuk $\\frac{3p-26}{6}$-tal, így $x_3 = 0$, innen $x_2 = 0$, és az első sorból $x_1 = 6$.<br>
+                        Egyértelmű megoldás: $x_1 = 6, \\quad x_2 = 0, \\quad x_3 = 0$.</li>
+                        <li><strong>Ha $p = \\frac{26}{3}$:</strong> a harmadik sor csupa nulla sor, elhagyható. A redukált lépcsős alak:
+                        $$\\left(\\begin{array}{ccc|c} 1 & 0 & \\frac{10}{3} & 6 \\\\ 0 & 1 & \\frac{1}{3} & 0 \\end{array}\\right)$$
+                        Végtelen sok megoldás van ($x_3 = \\alpha \\in \\mathbb{R}$ szabad paraméter):<br>
+                        $x_1 = 6 - \\frac{10}{3}\\alpha, \\quad x_2 = -\\frac{1}{3}\\alpha, \\quad x_3 = \\alpha \\quad (\\alpha \\in \\mathbb{R})$.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "2021-zh2-6star",
+                year: "2021",
+                type: "Zárthelyi",
+                title: "2. zárthelyi, 6*. feladat (2021. dec. 2.)",
+                points: "6* feladat",
+                imsc: true,
+                statementHtml: `
+                    <p>Egy lineáris egyenletrendszerről tudjuk, hogy van olyan megoldása, amiben a változók összege $2020$, de olyan megoldása már nincs, amiben a változók összege $2021$. Eldönthető-e ennyi információ alapján, hogy ugyanennek a lineáris egyenletrendszernek van-e olyan megoldása, amiben a változók összege $2022$?</p>
+                `,
+                solutionHtml: `
+                    <p><strong>Válasz:</strong> Igen, eldönthető: <strong>nincs ilyen megoldás</strong>.</p>
+                    <p><strong>Indoklás (Gauss-eliminációval):</strong> Egészítsük ki az egyenletrendszert az $x_1 + x_2 + \\dots + x_n = p$ egyenlettel. A feladat szerint $p = 2020$ esetén van megoldás, $p = 2021$ esetén nincs. Futtassuk a Gauss-eliminációt a $p$ paraméterrel: a jobb oldali oszlop minden eleme végig $u \\cdot p + v$ alakú lineáris kifejezés marad. Mivel $p = 2021$-re tilos sor keletkezik, ebben a sorban $u_0 \\cdot 2021 + v_0 \\ne 0$, viszont $u_0 \\cdot 2020 + v_0 = 0$ (mert $p = 2020$-ra megoldható). Ebből $u_0 \\ne 0$, így $u_0 \\cdot 2022 + v_0 = 2u_0 \\ne 0$, tehát $p = 2022$ esetén is tilos sor keletkezik.</p>
+                    <p><em>(Alternatív bizonyítás: Ha lenne $\\underline{x}_0$ megoldás $2020$-as összeggel és $\\underline{x}_2$ megoldás $2022$-es összeggel, akkor az $\\underline{x}_1 = \\frac{1}{2}(\\underline{x}_0 + \\underline{x}_2)$ vektor is megoldása lenne az $A\\underline{x} = \\underline{b}$ rendszernek, és koordinátáinak összege $\\frac{2020+2022}{2} = 2021$ lenne, ami ellentmondás.)</em></p>
+                `
+            },
+            {
+                id: "2021-pzh2-2",
+                year: "2021",
+                type: "Pót-ZH",
+                title: "PótZH (2. ZH pótlása), 2. feladat (2021. dec. 13.)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Döntsük el, hogy a $p$ valós paraméter mely értékeire van megoldása az alábbi egyenletrendszernek. Ha van megoldás, adjuk is meg az összeset.</p>
+                    $$\\begin{aligned}
+                    px_1 + px_2 + px_3 &= p \\\\
+                    2x_1 + 6x_2 + 10x_3 &= 6 \\\\
+                    3x_1 + 3x_2 + (p+3)x_3 &= 3
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>A kibővített együtthatómátrix:</p>
+                    $$\\left(\\begin{array}{ccc|c} p & p & p & p \\\\ 2 & 6 & 10 & 6 \\\\ 3 & 3 & p+3 & 3 \\end{array}\\right)$$
+                    <p><strong>1. eset: $p = 0$</strong></p>
+                    <p>Ekkor az első sor csupa nulla sor, így törölhető. A megmaradó rendszerre Gauss-eliminációt alkalmazva:</p>
+                    $$\\left(\\begin{array}{ccc|c} 2 & 6 & 10 & 6 \\\\ 3 & 3 & 3 & 3 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 3 & 5 & 3 \\\\ 1 & 1 & 1 & 1 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 3 & 5 & 3 \\\\ 0 & -2 & -4 & -2 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 3 & 5 & 3 \\\\ 0 & 1 & 2 & 1 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 0 & -1 & 0 \\\\ 0 & 1 & 2 & 1 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($x_3 = \\alpha \\in \\mathbb{R}$ szabad paraméter):</p>
+                    <p>$x_1 = \\alpha, \\quad x_2 = 1 - 2\\alpha, \\quad x_3 = \\alpha \\quad (\\alpha \\in \\mathbb{R})$.</p>
+                    <p><strong>2. eset: $p \\ne 0$</strong></p>
+                    <p>Az első sort oszthatjuk $p$-vel:</p>
+                    $$\\left(\\begin{array}{ccc|c} 1 & 1 & 1 & 1 \\\\ 2 & 6 & 10 & 6 \\\\ 3 & 3 & p+3 & 3 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 1 & 1 & 1 \\\\ 0 & 4 & 8 & 4 \\\\ 0 & 0 & p & 0 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 1 & 1 & 1 \\\\ 0 & 1 & 2 & 1 \\\\ 0 & 0 & 1 & 0 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 0 & 0 & 0 \\\\ 0 & 1 & 0 & 1 \\\\ 0 & 0 & 1 & 0 \\end{array}\\right)$$
+                    <p>Egyértelmű megoldás van: $x_1 = 0, \\quad x_2 = 1, \\quad x_3 = 0$.</p>
+                `
+            },
+            {
+                id: "2021-ppzh2-1",
+                year: "2021",
+                type: "Pótpót-ZH",
+                title: "PótpótZH (2. ZH pótlása), 1. feladat (2021. dec. 20.)",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az alábbi egyenletrendszert.</p>
+                    $$\\begin{aligned}
+                    x_1 + 2x_2 + 3x_3 + 9x_4 &= 6 \\\\
+                    2x_1 + 3x_2 + 5x_3 + 6x_4 &= 10 \\\\
+                    x_1 + 5x_2 + 2x_3 + 5x_4 &= 8 \\\\
+                    4x_1 + 9x_2 + 9x_3 + 8x_4 &= 21
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>A kibővített együtthatómátrixra Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 2 & 3 & 9 & 6 \\\\ 2 & 3 & 5 & 6 & 10 \\\\ 1 & 5 & 2 & 5 & 8 \\\\ 4 & 9 & 9 & 8 & 21 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 2 & 3 & 9 & 6 \\\\ 0 & -1 & -1 & -12 & -2 \\\\ 0 & 3 & -1 & -4 & 2 \\\\ 0 & 1 & -3 & -28 & -3 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 2 & 3 & 9 & 6 \\\\ 0 & 1 & 1 & 12 & 2 \\\\ 0 & 0 & -4 & -40 & -4 \\\\ 0 & 0 & -4 & -40 & -5 \\end{array}\\right)$$
+                    <p>A negyedik sorból kivonva a harmadik sort:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 2 & 3 & 9 & 6 \\\\ 0 & 1 & 1 & 12 & 2 \\\\ 0 & 0 & 1 & 10 & 1 \\\\ 0 & 0 & 0 & 0 & -1 \\end{array}\\right)$$
+                    <p>Az utolsó sorban tilos sor keletkezett ($0 = -1$), így az egyenletrendszernek <strong>nincs megoldása</strong>.</p>
+                `
+            },
+
+            // ==========================================
+            // FELADATGYŰJTEMÉNY (42 – 54. FELADATOK)
+            // ==========================================
+            {
+                id: "gyujt-42",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 42. feladat (E0)",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az alábbi egyenletrendszert Gauss-eliminációval.</p>
+                    $$\\begin{aligned}
+                    2x + 4y + 3z &= 5 \\\\
+                    3x + 5y + 7z &= 9 \\\\
+                    2x + 2y + 8z &= 8
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>A kibővített együtthatómátrixra Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{ccc|c} 2 & 4 & 3 & 5 \\\\ 3 & 5 & 7 & 9 \\\\ 2 & 2 & 8 & 8 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 1 & 4 & 4 \\\\ 2 & 4 & 3 & 5 \\\\ 3 & 5 & 7 & 9 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 1 & 4 & 4 \\\\ 0 & 2 & -5 & -3 \\\\ 0 & 2 & -5 & -3 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 1 & 4 & 4 \\\\ 0 & 1 & -\\frac{5}{2} & -\\frac{3}{2} \\\\ 0 & 0 & 0 & 0 \\end{array}\\right)$$
+                    <p>Az utolsó sor elhagyható, a redukált lépcsős alak:</p>
+                    $$\\left(\\begin{array}{ccc|c} 1 & 0 & \\frac{13}{2} & \\frac{11}{2} \\\\ 0 & 1 & -\\frac{5}{2} & -\\frac{3}{2} \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($z = \\alpha \\in \\mathbb{R}$ szabad paraméter):</p>
+                    <p>$x = \\frac{11}{2} - \\frac{13}{2}\\alpha, \\quad y = -\\frac{3}{2} + \\frac{5}{2}\\alpha, \\quad z = \\alpha \\quad (\\alpha \\in \\mathbb{R})$.</p>
+                `
+            },
+            {
+                id: "gyujt-43",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 43. feladat (E1)",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az alábbi egyenletrendszert a $t$ valós paraméter minden lehetséges értékére.</p>
+                    $$\\begin{aligned}
+                    x + 2y + z &= 4 \\\\
+                    3x + 2y + 3z &= 8 \\\\
+                    x - 2y + tz &= 10
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{ccc|c} 1 & 2 & 1 & 4 \\\\ 3 & 2 & 3 & 8 \\\\ 1 & -2 & t & 10 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & 1 & 4 \\\\ 0 & -4 & 0 & -4 \\\\ 0 & -4 & t-1 & 6 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & 1 & 4 \\\\ 0 & 1 & 0 & 1 \\\\ 0 & 0 & t-1 & 10 \\end{array}\\right)$$
+                    <ul>
+                        <li><strong>Ha $t = 1$:</strong> az utolsó sor tilos sor ($0 = 10$), így <strong>nincs megoldás</strong>.</li>
+                        <li><strong>Ha $t \\ne 1$:</strong> a harmadik sorból $z = \\frac{10}{t-1}$, a másodikból $y = 1$, az elsőből pedig $x = 4 - 2y - z = 2 - \\frac{10}{t-1} = \\frac{2t-12}{t-1}$.<br>
+                        Egyértelmű megoldás: $x = \\frac{2t-12}{t-1}, \\quad y = 1, \\quad z = \\frac{10}{t-1}$.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyujt-44",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 44. feladat (E1)",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az alábbi egyenletrendszert a $c$ valós paraméter minden lehetséges értékére.</p>
+                    $$\\begin{aligned}
+                    2x + 4y + 6z &= 6 \\\\
+                    2x + 5y + cz &= 6 \\\\
+                    3x + 6y + 10z &= 7
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Osszuk az első egyenletet $2$-vel, majd végezzük el a Gauss-eliminációt:</p>
+                    $$\\left(\\begin{array}{ccc|c} 1 & 2 & 3 & 3 \\\\ 2 & 5 & c & 6 \\\\ 3 & 6 & 10 & 7 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & 3 & 3 \\\\ 0 & 1 & c-6 & 0 \\\\ 0 & 0 & 1 & -2 \\end{array}\\right)$$
+                    <p>Látható, hogy a $c$ paraméter értékétől függetlenül mindhárom főátlóbeli elem nem nulla (a 3. sorból $z = -2$), így <strong>minden $c \\in \\mathbb{R}$ értékre egyértelmű megoldás van</strong>:</p>
+                    <p>$z = -2$, a második sorból $y = -(c-6)(-2) = 2c - 12$, az első sorból pedig $x = 3 - 2(2c - 12) - 3(-2) = 33 - 4c$.</p>
+                `
+            },
+            {
+                id: "gyujt-45",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 45. feladat (E1)",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az alábbi egyenletrendszert a $c$ valós paraméter minden lehetséges értékére.</p>
+                    $$\\begin{aligned}
+                    3x + 6y + 6z &= 9 \\\\
+                    2x + 4y + cz &= 6 \\\\
+                    2x + 3y + 9z &= 8
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Osszuk az első egyenletet $3$-mal, majd végezzük el a Gauss-eliminációt:</p>
+                    $$\\left(\\begin{array}{ccc|c} 1 & 2 & 2 & 3 \\\\ 2 & 4 & c & 6 \\\\ 2 & 3 & 9 & 8 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & 2 & 3 \\\\ 0 & 0 & c-4 & 0 \\\\ 0 & -1 & 5 & 2 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & 2 & 3 \\\\ 0 & 1 & -5 & -2 \\\\ 0 & 0 & c-4 & 0 \\end{array}\\right)$$
+                    <ul>
+                        <li><strong>Ha $c \\ne 4$:</strong> a harmadik sorból $z = 0$, a másodikból $y = -2$, az elsőből $x = 3 - 2(-2) = 7$.<br>
+                        Egyértelmű megoldás: $x = 7, \\quad y = -2, \\quad z = 0$.</li>
+                        <li><strong>Ha $c = 4$:</strong> a harmadik sor csupa nulla sor, elhagyható. A redukált lépcsős alak:
+                        $$\\left(\\begin{array}{ccc|c} 1 & 0 & 12 & 7 \\\\ 0 & 1 & -5 & -2 \\end{array}\\right)$$
+                        Végtelen sok megoldás van ($z = \\alpha \\in \\mathbb{R}$ szabad paraméter):<br>
+                        $x = 7 - 12\\alpha, \\quad y = -2 + 5\\alpha, \\quad z = \\alpha \\quad (\\alpha \\in \\mathbb{R})$.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyujt-46",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 46. feladat (E1)",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Határozzuk meg az alábbi három sík közös pontjainak számát a $p$ paraméter minden lehetséges értékére.</p>
+                    $$\\begin{aligned}
+                    5x + 6y + 7z &= 3 \\\\
+                    2x + 3y + pz &= 9 \\\\
+                    4x + 4y + 9z &= 8
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>A három sík közös pontjai a három egyenletből álló lineáris egyenletrendszer megoldásainak felelnek meg. Gauss-eliminációval:</p>
+                    $$\\left(\\begin{array}{ccc|c} 5 & 6 & 7 & 3 \\\\ 2 & 3 & p & 9 \\\\ 4 & 4 & 9 & 8 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & -2 & -6 \\\\ 2 & 3 & p & 9 \\\\ 1 & 1 & \\frac{9}{4} & 2 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & -2 & -6 \\\\ 0 & -1 & p+4 & 21 \\\\ 0 & -1 & \\frac{17}{4} & 8 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & -2 & -6 \\\\ 0 & 1 & -\\frac{17}{4} & -8 \\\\ 0 & 0 & p - \\frac{1}{4} & 13 \\end{array}\\right)$$
+                    <ul>
+                        <li><strong>Ha $p = \\frac{1}{4}$:</strong> az utolsó sor tilos sor ($0 = 13$), így a három síknak <strong>$0$ közös pontja</strong> van.</li>
+                        <li><strong>Ha $p \\ne \\frac{1}{4}$:</strong> $3$ vezéregyes keletkezik, így az egyenletrendszer egyértelműen megoldható, azaz <strong>pontosan $1$ közös pontjuk</strong> van.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "gyujt-47",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 47. feladat (SM1)",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Milyen $s$, illetve $t$ értékek mellett lesz az alábbi egyenletrendszernek pontosan egy megoldása?</p>
+                    $$\\begin{aligned}
+                    x + y + 2z &= 2 \\\\
+                    -3x + 2y - z &= 2 \\\\
+                    x - y + 3tz &= 2s
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el a Gauss-eliminációt a kibővített együtthatómátrixon:</p>
+                    $$\\left(\\begin{array}{ccc|c} 1 & 1 & 2 & 2 \\\\ -3 & 2 & -1 & 2 \\\\ 1 & -1 & 3t & 2s \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 1 & 2 & 2 \\\\ 0 & 5 & 5 & 8 \\\\ 0 & -2 & 3t-2 & 2s-2 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 1 & 2 & 2 \\\\ 0 & 1 & 1 & \\frac{8}{5} \\\\ 0 & 0 & 3t & 2s + \\frac{6}{5} \\end{array}\\right)$$
+                    <p>Az egyenletrendszernek pontosan akkor van egyetlen megoldása, ha mindhárom ismeretlen oszlopában van vezéregyes, azaz a harmadik sorban $z$ együtthatója nem nulla ($3t \\ne 0$). A jobb oldalon álló $2s + \\frac{6}{5}$ kifejezés értéke ekkor nem befolyásolja a megoldhatóságot.</p>
+                    <p>Tehát pontosan akkor van egy megoldása, ha <strong>$t \\ne 0$ és $s \\in \\mathbb{R}$ tetszőleges</strong>.</p>
+                `
+            },
+            {
+                id: "gyujt-48",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 48. feladat (M1)",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Milyen $a$ és $b$ értékek mellett lesz pontosan három megoldása az alábbi egyenletrendszernek?</p>
+                    $$\\begin{aligned}
+                    2x + 3y + 3z &= 8 \\\\
+                    4x + 2y - 2z &= 8 \\\\
+                    4x + 2y - az &= 9 \\\\
+                    4x + 2y - bz &= 10
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p><strong>Válasz:</strong> <strong>Nincsenek ilyen $a$ és $b$ értékek</strong> (egyetlen valós lineáris egyenletrendszernek sem lehet pontosan $3$ megoldása).</p>
+                    <p><strong>Indoklás:</strong> A valós számok teste feletti lineáris egyenletrendszerek megoldásszámára vonatkozó alaptétel szerint egy egyenletrendszernek vagy <strong>$0$</strong>, vagy <strong>$1$</strong>, vagy <strong>végtelen sok</strong> megoldása van — pontosan három megoldása soha nem lehet.</p>
+                    <p><em>(Megjegyzés: Gauss-eliminációval is ellenőrizhető, hogy a 2., 3. és 4. sorból $(2-a)z = 1$ és $(2-b)z = 2$ adódik, ami $a \\ne 2$ és $b = 2a - 2$ esetén $1$ megoldást ad, minden más esetben pedig $0$ megoldást.)</em></p>
+                `
+            },
+            {
+                id: "gyujt-49",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 49. feladat (E1)",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>A $t$ valós paraméter mely értékére lesz az alábbi egyenletrendszernek</p>
+                    <p><strong>a)</strong> pontosan egy megoldása?</p>
+                    <p><strong>b)</strong> pontosan két megoldása?</p>
+                    $$\\begin{aligned}
+                    -x + 2y + 4z &= 3 \\\\
+                    3x + y + 2z &= 5 \\\\
+                    x - y + 3tz &= 9
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el a Gauss-eliminációt:</p>
+                    $$\\left(\\begin{array}{ccc|c} -1 & 2 & 4 & 3 \\\\ 3 & 1 & 2 & 5 \\\\ 1 & -1 & 3t & 9 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & -2 & -4 & -3 \\\\ 0 & 7 & 14 & 14 \\\\ 0 & 1 & 3t+4 & 12 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & -2 & -4 & -3 \\\\ 0 & 1 & 2 & 2 \\\\ 0 & 0 & 3t+2 & 10 \\end{array}\\right)$$
+                    <p><strong>a)</strong> Pontosan akkor van <strong>egy megoldása</strong>, ha a 3. sorban $z$ együtthatója nem nulla: $3t + 2 \\ne 0 \\iff \\mathbf{t \\ne -\\frac{2}{3}}$.</p>
+                    <p><strong>b)</strong> <strong>Nincs ilyen $t$ érték</strong>, mert valós együtthatós lineáris egyenletrendszernek nem lehet pontosan két megoldása (ha $t = -\\frac{2}{3}$, tilos sor keletkezik, így $0$ megoldás van).</p>
+                `
+            },
+            {
+                id: "gyujt-50",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 50. feladat (E1)",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>A $t$ valós paraméter mely értékére lesz az alábbi egyenletrendszernek</p>
+                    <p><strong>a)</strong> pontosan egy megoldása?</p>
+                    <p><strong>b)</strong> legalább egy megoldása?</p>
+                    $$\\begin{aligned}
+                    x + y + 2z &= 4 \\\\
+                    2x + 2y + 3z &= 6 \\\\
+                    3x - y + tz &= 10
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{ccc|c} 1 & 1 & 2 & 4 \\\\ 2 & 2 & 3 & 6 \\\\ 3 & -1 & t & 10 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 1 & 2 & 4 \\\\ 0 & 0 & -1 & -2 \\\\ 0 & -4 & t-6 & -2 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 1 & 2 & 4 \\\\ 0 & 1 & \\frac{6-t}{4} & \\frac{1}{2} \\\\ 0 & 0 & 1 & 2 \\end{array}\\right)$$
+                    <p>Látható, hogy a $t$ paraméter csak a második sor második elemében szerepel, a főátló elemei $(1, 1, 1)$ a $t$ értékétől függetlenül mind nem nullák! Így mindkét kérdésre ugyanaz a válasz:</p>
+                    <p><strong>a)</strong> <strong>Minden $t \\in \\mathbb{R}$</strong> valós paraméterre pontosan egy megoldása van.</p>
+                    <p><strong>b)</strong> <strong>Minden $t \\in \\mathbb{R}$</strong> valós paraméterre legalább egy (valójában pontosan egy) megoldása van.</p>
+                `
+            },
+            {
+                id: "gyujt-51",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 51. feladat (SM2)",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az alábbi egyenletrendszert a $c$ valós paraméter minden értékére.</p>
+                    $$\\begin{aligned}
+                    x + 2y + z &= 3 \\\\
+                    2x + 5y + 3z + 4w &= 8 \\\\
+                    3x + 6y + cz + cw &= c + 6
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>A kibővített együtthatómátrixra Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 2 & 1 & 0 & 3 \\\\ 2 & 5 & 3 & 4 & 8 \\\\ 3 & 6 & c & c & c+6 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 2 & 1 & 0 & 3 \\\\ 0 & 1 & 1 & 4 & 2 \\\\ 0 & 0 & c-3 & c & c-3 \\end{array}\\right)$$
+                    <p><strong>1. eset: $c \\ne 3$</strong></p>
+                    <p>A harmadik sort $(c-3)$-mal osztva, majd a redukált lépcsős alakig folytatva:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 2 & 1 & 0 & 3 \\\\ 0 & 1 & 1 & 4 & 2 \\\\ 0 & 0 & 1 & \\frac{c}{c-3} & 1 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 0 & 0 & \\frac{24-7c}{c-3} & 0 \\\\ 0 & 1 & 0 & \\frac{3c-12}{c-3} & 1 \\\\ 0 & 0 & 1 & \\frac{c}{c-3} & 1 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($w = \\alpha \\in \\mathbb{R}$ szabad paraméter):</p>
+                    <p>$x = \\frac{7c-24}{c-3}\\alpha, \\quad y = 1 - \\frac{3(c-4)}{c-3}\\alpha, \\quad z = 1 - \\frac{c}{c-3}\\alpha, \\quad w = \\alpha \\quad (\\alpha \\in \\mathbb{R})$.</p>
+                    <p><strong>2. eset: $c = 3$</strong></p>
+                    <p>A harmadik sorból $3w = 0 \\implies w = 0$. Visszahelyettesítve ($z = \\alpha \\in \\mathbb{R}$ szabad paraméter):</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 2 & 1 & 0 & 3 \\\\ 0 & 1 & 1 & 4 & 2 \\\\ 0 & 0 & 0 & 1 & 0 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 0 & -1 & 0 & -1 \\\\ 0 & 1 & 1 & 0 & 2 \\\\ 0 & 0 & 0 & 1 & 0 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van: $x = \\alpha - 1, \\quad y = 2 - \\alpha, \\quad z = \\alpha, \\quad w = 0 \\quad (\\alpha \\in \\mathbb{R})$.</p>
+                `
+            },
+            {
+                id: "gyujt-52",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 52. feladat (SM2)",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az alábbi egyenletrendszert a $c$ valós paraméter minden értékére.</p>
+                    $$\\begin{aligned}
+                    x + y + 2z &= 2 \\\\
+                    2x + y + cz + 2w &= c \\\\
+                    4x + 2y + cz + cw &= c
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 1 & 2 & 0 & 2 \\\\ 2 & 1 & c & 2 & c \\\\ 4 & 2 & c & c & c \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 1 & 2 & 0 & 2 \\\\ 0 & -1 & c-4 & 2 & c-4 \\\\ 0 & -2 & c-8 & c & c-8 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 1 & 2 & 0 & 2 \\\\ 0 & 1 & 4-c & -2 & 4-c \\\\ 0 & 0 & -c & c-4 & -c \\end{array}\\right)$$
+                    <p><strong>1. eset: $c = 0$</strong></p>
+                    <p>A harmadik sorból $-4w = 0 \\implies w = 0$. A redukált lépcsős alak:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 1 & 2 & 0 & 2 \\\\ 0 & 1 & 4 & -2 & 4 \\\\ 0 & 0 & 0 & 1 & 0 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 0 & -2 & 0 & -2 \\\\ 0 & 1 & 4 & 0 & 4 \\\\ 0 & 0 & 0 & 1 & 0 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($z = \\alpha \\in \\mathbb{R}$ szabad paraméter):<br>
+                    $x = 2\\alpha - 2, \\quad y = 4 - 4\\alpha, \\quad z = \\alpha, \\quad w = 0 \\quad (\\alpha \\in \\mathbb{R})$.</p>
+                    <p><strong>2. eset: $c \\ne 0$</strong></p>
+                    <p>A harmadik sort $(-c)$-vel osztva, majd a redukált lépcsős alakig folytatva ($w = \\alpha \\in \\mathbb{R}$ szabad paraméter):</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 1 & 2 & 0 & 2 \\\\ 0 & 1 & 4-c & -2 & 4-c \\\\ 0 & 0 & 1 & \\frac{4-c}{c} & 1 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 0 & 0 & \\frac{c^2-4c+8}{c} & 0 \\\\ 0 & 1 & 0 & \\frac{-c^2+6c-16}{c} & 0 \\\\ 0 & 0 & 1 & \\frac{4-c}{c} & 1 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van:<br>
+                    $x = -\\frac{c^2-4c+8}{c}\\alpha, \\quad y = \\frac{c^2-6c+16}{c}\\alpha, \\quad z = 1 + \\frac{c-4}{c}\\alpha, \\quad w = \\alpha \\quad (\\alpha \\in \\mathbb{R})$.</p>
+                    <p><em>(Megjegyzés: $c = 4$ esetén ez egyszerűsödik az $x = -2\\alpha, \\; y = 2\\alpha, \\; z = 1, \\; w = \\alpha$ alakra.)</em></p>
+                `
+            },
+            {
+                id: "gyujt-53",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 53. feladat (SM2)",
+                points: "Gyakorló",
+                imsc: false,
+                statementHtml: `
+                    <p>Döntsük el, hogy a $p$ és $q$ valós paraméterek milyen értékeire van megoldása az alábbi egyenletrendszernek. Ha van megoldás, adjuk is meg az összeset.</p>
+                    $$\\begin{aligned}
+                    x_1 + 3x_2 + 5x_3 + x_4 - 4x_5 &= 3 \\\\
+                    2x_1 + 11x_2 + 12x_4 - 3x_5 &= 11 \\\\
+                    4x_1 + 9x_2 + 26x_3 - 2x_4 + p \\cdot x_5 &= 9 \\\\
+                    3x_1 + 13x_2 + 7x_3 + 11x_4 + q \\cdot x_5 &= 13
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>A kibővített együtthatómátrixra Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{ccccc|c} 1 & 3 & 5 & 1 & -4 & 3 \\\\ 2 & 11 & 0 & 12 & -3 & 11 \\\\ 4 & 9 & 26 & -2 & p & 9 \\\\ 3 & 13 & 7 & 11 & q & 13 \\end{array}\\right) \\sim \\left(\\begin{array}{ccccc|c} 1 & 3 & 5 & 1 & -4 & 3 \\\\ 0 & 5 & -10 & 10 & 5 & 5 \\\\ 0 & -3 & 6 & -6 & p+16 & -3 \\\\ 0 & 4 & -8 & 8 & q+12 & 4 \\end{array}\\right)$$
+                    <p>Osszuk a 2. sort $5$-tel, majd elimináljunk alatta:</p>
+                    $$\\sim \\left(\\begin{array}{ccccc|c} 1 & 3 & 5 & 1 & -4 & 3 \\\\ 0 & 1 & -2 & 2 & 1 & 1 \\\\ 0 & 0 & 0 & 0 & p+19 & 0 \\\\ 0 & 0 & 0 & 0 & q+8 & 0 \\end{array}\\right)$$
+                    <p>Mivel a jobb oldalon a 3. és 4. sorban is $0$ áll, soha nem keletkezik tilos sor, tehát <strong>a $p$ és $q$ minden valós értékére van megoldás</strong>.</p>
+                    <p><strong>1. eset: $p \\ne -19$ vagy $q \\ne -8$ (legalább az egyik együttható nem nulla)</strong></p>
+                    <p>Ekkor a két alsó egyenletből $x_5 = 0$ következik. A redukált lépcsős alak:</p>
+                    $$\\left(\\begin{array}{ccccc|c} 1 & 0 & 11 & -5 & 0 & 0 \\\\ 0 & 1 & -2 & 2 & 0 & 1 \\\\ 0 & 0 & 0 & 0 & 1 & 0 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($x_3 = \\alpha \\in \\mathbb{R}, \\; x_4 = \\beta \\in \\mathbb{R}$ szabad paraméterek):<br>
+                    $x_1 = -11\\alpha + 5\\beta, \\quad x_2 = 1 + 2\\alpha - 2\\beta, \\quad x_3 = \\alpha, \\quad x_4 = \\beta, \\quad x_5 = 0 \\quad (\\alpha, \\beta \\in \\mathbb{R})$.</p>
+                    <p><strong>2. eset: $p = -19$ és $q = -8$</strong></p>
+                    <p>Mindkét alsó sor csupa nulla sor, elhagyható. A redukált lépcsős alak:</p>
+                    $$\\left(\\begin{array}{ccccc|c} 1 & 0 & 11 & -5 & -7 & 0 \\\\ 0 & 1 & -2 & 2 & 1 & 1 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($x_3 = \\alpha, \\; x_4 = \\beta, \\; x_5 = \\gamma \\in \\mathbb{R}$ szabad paraméterek):<br>
+                    $x_1 = -11\\alpha + 5\\beta + 7\\gamma, \\quad x_2 = 1 + 2\\alpha - 2\\beta - \\gamma, \\quad x_3 = \\alpha, \\quad x_4 = \\beta, \\quad x_5 = \\gamma \\quad (\\alpha, \\beta, \\gamma \\in \\mathbb{R})$.</p>
+                `
+            },
+            {
+                id: "gyujt-54",
+                year: "Gyűjtemény",
+                type: "Feladatgyűjtemény",
+                title: "Feladatgyűjtemény – 54. feladat (S3)",
+                points: "Gyakorló",
+                imsc: true,
+                statementHtml: `
+                    <p>Egy egyenletrendszer Gauss-eliminációval történő megoldása során nem keletkezik tilos sor és a keletkező redukált lépcsős alaknak van olyan oszlopa, ahol az elemek összege $0$. Mutassuk meg, hogy létezik megoldása annak az egyenletrendszernek, melyet az eredetiből úgy kapunk, hogy minden egyenletben minden ismeretlen együtthatójához hozzáadunk egyet.</p>
+                `,
+                solutionHtml: `
+                    <p><strong>Bizonyítás:</strong></p>
+                    <p>Legyen az eredeti egyenletrendszer $A\\underline{x} = \\underline{b}$, ahol $A \\in \\mathbb{R}^{m \\times n}$ és $\\underline{b} \\in \\mathbb{R}^m$. Mivel a Gauss-elimináció során nem keletkezik tilos sor, az eredeti egyenletrendszer megoldható.</p>
+                    <p>Tekintsük a redukált lépcsős alakot: $R\\underline{x} = \\underline{b}'$, amelynek pontosan ugyanaz a megoldáshalmaza, mint az eredeti $A\\underline{x} = \\underline{b}$ rendszernek (hiszen az elemi sorátalakítások ekvivalensek). Mivel $R$ redukált lépcsős alakú, minden vezéregyes oszlopában pontosan egy $1$-es áll, a többi elem $0$, így a vezéregyes oszlopok elemösszege $1 \\ne 0$. Ezért az az oszlop (legyen ez a $j$-edik oszlop), amelyben az elemek összege $0$, biztosan <strong>nem vezéregyes oszlop</strong>, azaz az $x_j$ ismeretlen szabad paraméter.</p>
+                    <p>Válasszuk meg az eredeti rendszer egy $\\underline{x}^* = (x_1^*, \\dots, x_n^*)^T$ megoldását úgy, hogy minden szabad paraméter értékét $0$-nak vesszük, kivéve az $x_j$ paramétert, amelyet $x_j^* = 1$-nek választunk. Ekkor a redukált lépcsős alak $i$-edik egyenletéből a hozzá tartozó $k_i$-edik vezéregyes ismeretlen értéke: $x_{k_i}^* = b'_i - r_{i,j} \\cdot 1 = b'_i - r_{i,j}$.</p>
+                    <p>Számítsuk ki ennek a megoldásnak a koordinátaösszegét (mivel a $j$-ediken kívüli szabad változók $0$-k):</p>
+                    $$\\sum_{k=1}^n x_k^* = x_j^* + \\sum_{i=1}^r x_{k_i}^* = 1 + \\sum_{i=1}^r (b'_i - r_{i,j}) = 1 + \\sum_{i=1}^r b'_i - \\underbrace{\\sum_{i=1}^r r_{i,j}}_{=\\,0} = 1 + \\sum_{i=1}^r b'_i$$
+                    <p>Mivel $\\sum_{i=1}^r b'_i$ rögzített konstans, és $x_j^*$ értékét $1$ helyett tetszőleges $\\alpha \\in \\mathbb{R}$-nek választhatjuk, az $x_j^* = \\alpha$ választással a megoldás koordinátaösszege $\\alpha + \\sum_{i=1}^r b'_i$ lesz. Válasszuk $\\alpha = -\\sum_{i=1}^r b'_i$-t! Ekkor kapunk az eredeti $A\\underline{x} = \\underline{b}$ rendszernek egy olyan $\\underline{x}_0$ megoldását, amelyre:</p>
+                    $$x_{0,1} + x_{0,2} + \\dots + x_{0,n} = 0$$
+                    <p>Nézzük meg, mit ad ez a $\\underline{x}_0$ vektor a módosított egyenletrendszerre! A módosított rendszer minden egyenletében az $i$-edik sor bal oldala:</p>
+                    $$\\sum_{k=1}^n (a_{i,k} + 1) x_{0,k} = \\sum_{k=1}^n a_{i,k} x_{0,k} + \\sum_{k=1}^n x_{0,k} = b_i + 0 = b_i$$
+                    <p>Tehát $\\underline{x}_0$ megoldása a módosított egyenletrendszernek is, amivel az állítást igazoltuk.</p>
+                `
+            },
+
+            // ==========================================
+            // AI-GENERÁLT ZH NEHÉZSÉGŰ FELADATOK (1 – 10)
+            // ==========================================
+            {
+                id: "ai-1",
+                year: "AI-gyakorló",
+                type: "AI-generált",
+                title: "AI-generált ZH-feladat – 1. feladat",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>A $p$ valós paraméter minden értékére döntsük el, hogy az alábbi egyenletrendszer megoldható-e és ha igen, adjuk is meg az összes megoldását.</p>
+                    $$\\begin{aligned}
+                    x_1 + 2x_2 - x_3 &= 4 \\\\
+                    2x_1 + 4x_2 - 2x_3 + 3x_4 - 6x_5 &= 17 \\\\
+                    -x_1 - 3x_2 + 4x_3 + x_4 &= -4 \\\\
+                    3x_1 + 5x_2 + 5x_4 + p \\cdot x_5 &= 24
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>A kibővített együtthatómátrixra Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{ccccc|c} 1 & 2 & -1 & 0 & 0 & 4 \\\\ 2 & 4 & -2 & 3 & -6 & 17 \\\\ -1 & -3 & 4 & 1 & 0 & -4 \\\\ 3 & 5 & 0 & 5 & p & 24 \\end{array}\\right) \\sim \\left(\\begin{array}{ccccc|c} 1 & 2 & -1 & 0 & 0 & 4 \\\\ 0 & -1 & 3 & 1 & 0 & 0 \\\\ 0 & 0 & 0 & 3 & -6 & 9 \\\\ 0 & -1 & 3 & 5 & p & 12 \\end{array}\\right) \\sim$$
+                    $$\\sim \\left(\\begin{array}{ccccc|c} 1 & 2 & -1 & 0 & 0 & 4 \\\\ 0 & 1 & -3 & -1 & 0 & 0 \\\\ 0 & 0 & 0 & 1 & -2 & 3 \\\\ 0 & 0 & 0 & 4 & p & 12 \\end{array}\\right) \\sim \\left(\\begin{array}{ccccc|c} 1 & 2 & -1 & 0 & 0 & 4 \\\\ 0 & 1 & -3 & -1 & 0 & 0 \\\\ 0 & 0 & 0 & 1 & -2 & 3 \\\\ 0 & 0 & 0 & 0 & p+8 & 0 \\end{array}\\right)$$
+                    <p><strong>1. eset: $p \\ne -8$</strong></p>
+                    <p>A negyedik sort $(p+8)$-cal osztva, majd a redukált lépcsős alakig folytatva:</p>
+                    $$\\left(\\begin{array}{ccccc|c} 1 & 0 & 5 & 0 & 0 & -2 \\\\ 0 & 1 & -3 & 0 & 0 & 3 \\\\ 0 & 0 & 0 & 1 & 0 & 3 \\\\ 0 & 0 & 0 & 0 & 1 & 0 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($x_3 = \\alpha \\in \\mathbb{R}$ szabad paraméter):<br>
+                    $x_1 = -2 - 5\\alpha, \\quad x_2 = 3 + 3\\alpha, \\quad x_3 = \\alpha, \\quad x_4 = 3, \\quad x_5 = 0 \\quad (\\alpha \\in \\mathbb{R})$.</p>
+                    <p><strong>2. eset: $p = -8$</strong></p>
+                    <p>A negyedik sor csupa nulla sor, elhagyható. A redukált lépcsős alak:</p>
+                    $$\\left(\\begin{array}{ccccc|c} 1 & 0 & 5 & 0 & 4 & -2 \\\\ 0 & 1 & -3 & 0 & -2 & 3 \\\\ 0 & 0 & 0 & 1 & -2 & 3 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($x_3 = \\alpha \\in \\mathbb{R}, \\; x_5 = \\beta \\in \\mathbb{R}$ szabad paraméterek):<br>
+                    $x_1 = -2 - 5\\alpha - 4\\beta, \\quad x_2 = 3 + 3\\alpha + 2\\beta, \\quad x_3 = \\alpha, \\quad x_4 = 3 + 2\\beta, \\quad x_5 = \\beta \\quad (\\alpha, \\beta \\in \\mathbb{R})$.</p>
+                `
+            },
+            {
+                id: "ai-2",
+                year: "AI-gyakorló",
+                type: "AI-generált",
+                title: "AI-generált ZH-feladat – 2. feladat",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p><strong>(a)</strong> A $p$ és $q$ valós paraméterek minden értékére adjuk meg az alábbi egyenletrendszer megoldásainak számát.</p>
+                    <p><strong>(b)</strong> Ha $p$-nek és $q$-nak van olyan értéke, amelyre az egyenletrendszernek végtelen sok megoldása van, akkor a $p$ és $q$ ezen értékeire adjuk meg az összes megoldást.</p>
+                    $$\\begin{aligned}
+                    x_1 - 3x_2 + 2x_3 + x_4 &= 5 \\\\
+                    2x_1 - 5x_2 + 7x_3 &= 12 \\\\
+                    -x_1 + 5x_2 + 6x_3 - 5x_4 &= 1 \\\\
+                    3x_1 - 8x_2 + 13x_3 + p \\cdot x_4 &= q
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Gauss-eliminációt alkalmazunk a kibővített együtthatómátrixra:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & -3 & 2 & 1 & 5 \\\\ 2 & -5 & 7 & 0 & 12 \\\\ -1 & 5 & 6 & -5 & 1 \\\\ 3 & -8 & 13 & p & q \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -3 & 2 & 1 & 5 \\\\ 0 & 1 & 3 & -2 & 2 \\\\ 0 & 2 & 8 & -4 & 6 \\\\ 0 & 1 & 7 & p-3 & q-15 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -3 & 2 & 1 & 5 \\\\ 0 & 1 & 3 & -2 & 2 \\\\ 0 & 0 & 2 & 0 & 2 \\\\ 0 & 0 & 4 & p-1 & q-17 \\end{array}\\right)$$
+                    <p>A 3. sort $2$-vel osztva, majd $4$-szeresét kivonva a 4. sorból:</p>
+                    $$\\sim \\left(\\begin{array}{cccc|c} 1 & -3 & 2 & 1 & 5 \\\\ 0 & 1 & 3 & -2 & 2 \\\\ 0 & 0 & 1 & 0 & 1 \\\\ 0 & 0 & 0 & p-1 & q-21 \\end{array}\\right)$$
+                    <p><strong>(a) Megoldások száma:</strong></p>
+                    <ul>
+                        <li>Ha $p \\ne 1$ (és $q \\in \\mathbb{R}$ tetszőleges): $4$ vezéregyes van $\\implies$ <strong>$1$ (egyértelmű) megoldás</strong>.</li>
+                        <li>Ha $p = 1$ és $q = 21$: az utolsó sor csupa nulla sor, $3$ vezéregyes marad $\\implies$ <strong>végtelen sok megoldás</strong>.</li>
+                        <li>Ha $p = 1$ és $q \\ne 21$: tilos sor keletkezik $\\implies$ <strong>$0$ (nincs) megoldás</strong>.</li>
+                    </ul>
+                    <p><strong>(b) Az összes megoldás $p = 1, \\; q = 21$ esetén:</strong></p>
+                    <p>A 3. sorból $x_3 = 1$. Legyen $x_4 = \\alpha \\in \\mathbb{R}$ szabad paraméter. Ekkor a 2. sorból $x_2 = 2 - 3(1) + 2\\alpha = 2\\alpha - 1$, az 1. sorból pedig $x_1 = 5 + 3(2\\alpha - 1) - 2(1) - \\alpha = 5\\alpha$ ($\\alpha \\in \\mathbb{R}$).</p>
+                `
+            },
+            {
+                id: "ai-3",
+                year: "AI-gyakorló",
+                type: "AI-generált",
+                title: "AI-generált ZH-feladat – 3. feladat",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Döntsük el, hogy a $p$ valós paraméter milyen értékeire van megoldása az alábbi egyenletrendszernek. Ha van megoldás, adjuk is meg az összeset.</p>
+                    $$\\begin{aligned}
+                    x_1 - 2x_2 + 3x_3 - x_4 &= 2 \\\\
+                    3x_1 - 6x_2 + 11x_3 - 3x_4 &= 10 \\\\
+                    -2x_1 + 4x_2 - 2x_3 + (p+2)x_4 &= p^2 - 3p + 4
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & -2 & 3 & -1 & 2 \\\\ 3 & -6 & 11 & -3 & 10 \\\\ -2 & 4 & -2 & p+2 & p^2-3p+4 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -2 & 3 & -1 & 2 \\\\ 0 & 0 & 2 & 0 & 4 \\\\ 0 & 0 & 4 & p & p^2-3p+8 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -2 & 3 & -1 & 2 \\\\ 0 & 0 & 1 & 0 & 2 \\\\ 0 & 0 & 0 & p & p^2-3p \\end{array}\\right)$$
+                    <p>Mivel a jobb oldalon $p^2 - 3p = p(p-3)$ áll, $p = 0$ esetén is $0 = 0$ adódik, így <strong>minden $p \\in \\mathbb{R}$ értékre van megoldás</strong>.</p>
+                    <p><strong>1. eset: $p \\ne 0$</strong></p>
+                    <p>A harmadik sort $p$-vel osztva, majd a redukált lépcsős alakig folytatva ($x_2 = \\alpha \\in \\mathbb{R}$ szabad paraméter):</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & -2 & 0 & 0 & p-7 \\\\ 0 & 0 & 1 & 0 & 2 \\\\ 0 & 0 & 0 & 1 & p-3 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van:<br>
+                    $x_1 = p - 7 + 2\\alpha, \\quad x_2 = \\alpha, \\quad x_3 = 2, \\quad x_4 = p - 3 \\quad (\\alpha \\in \\mathbb{R})$.</p>
+                    <p><strong>2. eset: $p = 0$</strong></p>
+                    <p>A harmadik sor csupa nulla sor, elhagyható ($x_2 = \\alpha \\in \\mathbb{R}, \\; x_4 = \\beta \\in \\mathbb{R}$ szabad paraméterek):</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & -2 & 0 & -1 & -4 \\\\ 0 & 0 & 1 & 0 & 2 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van:<br>
+                    $x_1 = -4 + 2\\alpha + \\beta, \\quad x_2 = \\alpha, \\quad x_3 = 2, \\quad x_4 = \\beta \\quad (\\alpha, \\beta \\in \\mathbb{R})$.</p>
+                `
+            },
+            {
+                id: "ai-4",
+                year: "AI-gyakorló",
+                type: "AI-generált",
+                title: "AI-generált ZH-feladat – 4. feladat",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Létezik-e az alábbi egyenletrendszernek olyan megoldása, melyre $x_1 + x_2 = (x_4)^2 - 3x_4 + 2$?</p>
+                    $$\\begin{aligned}
+                    x_1 + 2x_2 - x_3 + 3x_4 &= 5 \\\\
+                    2x_1 + 5x_2 - 3x_3 + 8x_4 &= 13 \\\\
+                    -x_1 - x_2 - x_4 &= -2
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el a Gauss-eliminációt:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 2 & -1 & 3 & 5 \\\\ 2 & 5 & -3 & 8 & 13 \\\\ -1 & -1 & 0 & -1 & -2 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 2 & -1 & 3 & 5 \\\\ 0 & 1 & -1 & 2 & 3 \\\\ 0 & 1 & -1 & 2 & 3 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 0 & 1 & -1 & -1 \\\\ 0 & 1 & -1 & 2 & 3 \\\\ 0 & 0 & 0 & 0 & 0 \\end{array}\\right)$$
+                    <p>A redukált lépcsős alakból az összes megoldás ($x_3 = \\alpha \\in \\mathbb{R}, \\; x_4 = \\beta \\in \\mathbb{R}$ szabad paraméterekkel):</p>
+                    <p>$x_1 = -1 - \\alpha + \\beta, \\quad x_2 = 3 + \\alpha - 2\\beta, \\quad x_3 = \\alpha, \\quad x_4 = \\beta$.</p>
+                    <p>Innen $x_1 + x_2 = (-1 - \\alpha + \\beta) + (3 + \\alpha - 2\\beta) = 2 - \\beta$. Helyettesítsük be a mellékfeltételbe:</p>
+                    $$2 - \\beta = \\beta^2 - 3\\beta + 2 \\iff \\beta^2 - 2\\beta = 0 \\iff \\beta(\\beta - 2) = 0$$
+                    <p>A $\\beta = 0$ vagy $\\beta = 2$ választással (és tetszőleges $\\alpha \\in \\mathbb{R}$-rel, például $\\alpha = 0, \\beta = 0$ esetén a $(-1, 3, 0, 0)^T$ vektorral) teljesül a feltétel, tehát <strong>igen, létezik ilyen megoldás</strong>.</p>
+                `
+            },
+            {
+                id: "ai-5",
+                year: "AI-gyakorló",
+                type: "AI-generált",
+                title: "AI-generált ZH-feladat – 5. feladat",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Döntsük el, hogy a $p$ valós paraméter mely értékeire van megoldása az alábbi egyenletrendszernek. Ha van megoldás, adjuk is meg az összeset.</p>
+                    $$\\begin{aligned}
+                    px_1 + 2px_2 - px_3 &= 3p \\\\
+                    2x_1 + 5x_2 - x_3 &= 8 \\\\
+                    x_1 + 2x_2 + (p-1)x_3 &= 3
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>A kibővített együtthatómátrix:</p>
+                    $$\\left(\\begin{array}{ccc|c} p & 2p & -p & 3p \\\\ 2 & 5 & -1 & 8 \\\\ 1 & 2 & p-1 & 3 \\end{array}\\right)$$
+                    <p><strong>1. eset: $p = 0$</strong></p>
+                    <p>Az első sor csupa nulla sor, így törölhető. A megmaradó két egyenletre Gauss-eliminációt alkalmazva:</p>
+                    $$\\left(\\begin{array}{ccc|c} 1 & 2 & -1 & 3 \\\\ 2 & 5 & -1 & 8 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & -1 & 3 \\\\ 0 & 1 & 1 & 2 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 0 & -3 & -1 \\\\ 0 & 1 & 1 & 2 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($x_3 = \\alpha \\in \\mathbb{R}$ szabad paraméter):<br>
+                    $x_1 = -1 + 3\\alpha, \\quad x_2 = 2 - \\alpha, \\quad x_3 = \\alpha \\quad (\\alpha \\in \\mathbb{R})$.</p>
+                    <p><strong>2. eset: $p \\ne 0$</strong></p>
+                    <p>Az első sort oszthatjuk $p$-vel:</p>
+                    $$\\left(\\begin{array}{ccc|c} 1 & 2 & -1 & 3 \\\\ 2 & 5 & -1 & 8 \\\\ 1 & 2 & p-1 & 3 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & 2 & -1 & 3 \\\\ 0 & 1 & 1 & 2 \\\\ 0 & 0 & p & 0 \\end{array}\\right)$$
+                    <p>Mivel $p \\ne 0$, a harmadik sorból $x_3 = 0$, a másodikból $x_2 = 2$, az elsőből $x_1 = 3 - 2(2) = -1$.<br>
+                    Egyértelmű megoldás van: $x_1 = -1, \\quad x_2 = 2, \\quad x_3 = 0$.</p>
+                `
+            },
+            {
+                id: "ai-6",
+                year: "AI-gyakorló",
+                type: "AI-generált",
+                title: "AI-generált ZH-feladat – 6. feladat",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p><strong>(a)</strong> Döntsük el, hogy az alábbi egyenletrendszer megoldható-e és ha igen, adjuk is meg az összes megoldását.</p>
+                    <p><strong>(b)</strong> Cseréljük ki mindhárom egyenletben a jobb oldalon álló számot $0$-ra, és oldjuk meg a kapott homogén egyenletrendszert is.</p>
+                    $$\\begin{aligned}
+                    3x_1 - 6x_2 + 9x_3 + 12x_4 &= 15 \\\\
+                    2x_1 - 4x_2 + 5x_3 + 7x_4 &= 8 \\\\
+                    4x_1 - 8x_2 + 13x_3 + 17x_4 &= 23
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p><strong>(a)</strong> Osszuk az első egyenletet $3$-mal, majd végezzük el a Gauss-eliminációt:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & -2 & 3 & 4 & 5 \\\\ 2 & -4 & 5 & 7 & 8 \\\\ 4 & -8 & 13 & 17 & 23 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -2 & 3 & 4 & 5 \\\\ 0 & 0 & -1 & -1 & -2 \\\\ 0 & 0 & 1 & 1 & 3 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -2 & 3 & 4 & 5 \\\\ 0 & 0 & 1 & 1 & 2 \\\\ 0 & 0 & 0 & 0 & 1 \\end{array}\\right)$$
+                    <p>Az utolsó sorban tilos sor keletkezett ($0 = 1$), ezért az egyenletrendszernek <strong>nincs megoldása</strong>.</p>
+                    <p><strong>(b)</strong> Ha a jobb oldalon csupa $0$ áll, ugyanazokkal a lépésekkel a következő redukált lépcsős alakra jutunk:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & -2 & 3 & 4 & 0 \\\\ 0 & 0 & 1 & 1 & 0 \\\\ 0 & 0 & 0 & 0 & 0 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -2 & 0 & 1 & 0 \\\\ 0 & 0 & 1 & 1 & 0 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van ($x_2 = \\alpha \\in \\mathbb{R}, \\; x_4 = \\beta \\in \\mathbb{R}$ szabad paraméterek):<br>
+                    $x_1 = 2\\alpha - \\beta, \\quad x_2 = \\alpha, \\quad x_3 = -\\beta, \\quad x_4 = \\beta \\quad (\\alpha, \\beta \\in \\mathbb{R})$.</p>
+                `
+            },
+            {
+                id: "ai-7",
+                year: "AI-gyakorló",
+                type: "AI-generált",
+                title: "AI-generált ZH-feladat – 7. feladat",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Adjuk meg az alábbi egyenletrendszer megoldásainak számát a $p, q$ valós paraméterek minden értékére. (Magukat a megoldásokat nem kell megadni.)</p>
+                    $$\\begin{aligned}
+                    x_1 - x_2 + 2x_3 &= 4 \\\\
+                    2x_1 - x_2 + p \\cdot x_3 &= 11 \\\\
+                    3x_1 + q \\cdot x_2 + 6x_3 &= p + 8
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Végezzük el a Gauss-eliminációt a kibővített együtthatómátrixon:</p>
+                    $$\\left(\\begin{array}{ccc|c} 1 & -1 & 2 & 4 \\\\ 2 & -1 & p & 11 \\\\ 3 & q & 6 & p+8 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & -1 & 2 & 4 \\\\ 0 & 1 & p-4 & 3 \\\\ 0 & q+3 & 0 & p-4 \\end{array}\\right) \\sim \\left(\\begin{array}{ccc|c} 1 & -1 & 2 & 4 \\\\ 0 & 1 & p-4 & 3 \\\\ 0 & 0 & (4-p)(q+3) & (p-4) - 3(q+3) \\end{array}\\right)$$
+                    <ul>
+                        <li><strong>Ha $p \\ne 4$ és $q \\ne -3$:</strong> $(4-p)(q+3) \\ne 0$, így leoszthatunk vele, $3$ vezéregyes keletkezik $\\implies$ <strong>$1$ (egyértelmű) megoldás</strong> van.</li>
+                        <li><strong>Ha $p = 4$ és $q = -3$:</strong> az utolsó sor bal és jobb oldala is $0$ ($0 = 0$), így $2$ vezéregyes marad $\\implies$ <strong>végtelen sok megoldás</strong> van.</li>
+                        <li><strong>Ha $p = 4$ és $q \\ne -3$, VAGY $p \\ne 4$ és $q = -3$:</strong> a bal oldalon $0$ áll, míg a jobb oldalon $(p-4) - 3(q+3) \\ne 0$, azaz tilos sor keletkezik $\\implies$ <strong>$0$ (nincs) megoldás</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "ai-8",
+                year: "AI-gyakorló",
+                type: "AI-generált",
+                title: "AI-generált ZH-feladat – 8. feladat",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Oldjuk meg az alábbi egyenletrendszert a $c$ valós paraméter minden értékére.</p>
+                    $$\\begin{aligned}
+                    x_1 - x_2 + 2x_3 + x_4 &= 3 \\\\
+                    2x_1 - x_2 + 5x_3 + 4x_4 &= 8 \\\\
+                    3x_1 - 3x_2 + cx_3 + (c-3)x_4 &= c + 3
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p>Gauss-eliminációt alkalmazunk:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & -1 & 2 & 1 & 3 \\\\ 2 & -1 & 5 & 4 & 8 \\\\ 3 & -3 & c & c-3 & c+3 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & -1 & 2 & 1 & 3 \\\\ 0 & 1 & 1 & 2 & 2 \\\\ 0 & 0 & c-6 & c-6 & c-6 \\end{array}\\right)$$
+                    <p><strong>1. eset: $c \\ne 6$</strong></p>
+                    <p>A harmadik sort $(c-6)$-tal osztva, majd a redukált lépcsős alakig folytatva ($x_4 = \\alpha \\in \\mathbb{R}$ szabad paraméter):</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & -1 & 2 & 1 & 3 \\\\ 0 & 1 & 1 & 2 & 2 \\\\ 0 & 0 & 1 & 1 & 1 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 0 & 0 & 0 & 2 \\\\ 0 & 1 & 0 & 1 & 1 \\\\ 0 & 0 & 1 & 1 & 1 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van:<br>
+                    $x_1 = 2, \\quad x_2 = 1 - \\alpha, \\quad x_3 = 1 - \\alpha, \\quad x_4 = \\alpha \\quad (\\alpha \\in \\mathbb{R})$.</p>
+                    <p><strong>2. eset: $c = 6$</strong></p>
+                    <p>A harmadik sor csupa nulla sor, elhagyható ($x_3 = \\alpha \\in \\mathbb{R}, \\; x_4 = \\beta \\in \\mathbb{R}$ szabad paraméterek):</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & -1 & 2 & 1 & 3 \\\\ 0 & 1 & 1 & 2 & 2 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 0 & 3 & 3 & 5 \\\\ 0 & 1 & 1 & 2 & 2 \\end{array}\\right)$$
+                    <p>Végtelen sok megoldás van:<br>
+                    $x_1 = 5 - 3\\alpha - 3\\beta, \\quad x_2 = 2 - \\alpha - 2\\beta, \\quad x_3 = \\alpha, \\quad x_4 = \\beta \\quad (\\alpha, \\beta \\in \\mathbb{R})$.</p>
+                `
+            },
+            {
+                id: "ai-9",
+                year: "AI-gyakorló",
+                type: "AI-generált",
+                title: "AI-generált ZH-feladat – 9. feladat",
+                points: "10 pont",
+                imsc: false,
+                statementHtml: `
+                    <p>Az alábbi egyenletrendszernek megoldása $x_1 = 2, \\; x_2 = -1, \\; x_3 = 0, \\; x_4 = 3$, nincs viszont olyan megoldása, melyre $x_1 + x_2 + x_3 + x_4 = 5$. Adjuk meg az egyenletrendszer összes megoldását.</p>
+                    $$\\begin{aligned}
+                    x_1 + 2x_2 - x_3 + x_4 &= 3 \\\\
+                    2x_1 + 3x_2 + x_3 + 2x_4 &= 7 \\\\
+                    -x_1 - x_2 + 3x_3 + 2x_4 &= 5 \\\\
+                    3x_1 + 5x_2 + 2x_3 + 4x_4 &= 13
+                    \\end{aligned}$$
+                `,
+                solutionHtml: `
+                    <p><strong>Okos érvelés (és ellenőrzés):</strong> Ellenőrizzük a sorok összefüggését: az első és második egyenlet összege $(x_1 + 2x_2 - x_3 + x_4) + (2x_1 + 3x_2 + x_3 + 2x_4) = 3x_1 + 5x_2 + 3x_4 = 10$. Ha ezt kivonjuk a negyedik egyenletből, kapjuk, hogy $2x_3 + x_4 = 3$.<br>
+                    Továbbá Gauss-eliminációval:</p>
+                    $$\\left(\\begin{array}{cccc|c} 1 & 2 & -1 & 1 & 3 \\\\ 2 & 3 & 1 & 2 & 7 \\\\ -1 & -1 & 3 & 2 & 5 \\\\ 3 & 5 & 2 & 4 & 13 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 2 & -1 & 1 & 3 \\\\ 0 & -1 & 3 & 0 & 1 \\\\ 0 & 1 & 2 & 3 & 8 \\\\ 0 & -1 & 5 & 1 & 4 \\end{array}\\right) \\sim \\left(\\begin{array}{cccc|c} 1 & 2 & -1 & 1 & 3 \\\\ 0 & 1 & -3 & 0 & -1 \\\\ 0 & 0 & 5 & 3 & 9 \\\\ 0 & 0 & 2 & 1 & 3 \\end{array}\\right)$$
+                    <p>A 3. és 4. sorból $5x_3 + 3x_4 = 9$ és $2x_3 + x_4 = 3$, amelynek egyértelmű megoldása $x_3 = 0, \\; x_4 = 3$. Ebből $x_2 = -1$ és $x_1 = 2$. Tehát a rendszernek <strong>egyetlen megoldása van</strong>: $(2, -1, 0, 3)^T$.</p>
+                `
+            },
+            {
+                id: "ai-10",
+                year: "AI-gyakorló",
+                type: "AI-generált",
+                title: "AI-generált ZH-feladat – 10. feladat (6*)",
+                points: "6* feladat",
+                imsc: true,
+                statementHtml: `
+                    <p>Egy $n$ ismeretlenes lineáris egyenletrendszerről tudjuk, hogy a $(1, 2, \\dots, n)^T$ vektor megoldása, és van olyan megoldása is, amelyben az első két ismeretlen összege $5$ ($x_1 + x_2 = 5$). Bizonyítsuk be, hogy minden valós $c \\in \\mathbb{R}$ számhoz létezik olyan megoldása az egyenletrendszernek, amelyben $x_1 + x_2 = c$.</p>
+                `,
+                solutionHtml: `
+                    <p><strong>Bizonyítás:</strong></p>
+                    <p>Legyen az egyenletrendszer mátrixos alakja $A\\underline{x} = \\underline{b}$. A feladat feltételei szerint létezik két megoldás: $\\underline{u} = (1, 2, \\dots, n)^T$, amelyre $u_1 + u_2 = 1 + 2 = 3$, valamint egy $\\underline{v} = (v_1, v_2, \\dots, v_n)^T$ megoldás, amelyre $v_1 + v_2 = 5$.</p>
+                    <p>Tekintsük tetszőleges $\\lambda \\in \\mathbb{R}$ valós számra az alábbi lineáris kombinációt:</p>
+                    $$\\underline{w}(\\lambda) = (1 - \\lambda)\\underline{u} + \\lambda\\underline{v}$$
+                    <p>Ellenőrizzük, hogy $\\underline{w}(\\lambda)$ minden $\\lambda \\in \\mathbb{R}$ esetén megoldása az egyenletrendszernek:</p>
+                    $$A\\underline{w}(\\lambda) = (1 - \\lambda)A\\underline{u} + \\lambda A\\underline{v} = (1 - \\lambda)\\underline{b} + \\lambda\\underline{b} = \\underline{b}$$
+                    <p>Számítsuk ki a $\\underline{w}(\\lambda)$ megoldás első két koordinátájának összegét:</p>
+                    $$w_1(\\lambda) + w_2(\\lambda) = (1 - \\lambda)(u_1 + u_2) + \\lambda(v_1 + v_2) = 3(1 - \\lambda) + 5\\lambda = 3 + 2\\lambda$$
+                    <p>Tetszőleges adott $c \\in \\mathbb{R}$ esetén válasszuk a $\\lambda = \\frac{c - 3}{2} \\in \\mathbb{R}$ értéket! Ekkor $\\underline{w}\\left(\\frac{c-3}{2}\\right)$ megoldása az egyenletrendszernek, és első két koordinátájának összege pontosan $3 + 2 \\cdot \\frac{c - 3}{2} = c$, amivel az állítást igazoltuk.</p>
+                `
+            }
+        ];
+
+        const ALL_TYPES = ["Zárthelyi", "Pót-ZH", "Pótpót-ZH", "Feladatgyűjtemény", "AI-generált"];
+
+        let selectedTypes = new Set();
+        let currentMode = "list";
+        let currentRandomId = null;
+
+        function init() {
+            document.getElementById("total-count").textContent = PROBLEMS.length;
+            renderChips();
+            applyFilters();
+        }
+
+        function renderChips() {
+            const typeContainer = document.getElementById("filter-types");
+            typeContainer.innerHTML = "";
+            ALL_TYPES.forEach(type => {
+                const count = PROBLEMS.filter(p => p.type === type).length;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "chip" + (selectedTypes.has(type) ? " active" : "") + (count === 0 ? " disabled" : "");
+                btn.textContent = `${type} (${count})`;
+                btn.onclick = () => {
+                    if (selectedTypes.has(type)) selectedTypes.delete(type);
+                    else selectedTypes.add(type);
+                    renderChips();
+                    applyFilters();
+                };
+                typeContainer.appendChild(btn);
+            });
+        }
+
+        function getFilteredProblems() {
+            const hideImsc = document.getElementById("chk-hide-imsc").checked;
+            return PROBLEMS.filter(p => {
+                if (hideImsc && p.imsc) return false;
+                if (selectedTypes.size > 0 && !selectedTypes.has(p.type)) return false;
+                return true;
+            });
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            const btnList = document.getElementById("btn-list-mode");
+            const btnRand = document.getElementById("btn-random-mode");
+
+            if (mode === "list") {
+                btnList.classList.add("btn-active");
+                btnRand.classList.remove("btn-active");
+                applyFilters();
+            } else {
+                btnRand.classList.add("btn-active");
+                btnList.classList.remove("btn-active");
+                pickRandom();
+            }
+        }
+
+        function pickRandom() {
+            currentMode = "random";
+            document.getElementById("btn-random-mode").classList.add("btn-active");
+            document.getElementById("btn-list-mode").classList.remove("btn-active");
+
+            const pool = getFilteredProblems();
+            document.getElementById("visible-count").textContent = pool.length;
+
+            if (pool.length === 0) {
+                currentRandomId = null;
+                renderProblems([]);
+                return;
+            }
+
+            let chosen = pool[Math.floor(Math.random() * pool.length)];
+            if (pool.length > 1 && chosen.id === currentRandomId) {
+                chosen = pool[(pool.indexOf(chosen) + 1) % pool.length];
+            }
+            currentRandomId = chosen.id;
+            renderProblems([chosen]);
+        }
+
+        function applyFilters() {
+            const filtered = getFilteredProblems();
+            document.getElementById("visible-count").textContent = filtered.length;
+
+            if (currentMode === "list") {
+                renderProblems(filtered);
+            } else {
+                if (!filtered.some(p => p.id === currentRandomId)) {
+                    pickRandom();
+                } else {
+                    const current = filtered.find(p => p.id === currentRandomId);
+                    renderProblems([current]);
+                }
+            }
+        }
+
+        function resetFilters() {
+            selectedTypes.clear();
+            document.getElementById("chk-hide-imsc").checked = false;
+            currentMode = "list";
+            document.getElementById("btn-list-mode").classList.add("btn-active");
+            document.getElementById("btn-random-mode").classList.remove("btn-active");
+            renderChips();
+            applyFilters();
+        }
+
+        function renderProblems(list) {
+            const container = document.getElementById("problems-container");
+            if (list.length === 0) {
+                container.innerHTML = `<div class="empty-state">Nincs a beállított szűrőknek megfelelő feladat.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(p => `
+                <article class="problem-card">
+                    <div class="problem-header">
+                        <div class="problem-meta">
+                            <span class="badge">${p.year}</span>
+                            <span class="badge">${p.type}</span>
+                            ${p.imsc ? '<span class="badge badge-imsc">6* / IMSC</span>' : ''}
+                            <span class="problem-title">${p.title}</span>
+                        </div>
+                        <span class="problem-points">${p.points}</span>
+                    </div>
+                    <div class="problem-body">
+                        ${p.statementHtml}
+                    </div>
+                    <div class="solution-wrapper">
+                        <details class="solution-details">
+                            <summary>Megoldás megtekintése</summary>
+                            <div class="solution-content">
+                                ${p.solutionHtml}
+                            </div>
+                        </details>
+                    </div>
+                </article>
+            `).join("");
+
+            if (window.renderMathInElement) {
+                renderMathInElement(container, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", init);
+    </script>
+</body>
+</html>
