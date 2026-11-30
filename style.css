@@ -375,6 +375,11 @@ details.solution-details[open] summary {
     margin-bottom: 10px;
 }
 
+.problem-body ol {
+    padding-left: 22px;
+    margin-bottom: 10px;
+}
+
 .problem-body li {
     margin-bottom: 6px;
 }
@@ -419,6 +424,11 @@ details.solution-details[open] summary {
 }
 
 .solution-content ul {
+    padding-left: 22px;
+    margin-bottom: 10px;
+}
+
+.solution-content ol {
     padding-left: 22px;
     margin-bottom: 10px;
 }
