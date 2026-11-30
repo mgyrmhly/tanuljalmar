@@ -1,0 +1,187 @@
+Feladatod, hogy a csatolt emelt szintű matematika érettségi feladatsor / javítási-értékelési útmutató PDF tartalmát feldolgozd, az egyes feladatokat besorold a megfelelő tartalmi témakörbe, és legeneráld a pontosan bemásolható (Ctrl+C / Ctrl+V) JavaScript objektumkódot a weboldalam `TOPIC_PROBLEMS` adatstruktúrájához.
+
+
+### 1. Elérhető témakörök és kulcsnevek (szigorúan ezeket használd):
+
+    Fő témakör: Gondolkodási módszerek, halmazok, logika, kombinatorika, gráfok
+
+    `halmazok`
+    `matematikai_logika_es_bizonyitasok`
+    `kombinatorika`
+    `grafok`
+
+    Fő témakör: Számelmélet, algebra
+
+    `szamelmelet_es_szamrendszerek`
+    `valos_szamok_hatvany_gyok_logaritmus`
+    `algebrai_kifejezesek_aranyossag_szazalekszamitas`
+    `egyenletek_es_egyenlotlensegek`
+    `kozepertekek_es_egyenlotlensegek`
+
+    Fő témakör: Függvények, az analízis elemei
+
+    `fuggvenytan`
+    `egyvaltozos_valos_fuggvenyek_es_transzformaciok`
+    `sorozatok_es_penzugyi_matematika`
+    `analizis_elemei`
+
+    Fő témakör: Geometria, koordinátageometria, trigonometria
+
+    `elemi_geometria_es_geometriai_transzformaciok`
+    `sikbeli_es_terbeli_alakzatok`
+    `vektorok_es_koordinatageometria`
+    `trigonometria`
+    `kerulet_terulet_felszin_terfogat`
+
+    Fő témakör: Valószínűség-számítás, statisztika
+
+    `leiro_statisztika`
+    `valoszinusegszamitas`
+
+
+### 2. Kimeneti formátum és technikai szabályok:
+
+    Csak tiszta, azonnal másolható JavaScript kódot írj ki (fő témakörönként / `.js` fájlonként csoportosítva, jelezve, melyik kulcs alá kell beilleszteni).
+    **LaTeX / KaTeX formázás:** Minden képletet `$ ... $` (szövegközi) vagy `$$ ... $$` (kiemelt) jelek közé tegyél. Mivel JavaScript template stringbe (`` ` ... ` ``) kerül a kód, **minden egyes LaTeX parancsnál kötelező a dupla backslash** (pl. `\\frac{1}{2}`, `\\binom{8}{2}`, `\\sqrt{x}`, `\\in`, `\\mathbb{R}`, `\\alpha`).
+    **Pontszámok és szerkezet:** A részkérdések végén dőlten tüntesd fel a pontszámot: `<em>(4 pont)</em>`, a megoldásban pedig kövérrel a részkérdések betűjelét (`<p><strong>a)</strong> ...</p>`) és a végeredményt (`\\mathbf{...}`). Alpontoknál `<ol type="a"><li>...</li></ol>` listát használj.
+    **Ábrák (KIZÁRÓLAG beágyazott SVG):** Soha ne használj külső képfájlra mutató `<img>` taget, és az `image` mező értéke mindig `null` legyen (`image: null`). Ha a feladatban vagy a megoldásban bármilyen ábra, gráf, Venn-diagram, függvénygrafikon vagy geometriai rajz szerepel, azt **kivétel nélkül** készítsd el tiszta, reszponzív, beágyazott `<svg>` kóddal! Az `<svg>` elemnek mindig legyen `viewBox` attribútuma, `style="max-width: 100%; height: auto; color: var(--text-main);"` stílusa, a vonalak és feliratok `currentColor`, a kitöltések pedig `var(--bg-surface)` színt használjanak (hogy világos és sötét módban is hibátlanul jelenjenek meg).
+    **Azonosító (`id`):** Formátuma legyen `ÉV-IDŐSZAK-emelt-SORSZÁM` (pl. `2023-maj-emelt-03`, `2021-okt-emelt-07`, `2023-pro-emelt-02`).
+
+
+### 3. Kötelező minta (pontosan ilyen felépítést, formázást, SVG-használatot és részletességet kövess):
+
+```javascript
+
+{
+
+id: "2022-maj-emelt-02",
+
+year: 2022,
+
+season: "május", // "május" | "október" | "próba"
+
+part: "I", // "I" | "II"
+
+problemNumber: 2, // Hányadik feladat volt a feladatsorban
+
+title: "2022. május – I. rész, 2. feladat",
+
+points: 13,
+
+
+subtopics: ["kombinatorika"],
+
+image: null,
+
+
+statementHtml: `
+
+<p>Az alábbi ábrán egy $6$ pontú egyszerű $G$ gráf látható.</p>
+
+<div style="text-align: center; margin: 16px 0;">
+
+<svg viewBox="0 0 360 220" width="360" height="220" style="max-width: 100%; height: auto; color: var(--text-main);">
+
+<!-- Élek -->
+
+<g stroke="currentColor" stroke-width="2">
+
+<line x1="180" y1="30" x2="290" y2="85" />
+
+<line x1="290" y1="85" x2="290" y2="155" />
+
+<line x1="290" y1="155" x2="180" y2="195" />
+
+<line x1="180" y1="195" x2="70" y2="155" />
+
+<line x1="70" y1="155" x2="70" y2="85" />
+
+<line x1="70" y1="85" x2="180" y2="30" />
+
+<line x1="180" y1="30" x2="180" y2="195" />
+
+<line x1="70" y1="85" x2="290" y2="85" />
+
+<line x1="70" y1="155" x2="290" y2="155" />
+
+</g>
+
+<!-- Csúcsok -->
+
+<g fill="var(--bg-surface)" stroke="currentColor" stroke-width="2.5">
+
+<circle cx="180" cy="30" r="14" />
+
+<circle cx="290" cy="85" r="14" />
+
+<circle cx="290" cy="155" r="14" />
+
+<circle cx="180" cy="195" r="14" />
+
+<circle cx="70" cy="155" r="14" />
+
+<circle cx="70" cy="85" r="14" />
+
+</g>
+
+<!-- Feliratok -->
+
+<g fill="currentColor" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central">
+
+<text x="180" y="30">A</text>
+
+<text x="290" y="85">B</text>
+
+<text x="290" y="155">C</text>
+
+<text x="180" y="195">D</text>
+
+<text x="70" y="155">E</text>
+
+<text x="70" y="85">F</text>
+
+</g>
+
+</svg>
+
+</div>
+
+<ol type="a">
+
+<li>Adja meg a $G$ gráf fokszámsorozatát, és számítsa ki, hány éle van a $G$ gráf komplementerének! <em>(4 pont)</em></li>
+
+<li>Hány különböző, pontosan $3$ élből álló séta vezet az $A$ csúcsból a $D$ csúcsba? <em>(5 pont)</em></li>
+
+<li>Igaz-e, hogy a $G$ gráf izomorf egy szabályos háromszög alapú egyenes hasáb csúcsai és élei által alkotott gráffal? Válaszát indokolja! <em>(4 pont)</em></li>
+
+</ol>
+
+`,
+
+solutionHtml: `
+
+<p><strong>a)</strong> A gráf minden csúcsából pontosan $3$ él indul ki, így a fokszámsorozat: $\\mathbf{(3, 3, 3, 3, 3, 3)}$.</p>
+
+<p>A $G$ gráfnak $\\frac{6 \\cdot 3}{2} = 9$ éle van. A $6$ pontú teljes gráf éleinek száma $\\binom{6}{2} = 15$, ezért a komplementer gráfnak $15 - 9 = \\mathbf{6}$ éle van.</p>
+
+<p><strong>b)</strong> Az $A$ csúcs szomszédai: $B$, $D$ és $F$. A $D$ csúcs szomszédai: $A$, $C$ és $E$.</p>
+
+<p>Egy $A \\to X \\to Y \\to D$ alakú, $3$ élből álló sétát az $X$ és $Y$ köztes csúcsok megválasztásával adhatunk meg:</p>
+
+<ul>
+
+<li>Ha $X = B$, akkor $B$ szomszédai közül $Y$ lehet $A$ vagy $C$ ($2$ lehetőség).</li>
+
+<li>Ha $X = F$, akkor $F$ szomszédai közül $Y$ lehet $A$ vagy $E$ ($2$ lehetőség).</li>
+
+<li>Ha $X = D$, akkor $D$ szomszédai közül $Y$ lehet $A$, $C$ vagy $E$ ($3$ lehetőség).</li>
+
+</ul>
+
+<p>Összesen tehát $2 + 2 + 3 = \\mathbf{7}$ ilyen séta létezik.</p>
+
+<p><strong>c) Nem igaz.</strong> Egy háromszög alapú hasáb gráfjában vannak $3$ hosszúságú körök (a két háromszög alaplap), viszont a $G$ gráfban <strong>nincs egyetlen háromszög ($3$ hosszúságú kör) sem</strong> (a csúcsok két csoportra oszthatók: $\\{A, C, E\\}$ és $\\{B, D, F\\}$, és élek csak a két csoport között futnak — vagyis $G$ páros gráf). Mivel a körök hossza izomorfizmus-invariáns, a két gráf nem izomorf.</p>
+
+`
+
+},
