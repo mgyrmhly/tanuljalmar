@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emelt matematika</title>
+    <link rel="stylesheet" href="../../../style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+    <p style="text-align: center; color: #888; font-size: 0.85rem; width: fit-content; max-width: calc(100% - 2rem); margin: 0.75rem auto 1.25rem; padding: 0 1rem 0.6rem; border-bottom: 1px solid #888;">Figyelem: Az oldalon található tartalmak és megoldások mesterséges intelligencia (AI) segítségével készültek, így előfordulhatnak bennük pontatlanságok — kérjük, mindent kezelj fenntartásokkal!</p>
+    
+    <p style="color: #888; font-size: 0.85rem; width: fit-content; max-width: calc(100% - 2rem); margin-bottom: 1.5rem;">Főoldal -> Érettségi -> Matematika -> Emelt matematika</p>
+
+    <div class="top-nav">
+        <a href="../matematika.html" class="btn">← Vissza</a>
+    </div>
+
+    <div class="container">
+        <a href="fuggvenyek_az_analizis_elemei/fuggvenyek_az_analizis_elemei.html" class="btn">Függvények, az analízis elemei</a>
+        <a href="geometria_koordinatageometria_trigonometria/geometria_koordinatageometria_trigonometria.html" class="btn">Geometria, koordinátageometria, trigonometria</a>
+        <a href="gondolkodasi_modszerek_halmazo_ logika_kombinatorika_grafok/gondolkodasi_modszerek_halmazo_ logika_kombinatorika_grafok.html" class="btn">Gondolkodási módszerek, halmazok, logika, kombinatorika, gráfok</a>
+        <a href="szamelmelet_algebra/szamelmelet_algebra.html" class="btn">Számelmélet, algebra</a>
+        <a href="valoszinusegszamitas_statisztika/valoszinusegszamitas_statisztika.html" class="btn">Valószínűség-számítás, statisztika</a>
+    </div>
+
+    <!-- Egymás melletti gyakorló blokkok: 1. Véletlen feladat | 2. Teljes feladatsor -->
+    <div class="hub-tools-grid">
+        <!-- Bal oldal: Vegyes véletlen feladat -->
+        <div class="filter-box">
+            <div>
+                <div class="filter-header">
+                    <span class="filter-title">Vegyes véletlen feladat sorsolása</span>
+                    <button type="button" class="btn btn-small" onclick="resetHubFilters()">Törlés</button>
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-label">Követelményrendszer szerint (ha nincs kijelölve: mind):</span>
+                    <div class="chip-list" id="hub-filter-curriculums"></div>
+                </div>
+            </div>
+
+            <div class="filter-controls">
+                <span class="random-status" id="hub-pool-status">Elérhető feladatok: 0 db</span>
+                <button type="button" class="btn btn-small btn-active" onclick="pickHubRandom()">Véletlen feladat</button>
+            </div>
+        </div>
+
+        <!-- Jobb oldal: Teljes feladatsor kiválasztása -->
+        <div class="filter-box">
+            <div>
+                <div class="filter-header">
+                    <span class="filter-title">Teljes érettségi feladatsor megoldása</span>
+                    <button type="button" class="btn btn-small" onclick="clearExamView()">Bezárás</button>
+                </div>
+
+                <div class="exam-select-row">
+                    <div class="exam-select-group">
+                        <label class="filter-label" for="exam-year-select">Év:</label>
+                        <select id="exam-year-select" class="exam-select" onchange="updateExamStatus()"></select>
+                    </div>
+
+                    <div class="exam-select-group">
+                        <label class="filter-label" for="exam-season-select">Időszak:</label>
+                        <select id="exam-season-select" class="exam-select" onchange="updateExamStatus()">
+                            <option value="május">május</option>
+                            <option value="október">október</option>
+                            <option value="próba">próba</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-controls">
+                <span class="random-status" id="exam-status-text">Feltöltve: 0 / 9 feladat</span>
+                <button type="button" class="btn btn-small btn-active" onclick="loadSelectedExam()">Feladatsor betöltése</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Megjelenő feladat / feladatsor helye -->
+    <section class="random-section" style="margin-top: 0;">
+        <div id="hub-problem-container" class="problems-list"></div>
+    </section>
+
+    <!-- Az 5 témakör feladatfájljainak izolált betöltése és összegyűjtése -->
+    <script>
+        const ALL_SUBTOPIC_LABELS = {
+            grafok: "Gráfok",
+            halmazok: "Halmazok",
+            kombinatorika: "Kombinatorika",
+            matematikai_logika_es_bizonyitasok: "Matematikai logika és bizonyítások",
+            algebrai_kifejezesek_aranyossag_szazalekszamitas: "Algebrai kifejezések, arányosság, százalékszámítás",
+            egyenletek_es_egyenlotlensegek: "Egyenletek és egyenlőtlenségek",
+            kozepertekek_es_egyenlotlensegek: "Középértékek és egyenlőtlenségek",
+            szamelmelet_es_szamrendszerek: "Számelmélet és számrendszerek",
+            valos_szamok_hatvany_gyok_logaritmus: "Valós számok, hatvány, gyök, logaritmus",
+            analizis_elemei: "Analízis elemei",
+            egyvaltozos_valos_fuggvenyek_es_transzformaciok: "Egyváltozós valós függvények és transzformációk",
+            fuggvenytan: "Függvénytan",
+            sorozatok_es_penzugyi_matematika: "Sorozatok és pénzügyi matematika",
+            elemi_geometria_es_geometriai_transzformaciok: "Elemi geometria és geometriai transzformációk",
+            sikbeli_es_terbeli_alakzatok: "Síkbeli és térbeli alakzatok",
+            vektorok_es_koordinatageometria: "Vektorok és koordinátageometria",
+            trigonometria: "Trigonometria",
+            kerulet_terulet_felszin_terfogat: "Kerület, terület, felszín, térfogat",
+            leiro_statisztika: "Leíró statisztika",
+            valoszinusegszamitas: "Valószínűségszámítás"
+        };
+
+        const JS_FILES = [
+            "fuggvenyek_az_analizis_elemei/fuggvenyek_az_analizis_elemei.js",
+            "geometria_koordinatageometria_trigonometria/geometria_koordinatageometria_trigonometria.js",
+            "gondolkodasi_modszerek_halmazo_ logika_kombinatorika_grafok/gondolkodasi_modszerek_halmazo_ logika_kombinatorika_grafok.js",
+            "szamelmelet_algebra/szamelmelet_algebra.js",
+            "valoszinusegszamitas_statisztika/valoszinusegszamitas_statisztika.js"
+        ];
+
+        const ALL_CURRICULUMS = ["2005-2016", "2017-2023", "2024-"];
+        const KATEX_OPTIONS = {
+            delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false }
+            ],
+            throwOnError: false
+        };
+
+        let ALL_HUB_PROBLEMS = [];
+        let dataLoaded = false;
+        let loadingPromise = null;
+        let selectedCurriculums = new Set();
+        let currentRandomId = null;
+
+        // Megoldás (<details>) kinyitásakor rendereli csak a megoldás KaTeX képleteit
+        document.addEventListener("toggle", (e) => {
+            const details = e.target;
+            if (details.open && details.classList.contains("solution-details") && !details.dataset.katexDone) {
+                if (window.renderMathInElement) renderMathInElement(details, KATEX_OPTIONS);
+                details.dataset.katexDone = "true";
+            }
+        }, true);
+
+        async function ensureDataLoaded() {
+            if (dataLoaded) return;
+            if (loadingPromise) return loadingPromise;
+
+            document.getElementById("hub-pool-status").textContent = "Adatbázis betöltése...";
+            document.getElementById("exam-status-text").textContent = "Betöltés...";
+
+            loadingPromise = (async () => {
+                const results = await Promise.all(JS_FILES.map(async (file) => {
+                    try {
+                        const res = await fetch(file);
+                        if (!res.ok) return [];
+                        const code = await res.text();
+                        const data = new Function(`${code}; return typeof TOPIC_PROBLEMS !== "undefined" ? TOPIC_PROBLEMS : null;`)();
+                        if (!data) return [];
+
+                        const items = [];
+                        Object.entries(data).forEach(([key, problems]) => {
+                            if (Array.isArray(problems)) {
+                                problems.forEach(p => {
+                                    // Nem klónozzuk újra a hatalmas stringeket, közvetlenül bővítjük az objektumot
+                                    p._subtopicKey = key;
+                                    p._subtopicLabel = ALL_SUBTOPIC_LABELS[key] || key;
+                                    items.push(p);
+                                });
+                            }
+                        });
+                        return items;
+                    } catch (e) {
+                        console.warn("Hiba a fájl betöltésekor:", file, e);
+                        return [];
+                    }
+                }));
+
+                ALL_HUB_PROBLEMS = results.flat();
+                dataLoaded = true;
+                renderHubChips();
+                updatePoolStatus();
+                updateExamStatus();
+            })();
+
+            return loadingPromise;
+        }
+
+        function initHub() {
+            initExamSelectors();
+            renderHubChips();
+            document.getElementById("hub-pool-status").textContent = "Kattints a sorsolásra a betöltéshez";
+            document.getElementById("exam-status-text").textContent = "Válassz évet és időszakot";
+        }
+
+        function getCurriculum(p) {
+            if (p.curriculum) return p.curriculum;
+            const y = Number(p.year);
+            if (y <= 2016) return "2005-2016";
+            if (y <= 2023) return "2017-2023";
+            return "2024-";
+        }
+
+        // Csak a feladatok szövegét rendereli, a zárt megoldásokat nem!
+        function renderStatementsMath(container) {
+            if (!window.renderMathInElement) return;
+            container.querySelectorAll(".problem-body").forEach(body => {
+                // Ha beágyazott feladatsor van benne, annak minden elemét rendereljük, kivéve a solution-details-t
+                renderMathInElement(body, {
+                    ...KATEX_OPTIONS,
+                    ignoredClasses: ["solution-details"]
+                });
+            });
+        }
+
+        function renderHubChips() {
+            const currContainer = document.getElementById("hub-filter-curriculums");
+            currContainer.innerHTML = "";
+            ALL_CURRICULUMS.forEach(curr => {
+                const count = dataLoaded ? ALL_HUB_PROBLEMS.filter(p => getCurriculum(p) === curr).length : null;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "chip" + (selectedCurriculums.has(curr) ? " active" : "") + (count === 0 ? " disabled" : "");
+                btn.textContent = dataLoaded ? `${curr} (${count})` : curr;
+                btn.onclick = async () => {
+                    if (selectedCurriculums.has(curr)) selectedCurriculums.delete(curr);
+                    else selectedCurriculums.add(curr);
+                    await ensureDataLoaded();
+                    renderHubChips();
+                    updatePoolStatus();
+                };
+                currContainer.appendChild(btn);
+            });
+        }
+
+        function getHubFilteredPool() {
+            return ALL_HUB_PROBLEMS.filter(p => {
+                if (selectedCurriculums.size > 0 && !selectedCurriculums.has(getCurriculum(p))) return false;
+                return true;
+            });
+        }
+
+        function updatePoolStatus() {
+            if (!dataLoaded) return;
+            const pool = getHubFilteredPool();
+            document.getElementById("hub-pool-status").textContent = `Elérhető feladatok: ${pool.length} db`;
+        }
+
+        async function pickHubRandom() {
+            await ensureDataLoaded();
+            const pool = getHubFilteredPool();
+            updatePoolStatus();
+            const container = document.getElementById("hub-problem-container");
+
+            if (pool.length === 0) {
+                currentRandomId = null;
+                container.innerHTML = `<div class="empty-state">Nincs a beállított szűrőknek megfelelő feladat.</div>`;
+                return;
+            }
+
+            let chosen = pool[Math.floor(Math.random() * pool.length)];
+            if (pool.length > 1 && chosen.id === currentRandomId) {
+                chosen = pool[(pool.indexOf(chosen) + 1) % pool.length];
+            }
+            currentRandomId = chosen.id;
+
+            const pointsText = typeof chosen.points === "number" ? `${chosen.points} pont` : (chosen.points || "");
+
+            container.innerHTML = `
+                <article class="problem-card">
+                    <div class="problem-header">
+                        <div class="problem-meta">
+                            <span class="badge badge-imsc">${chosen._subtopicLabel}</span>
+                            <span class="badge">${chosen.year}</span>
+                            <span class="badge">${getCurriculum(chosen)}</span>
+                            ${chosen.season ? `<span class="badge">${chosen.season}</span>` : ""}
+                            ${chosen.part ? `<span class="badge">${chosen.part}. rész</span>` : ""}
+                            <span class="problem-title">${chosen.title}</span>
+                        </div>
+                        <span class="problem-points">${pointsText}</span>
+                    </div>
+                    <div class="problem-body">
+                        ${chosen.statementHtml}
+                    </div>
+                    <div class="solution-wrapper">
+                        <details class="solution-details">
+                            <summary>Megoldás megtekintése</summary>
+                            <div class="solution-content">
+                                ${chosen.solutionHtml}
+                            </div>
+                        </details>
+                    </div>
+                </article>
+            `;
+
+            renderStatementsMath(container);
+        }
+
+        function resetHubFilters() {
+            selectedCurriculums.clear();
+            currentRandomId = null;
+            document.getElementById("hub-problem-container").innerHTML = "";
+            renderHubChips();
+            updatePoolStatus();
+        }
+
+        function initExamSelectors() {
+            const yearSelect = document.getElementById("exam-year-select");
+            yearSelect.innerHTML = "";
+            for (let y = 2026; y >= 2005; y--) {
+                const opt = document.createElement("option");
+                opt.value = y;
+                opt.textContent = y;
+                yearSelect.appendChild(opt);
+            }
+        }
+
+        function getSelectedExamProblems() {
+            const year = Number(document.getElementById("exam-year-select").value);
+            const season = document.getElementById("exam-season-select").value.toLowerCase();
+
+            const seenIds = new Set();
+            const matching = [];
+
+            ALL_HUB_PROBLEMS.forEach(p => {
+                if (Number(p.year) === year && (p.season || "").trim().toLowerCase() === season) {
+                    const uniqueKey = p.id || `${p.problemNumber}`;
+                    if (!seenIds.has(uniqueKey)) {
+                        seenIds.add(uniqueKey);
+                        matching.push(p);
+                    }
+                }
+            });
+
+            matching.sort((a, b) => Number(a.problemNumber || 99) - Number(b.problemNumber || 99));
+            return matching;
+        }
+
+        async function updateExamStatus() {
+            await ensureDataLoaded();
+            const problems = getSelectedExamProblems();
+            document.getElementById("exam-status-text").textContent = `Feltöltve: ${problems.length} / 9 feladat`;
+        }
+
+        async function loadSelectedExam() {
+            await ensureDataLoaded();
+            const year = document.getElementById("exam-year-select").value;
+            const season = document.getElementById("exam-season-select").value;
+            const problems = getSelectedExamProblems();
+            const container = document.getElementById("hub-problem-container");
+
+            if (problems.length === 0) {
+                container.innerHTML = `<div class="empty-state">A(z) ${year}. ${season}i emelt szintű feladatsorból még nincs feltöltve feladat.</div>`;
+                return;
+            }
+
+            const totalPoints = problems.reduce((sum, p) => sum + (Number(p.points) || 0), 0);
+
+            const itemsHtml = problems.map((p, idx) => {
+                const isLast = idx === problems.length - 1;
+                const borderStyle = isLast ? "" : "margin-bottom: 1.75rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(128,128,128,0.25);";
+                const pts = typeof p.points === "number" ? `${p.points} pont` : (p.points || "");
+
+                return `
+                    <div class="exam-problem-item" style="${borderStyle}">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 0.75rem;">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <strong style="font-size: 1.08rem;">${p.problemNumber ? p.problemNumber + ". feladat" : p.title}</strong>
+                                <span class="badge badge-imsc">${p._subtopicLabel}</span>
+                                ${p.part ? `<span class="badge">${p.part}. rész</span>` : ""}
+                            </div>
+                            <span class="problem-points">${pts}</span>
+                        </div>
+                        <div class="problem-body">
+                            ${p.statementHtml}
+                        </div>
+                        <div class="solution-wrapper" style="margin-top: 0.75rem;">
+                            <details class="solution-details">
+                                <summary>Megoldás megtekintése</summary>
+                                <div class="solution-content">
+                                    ${p.solutionHtml}
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            container.innerHTML = `
+                <article class="problem-card">
+                    <div class="problem-header">
+                        <div class="problem-meta">
+                            <span class="badge">${year}</span>
+                            <span class="badge">${season}</span>
+                            <span class="badge">${getCurriculum(problems[0])}</span>
+                            <span class="problem-title">${year}. ${season} – Emelt szintű feladatsor (${problems.length} / 9 feladat)</span>
+                        </div>
+                        <span class="problem-points">Összesen: ${totalPoints} pont</span>
+                    </div>
+                    <div class="problem-body">
+                        ${itemsHtml}
+                    </div>
+                </article>
+            `;
+
+            renderStatementsMath(container);
+        }
+
+        function clearExamView() {
+            currentRandomId = null;
+            document.getElementById("hub-problem-container").innerHTML = "";
+        }
+
+        document.addEventListener("DOMContentLoaded", initHub);
+    </script>
+
+</body>
+</html>
