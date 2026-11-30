@@ -631,3 +631,8 @@ details.solution-details[open] summary {
     outline: none;
     border-color: var(--accent-color, #4a90e2);
 }
+
+.problem-card {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 350px;
+}
