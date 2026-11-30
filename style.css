@@ -462,3 +462,122 @@ details.solution-details[open] summary {
     font-size: 13px;
     color: var(--text-muted);
 }
+
+/* === Adatbázis feltöltöttségi mátrix (matematika.html – egymás mellett) === */
+.coverage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 1.5rem;
+    max-width: 1450px;
+    margin: 2.5rem auto 3rem;
+    padding: 0 1rem;
+    align-items: start;
+}
+
+.coverage-grid .coverage-section {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.coverage-box {
+    border: 1px solid var(--border-color, #444);
+    border-radius: 10px;
+    padding: 1.15rem;
+    background: var(--bg-surface, rgba(255, 255, 255, 0.03));
+}
+
+.coverage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 1rem;
+}
+
+.coverage-title {
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.coverage-legend {
+    display: flex;
+    gap: 12px;
+    font-size: 0.8rem;
+    flex-wrap: wrap;
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.status-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    line-height: 1;          /* <-- Ez akadályozza meg, hogy a ✓ karakter megnyújtsa a cellát */
+    vertical-align: middle;   /* <-- Ez tartja középen a négyzeteket */
+    border-radius: 4px;
+    border: 1px solid var(--border-color, #555);
+    font-size: 0.7rem;
+    font-weight: bold;
+    user-select: none;
+}
+
+.status-cell.empty {
+    background: transparent;
+    opacity: 0.35;
+}
+
+.status-cell.ok {
+    background: #2e7d32;
+    border-color: #2e7d32;
+    color: #fff;
+}
+
+.status-cell.duplicate {
+    background: #c62828;
+    border-color: #c62828;
+    color: #fff;
+    cursor: help;
+}
+
+.coverage-table-wrapper {
+    overflow-x: auto;
+}
+
+.coverage-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+.coverage-table th,
+.coverage-table td {
+    padding: 5px 6px;
+    height: 32px;             /* <-- Fix sormagasság, így minden sor garantáltan egyforma */
+    box-sizing: border-box;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.coverage-table th {
+    font-weight: 600;
+    opacity: 0.85;
+    white-space: nowrap;
+}
+
+.coverage-table td.exam-label {
+    text-align: left;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.coverage-table tr:hover td {
+    background: rgba(128, 128, 128, 0.07);
+}
