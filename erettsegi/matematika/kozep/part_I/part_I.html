@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Középszint – I. rész (Teljes feladatsorok)</title>
+    <link rel="stylesheet" href="../../../../style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+    <p style="text-align: center; color: #888; font-size: 0.85rem; width: fit-content; max-width: calc(100% - 2rem); margin: 0.75rem auto 1.25rem; padding: 0 1rem 0.6rem; border-bottom: 1px solid #888;">Figyelem: Az oldalon található tartalmak és megoldások mesterséges intelligencia (AI) segítségével készültek, így előfordulhatnak bennük pontatlanságok — kérjük, mindent kezelj fenntartásokkal!</p>
+
+    <p style="color: #888; font-size: 0.85rem; width: fit-content; max-width: calc(100% - 2rem); margin-bottom: 1.5rem;">Főoldal -> Érettségi -> Matematika -> Közép matematika -> Középszint – I. rész (Teljes feladatsorok)</p>
+
+    <div class="top-nav">
+        <a href="../kozep_matematika.html" class="btn">← Vissza</a>
+    </div>
+
+    <!-- Véletlen feladatsor generátor -->
+    <section class="random-section">
+        <div class="filter-box">
+            <div class="filter-header">
+                <span class="filter-title">Középszint I. rész – Véletlen feladatsor sorsolása</span>
+                <button type="button" class="btn btn-small" onclick="resetHubFilters()">Szűrők törlése</button>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">Követelményrendszer szerint (ha nincs kijelölve: mind):</span>
+                <div class="chip-list" id="hub-filter-curriculums"></div>
+            </div>
+
+            <div class="filter-controls">
+                <span class="random-status" id="hub-pool-status">Elérhető feladatsorok a szűrés alapján: 0 db</span>
+                <button type="button" class="btn btn-small btn-active" onclick="pickHubRandom()">Véletlen feladatsor sorsolása</button>
+            </div>
+        </div>
+
+        <!-- Kisorsolt feladatsor helye -->
+        <div id="hub-problem-container" class="problems-list"></div>
+    </section>
+
+    <script src="part_I.js"></script>
+    <script>
+        const CURRICULUM_LABELS = {
+            ketezerot_ketezertizenhat: "2005-2016",
+            ketezertizenhet_ketezerhuszonharom: "2017-2023",
+            ketezerhuszonnegy_: "2024-"
+        };
+
+        let ALL_HUB_PROBLEMS = [];
+        let selectedCurriculums = new Set();
+        let currentRandomId = null;
+
+        function initHub() {
+            if (typeof TOPIC_PROBLEMS !== "undefined") {
+                Object.entries(TOPIC_PROBLEMS).forEach(([key, problems]) => {
+                    if (Array.isArray(problems)) {
+                        problems.forEach(p => {
+                            ALL_HUB_PROBLEMS.push({
+                                ...p,
+                                _currKey: key,
+                                _currLabel: CURRICULUM_LABELS[key] || key
+                            });
+                        });
+                    }
+                });
+            }
+
+            renderHubChips();
+            updatePoolStatus();
+        }
+
+        function renderHubChips() {
+            const currContainer = document.getElementById("hub-filter-curriculums");
+            currContainer.innerHTML = "";
+            Object.entries(CURRICULUM_LABELS).forEach(([key, label]) => {
+                const count = ALL_HUB_PROBLEMS.filter(p => p._currKey === key).length;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "chip" + (selectedCurriculums.has(key) ? " active" : "") + (count === 0 ? " disabled" : "");
+                btn.textContent = `${label} (${count})`;
+                btn.onclick = () => {
+                    if (selectedCurriculums.has(key)) selectedCurriculums.delete(key);
+                    else selectedCurriculums.add(key);
+                    renderHubChips();
+                    updatePoolStatus();
+                };
+                currContainer.appendChild(btn);
+            });
+        }
+
+        function getHubFilteredPool() {
+            return ALL_HUB_PROBLEMS.filter(p => {
+                if (selectedCurriculums.size > 0 && !selectedCurriculums.has(p._currKey)) return false;
+                return true;
+            });
+        }
+
+        function updatePoolStatus() {
+            const pool = getHubFilteredPool();
+            document.getElementById("hub-pool-status").textContent = `Elérhető feladatsorok a szűrés alapján: ${pool.length} db`;
+        }
+
+        function pickHubRandom() {
+            const pool = getHubFilteredPool();
+            updatePoolStatus();
+            const container = document.getElementById("hub-problem-container");
+
+            if (pool.length === 0) {
+                currentRandomId = null;
+                container.innerHTML = `<div class="empty-state">Nincs a beállított szűrőknek megfelelő feladatsor.</div>`;
+                return;
+            }
+
+            let chosen = pool[Math.floor(Math.random() * pool.length)];
+            if (pool.length > 1 && chosen.id === currentRandomId) {
+                chosen = pool[(pool.indexOf(chosen) + 1) % pool.length];
+            }
+            currentRandomId = chosen.id;
+
+            const pointsText = typeof chosen.points === "number" ? `${chosen.points} pont` : (chosen.points || "30 pont");
+
+            container.innerHTML = `
+                <article class="problem-card">
+                    <div class="problem-header">
+                        <div class="problem-meta">
+                            <span class="badge badge-imsc">${chosen._currLabel}</span>
+                            <span class="badge">${chosen.year}</span>
+                            ${chosen.season ? `<span class="badge">${chosen.season}</span>` : ""}
+                            <span class="badge">I. rész</span>
+                            <span class="problem-title">${chosen.title}</span>
+                        </div>
+                        <span class="problem-points">${pointsText}</span>
+                    </div>
+                    <div class="problem-body">
+                        ${chosen.statementHtml}
+                    </div>
+                    ${chosen.solutionHtml ? `
+                    <div class="solution-wrapper">
+                        <details class="solution-details">
+                            <summary>Megoldások megtekintése</summary>
+                            <div class="solution-content">
+                                ${chosen.solutionHtml}
+                            </div>
+                        </details>
+                    </div>` : ""}
+                </article>
+            `;
+
+            if (window.renderMathInElement) {
+                renderMathInElement(container, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function resetHubFilters() {
+            selectedCurriculums.clear();
+            currentRandomId = null;
+            document.getElementById("hub-problem-container").innerHTML = "";
+            renderHubChips();
+            updatePoolStatus();
+        }
+
+        document.addEventListener("DOMContentLoaded", initHub);
+    </script>
+
+</body>
+</html>
