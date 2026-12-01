@@ -290,7 +290,8 @@
                     const items = map.get(`${r.year}|${r.season}|${n}`) || [];
                     cellsHtml += buildStatusCell(items, r.label, `${n}. feladat`);
                 }
-                return `<tr><td class="exam-label">${r.label}</td>${cellsHtml}</tr>`;
+                const isDivider = (r.year === 2024 && r.season === "május") || (r.year === 2017 && r.season === "május");
+                return `<tr${isDivider ? ' class="curriculum-divider"' : ''}><td class="exam-label">${r.label}</td>${cellsHtml}</tr>`;
             }).join("");
         }
 
@@ -326,7 +327,8 @@
                     const items = map.get(`${r.year}|${r.season}|${n}`) || [];
                     cellsHtml += buildStatusCell(items, r.label, `${n}. feladat`);
                 }
-                return `<tr><td class="exam-label">${r.label}</td>${cellsHtml}</tr>`;
+                const isDivider = (r.year === 2024 && r.season === "május") || (r.year === 2017 && r.season === "május");
+                return `<tr${isDivider ? ' class="curriculum-divider"' : ''}><td class="exam-label">${r.label}</td>${cellsHtml}</tr>`;
             }).join("");
         }
 
