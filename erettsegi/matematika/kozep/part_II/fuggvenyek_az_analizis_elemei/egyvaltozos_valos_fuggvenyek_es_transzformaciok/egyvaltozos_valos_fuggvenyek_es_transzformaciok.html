@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Egyváltozós valós függvények és transzformációk</title>
+    <link rel="stylesheet" href="../../../../../../style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body data-topic="egyvaltozos_valos_fuggvenyek_es_transzformaciok" data-system="erettsegi">
+
+    <p style="text-align: center; color: #888; font-size: 0.85rem; width: fit-content; max-width: calc(100% - 2rem); margin: 0.75rem auto 1.25rem; padding: 0 1rem 0.6rem; border-bottom: 1px solid #888;">Figyelem: Az oldalon található tartalmak és megoldások mesterséges intelligencia (AI) segítségével készültek, így előfordulhatnak bennük pontatlanságok — kérjük, mindent kezelj fenntartásokkal!</p>
+
+    <p style="color: #888; font-size: 0.85rem; width: fit-content; max-width: calc(100% - 2rem); margin-bottom: 1.5rem;">
+        <a href="../../../../../../index.html">Főoldal</a>
+         -> 
+        <a href="../../../../../erettsegi.html">Érettségi</a>
+         -> 
+        <a href="../../../../matematika.html">Matematika</a>
+         -> 
+        <a href="../../../kozep_matematika.html">Közép matematika</a>
+         -> 
+        <a href="../../part_II.html">Középszint – II. rész</a>
+        -> 
+        <a href="../fuggvenyek_az_analizis_elemei.html">Függnyek az analízis elemei</a>
+        -> Egyváltozós valós függvények és transzformációik
+    </p>
+    
+    <div class="top-nav">
+        <a href="../fuggvenyek_az_analizis_elemei.html" class="btn">← Vissza</a>
+    </div>
+
+    <div class="page-wrapper">
+        <h1>Egyváltozós valós függvények és transzformációk</h1>
+        <p class="subtitle">Összesen <span id="total-count">0</span> feladat (ebből <span id="visible-count">0</span> megjelenítve)</p>
+
+        <!-- Szűrők -->
+        <div class="filter-box">
+            <div class="filter-header">
+                <span class="filter-title">Szűrés és gyakorlás</span>
+                <button type="button" class="btn btn-small" onclick="resetFilters()">Szűrők törlése</button>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">Követelményrendszer (ha nincs kijelölve: mind):</span>
+                <div class="chip-list" id="filter-curriculums"></div>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">Vizsgaidőszak:</span>
+                <div class="chip-list" id="filter-seasons"></div>
+            </div>
+
+            <div class="filter-controls">
+                <div class="mode-buttons">
+                    <button type="button" id="btn-list-mode" class="btn btn-small btn-active" onclick="setMode('list')">Összes listázása</button>
+                    <button type="button" id="btn-random-mode" class="btn btn-small" onclick="pickRandom()">Véletlen feladat</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feladatok konténer -->
+        <div id="problems-container" class="problems-list"></div>
+    </div>
+
+    <!-- Közös adatfájl ehhez a témakörhöz és a közös megjelenítő motor -->
+    <script src="../fuggvenyek_az_analizis_elemei.js"></script>
+    <script src="../../../../../../app.js"></script>
+</body>
+</html>

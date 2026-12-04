@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematika</title>
+    <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+
+    <p style="text-align: center; color: #888; font-size: 0.85rem; width: fit-content; max-width: calc(100% - 2rem); margin: 0.75rem auto 1.25rem; padding: 0 1rem 0.6rem; border-bottom: 1px solid #888;">Figyelem: Az oldalon található tartalmak és megoldások mesterséges intelligencia (AI) segítségével készültek, így előfordulhatnak bennük pontatlanságok — kérjük, mindent kezelj fenntartásokkal!</p>
+    
+    <p style="color: #888; font-size: 0.85rem; width: fit-content; max-width: calc(100% - 2rem); margin-bottom: 1.5rem;">
+        <a href="../../index.html">Főoldal</a>
+         -> 
+        <a href="../erettsegi.html">Érettségi</a>
+         -> Matematika
+    </p>
+    
+    <div class="top-nav">
+        <a href="../erettsegi.html" class="btn">← Vissza</a>
+    </div>
+    
+    <p><span style="font-size: 36px; font-weight: bold;">Emelt:</span></p>
+    <div class="container">
+        <a href="emelt/emelt_matematika.html" class="btn">Emelt</a>
+    </div>
+    
+    <p><span style="font-size: 36px; font-weight: bold;">Közép:</span></p>
+    <div class="container">
+        <a href="kozep/kozep_matematika.html" class="btn">Közép</a>
+    </div>
+
+    <!-- Adatbázis feltöltöttségi áttekintő táblázat (Emelt szint) -->
+    <div class="coverage-grid">
+        <section class="coverage-section">
+            <div class="coverage-box">
+                <div class="coverage-header">
+                    <span class="coverage-title">Adatbázis állapota – Emelt szintű érettségi feladatok (1–9.)</span>
+                    <div class="coverage-legend">
+                        <span class="legend-item"><span class="status-cell empty"></span> Nincs feltöltve</span>
+                        <span class="legend-item"><span class="status-cell ok">✓</span> Feltöltve</span>
+                        <span class="legend-item"><span class="status-cell duplicate">2+</span> Többször szerepel ugyanott</span>
+                    </div>
+                </div>
+
+                <div class="coverage-table-wrapper">
+                    <table class="coverage-table">
+                        <thead>
+                            <tr>
+                                <th style="text-align: left;">Év és időszak</th>
+                                <th>1.</th>
+                                <th>2.</th>
+                                <th>3.</th>
+                                <th>4.</th>
+                                <th>5.</th>
+                                <th>6.</th>
+                                <th>7.</th>
+                                <th>8.</th>
+                                <th>9.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="emelt-coverage-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Adatbázis feltöltöttségi áttekintő táblázat (Középszint) -->
+        <section class="coverage-section">
+            <div class="coverage-box">
+                <div class="coverage-header">
+                    <span class="coverage-title">Adatbázis állapota – Középszintű érettségi feladatok (I. rész és 13–18.)</span>
+                    <div class="coverage-legend">
+                        <span class="legend-item"><span class="status-cell empty"></span> Nincs feltöltve</span>
+                        <span class="legend-item"><span class="status-cell ok">✓</span> Feltöltve</span>
+                        <span class="legend-item"><span class="status-cell duplicate">2+</span> Többször szerepel ugyanott</span>
+                    </div>
+                </div>
+
+                <div class="coverage-table-wrapper">
+                    <table class="coverage-table">
+                        <thead>
+                            <tr>
+                                <th style="text-align: left;">Év és időszak</th>
+                                <th>I. rész</th>
+                                <th>13.</th>
+                                <th>14.</th>
+                                <th>15.</th>
+                                <th>16.</th>
+                                <th>17.</th>
+                                <th>18.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kozep-coverage-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const CACHE_KEY = "matek_coverage_cache_v1";
+
+        const SUBTOPIC_LABELS = {
+            grafok: "Gráfok",
+            halmazok: "Halmazok",
+            kombinatorika: "Kombinatorika",
+            matematikai_logika_es_bizonyitasok: "Matematikai logika és bizonyítások",
+            algebrai_kifejezesek_aranyossag_szazalekszamitas: "Algebrai kifejezések, arányosság, százalékszámítás",
+            egyenletek_es_egyenlotlensegek: "Egyenletek és egyenlőtlenségek",
+            kozepertekek_es_egyenlotlensegek: "Középértékek és egyenlőtlenségek",
+            szamelmelet_es_szamrendszerek: "Számelmélet és számrendszerek",
+            valos_szamok_hatvany_gyok_logaritmus: "Valós számok, hatvány, gyök, logaritmus",
+            analizis_elemei: "Analízis elemei",
+            egyvaltozos_valos_fuggvenyek_es_transzformaciok: "Egyváltozós valós függvények és transzformációk",
+            fuggvenytan: "Függvénytan",
+            sorozatok_es_penzugyi_matematika: "Sorozatok és pénzügyi matematika",
+            elemi_geometria_es_geometriai_transzformaciok: "Elemi geometria és geometriai transzformációk",
+            sikbeli_es_terbeli_alakzatok: "Síkbeli és térbeli alakzatok",
+            vektorok_es_koordinatageometria: "Vektorok és koordinátageometria",
+            trigonometria: "Trigonometria",
+            kerulet_terulet_felszin_terfogat: "Kerület, terület, felszín, térfogat",
+            leiro_statisztika: "Leíró statisztika",
+            valoszinusegszamitas: "Valószínűségszámítás",
+            ketezerot_ketezertizenhat: "I. rész (2005–2016)",
+            ketezertizenhet_ketezerhuszonharom: "I. rész (2017–2023)",
+            ketezerhuszonnegy_: "I. rész (2024–)"
+        };
+
+        const EMELT_JS_FILES = [
+            "emelt/fuggvenyek_az_analizis_elemei/fuggvenyek_az_analizis_elemei.js",
+            "emelt/geometria_koordinatageometria_trigonometria/geometria_koordinatageometria_trigonometria.js",
+            "emelt/gondolkodasi_modszerek_halmazok_logika_kombinatorika_grafok/gondolkodasi_modszerek_halmazok_logika_kombinatorika_grafok.js",
+            "emelt/szamelmelet_algebra/szamelmelet_algebra.js",
+            "emelt/valoszinusegszamitas_statisztika/valoszinusegszamitas_statisztika.js"
+        ];
+
+        const KOZEP_JS_FILES = [
+            "kozep/part_I/part_I.js",
+            "kozep/part_II/fuggvenyek_az_analizis_elemei/fuggvenyek_az_analizis_elemei.js",
+            "kozep/part_II/geometria_koordinatageometria_trigonometria/geometria_koordinatageometria_trigonometria.js",
+            "kozep/part_II/gondolkodasi_modszerek_halmazok_logika_kombinatorika_grafok/gondolkodasi_modszerek_halmazok_logika_kombinatorika_grafok.js",
+            "kozep/part_II/szamelmelet_algebra/szamelmelet_algebra.js",
+            "kozep/part_II/valoszinusegszamitas_statisztika/valoszinusegszamitas_statisztika.js"
+        ];
+
+    async function loadMetadataFromFiles(files, labelMap) {
+        const promises = files.map(async (file) => {
+            try {
+                const res = await fetch(file);
+                if (!res.ok) return [];
+                const code = await res.text();
+
+                // Gyors, JS-parsolás nélküli kinyerés a TOPIC_PROBLEMS szerkezetből
+                const items = [];
+                let currentKey = "";
+                // Soronként haladva követjük az aktuális altémakör kulcsot és a metaadatokat
+                const lines = code.split("\n");
+                let currentItem = null;
+
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+
+                    // Altémakör tömb kezdete, pl.: analizis_elemei: [
+                    const keyMatch = line.match(/^([a-z0-9_]+)\s*:\s*\[/);
+                    if (keyMatch && labelMap[keyMatch[1]]) {
+                        currentKey = keyMatch[1];
+                        continue;
+                    }
+
+                    // Új feladat objektum kezdete vagy mezők kiolvasása (statementHtml előtt)
+                    if (line.startsWith("year:")) {
+                        const y = line.match(/year:\s*(\d{4})/);
+                        if (y) {
+                            currentItem = {
+                                year: Number(y[1]),
+                                season: "",
+                                part: "",
+                                problemNumber: null,
+                                _subtopicLabel: labelMap[currentKey] || currentKey
+                            };
+                            items.push(currentItem);
+                        }
+                    } else if (currentItem) {
+                        if (line.startsWith("season:")) {
+                            const s = line.match(/season:\s*["']([^"']+)["']/);
+                            if (s) currentItem.season = s[1];
+                        } else if (line.startsWith("part:")) {
+                            const p = line.match(/part:\s*["']([^"']+)["']/);
+                            if (p) currentItem.part = p[1];
+                        } else if (line.startsWith("problemNumber:")) {
+                            const n = line.match(/problemNumber:\s*(\d+)/);
+                            if (n) currentItem.problemNumber = Number(n[1]);
+                        } else if (line.startsWith("statementHtml:")) {
+                            // A metaadatok itt véget értek, a hatalmas HTML-t átugorjuk
+                            currentItem = null;
+                        }
+                    }
+                }
+
+                if (items.length > 0) return items;
+
+                // Tartalék megoldás, ha egy fájlban más sorrendben lennének a kulcsok
+                const data = new Function(`${code}; return typeof TOPIC_PROBLEMS !== "undefined" ? TOPIC_PROBLEMS : null;`)();
+                if (!data) return [];
+
+                Object.entries(data).forEach(([key, problems]) => {
+                    if (Array.isArray(problems)) {
+                        problems.forEach(p => {
+                            items.push({
+                                year: p.year,
+                                season: p.season,
+                                part: p.part,
+                                problemNumber: p.problemNumber,
+                                _subtopicLabel: labelMap[key] || key
+                            });
+                        });
+                    }
+                });
+                return items;
+            } catch (e) {
+                console.warn("Hiba a fájl betöltésekor:", file, e);
+                return [];
+            }
+    });
+
+    const results = await Promise.all(promises);
+    return results.flat();
+}
+
+        function buildStatusCell(items, label, slotName) {
+            if (items.length === 0) {
+                return `<td><span class="status-cell empty" title="${label} – ${slotName}: nincs feltöltve"></span></td>`;
+            }
+
+            const topicCounts = {};
+            items.forEach(it => {
+                topicCounts[it._subtopicLabel] = (topicCounts[it._subtopicLabel] || 0) + 1;
+            });
+
+            const hasTrueDuplicate = Object.values(topicCounts).some(c => c > 1);
+            const topicsSummary = Object.entries(topicCounts)
+                .map(([lbl, c]) => c > 1 ? `${lbl} (${c}×!)` : lbl)
+                .join(", ");
+
+            if (hasTrueDuplicate) {
+                return `<td><span class="status-cell duplicate" title="DUPLIKÁCIÓ! ${label} – ${slotName}: ${topicsSummary}">${items.length}</span></td>`;
+            }
+            return `<td><span class="status-cell ok" title="${label} – ${slotName} (${topicsSummary})">✓</span></td>`;
+        }
+
+        function generateExamRows(extraExams) {
+            const rows = [];
+            for (let y = 2026; y >= 2005; y--) {
+                extraExams.forEach(ex => {
+                    const [ey, es] = ex.split("|");
+                    if (Number(ey) === y) {
+                        rows.push({ year: y, season: es, label: `${y}. ${es}` });
+                    }
+                });
+                rows.push({ year: y, season: "október", label: `${y}. október` });
+                rows.push({ year: y, season: "május", label: `${y}. május` });
+            }
+            return rows;
+        }
+
+        function renderEmeltCoverageTable(problems) {
+            const tbody = document.getElementById("emelt-coverage-body");
+            if (!tbody) return;
+
+            const map = new Map();
+            const extraExams = new Set();
+
+            problems.forEach(p => {
+                const year = Number(p.year);
+                const season = (p.season || "").trim().toLowerCase();
+                const num = Number(p.problemNumber);
+                if (!year || !season || !num) return;
+
+                const key = `${year}|${season}|${num}`;
+                if (!map.has(key)) map.set(key, []);
+                map.get(key).push(p);
+
+                if (season !== "május" && season !== "október") {
+                    extraExams.add(`${year}|${season}`);
+                }
+            });
+
+            const rows = generateExamRows(extraExams);
+
+            tbody.innerHTML = rows.map(r => {
+                let cellsHtml = "";
+                for (let n = 1; n <= 9; n++) {
+                    const items = map.get(`${r.year}|${r.season}|${n}`) || [];
+                    cellsHtml += buildStatusCell(items, r.label, `${n}. feladat`);
+                }
+                const isDivider = (r.year === 2024 && r.season === "május") || (r.year === 2017 && r.season === "május");
+                return `<tr${isDivider ? ' class="curriculum-divider"' : ''}><td class="exam-label">${r.label}</td>${cellsHtml}</tr>`;
+            }).join("");
+        }
+
+        function renderKozepCoverageTable(problems) {
+            const tbody = document.getElementById("kozep-coverage-body");
+            if (!tbody) return;
+
+            const map = new Map();
+            const extraExams = new Set();
+
+            problems.forEach(p => {
+                const year = Number(p.year);
+                const season = (p.season || "").trim().toLowerCase();
+                if (!year || !season) return;
+
+                const slot = (p.part === "I" || !p.problemNumber) ? "part1" : String(Number(p.problemNumber));
+                const key = `${year}|${season}|${slot}`;
+                if (!map.has(key)) map.set(key, []);
+                map.get(key).push(p);
+
+                if (season !== "május" && season !== "október") {
+                    extraExams.add(`${year}|${season}`);
+                }
+            });
+
+            const rows = generateExamRows(extraExams);
+
+            tbody.innerHTML = rows.map(r => {
+                const part1Items = map.get(`${r.year}|${r.season}|part1`) || [];
+                let cellsHtml = buildStatusCell(part1Items, r.label, "I. rész");
+
+                for (let n = 13; n <= 18; n++) {
+                    const items = map.get(`${r.year}|${r.season}|${n}`) || [];
+                    cellsHtml += buildStatusCell(items, r.label, `${n}. feladat`);
+                }
+                const isDivider = (r.year === 2024 && r.season === "május") || (r.year === 2017 && r.season === "május");
+                return `<tr${isDivider ? ' class="curriculum-divider"' : ''}><td class="exam-label">${r.label}</td>${cellsHtml}</tr>`;
+            }).join("");
+        }
+
+        async function initCoverageTables(forceReload = false) {
+            if (!forceReload) {
+                const cached = sessionStorage.getItem(CACHE_KEY);
+                if (cached) {
+                    try {
+                        const parsed = JSON.parse(cached);
+                        renderEmeltCoverageTable(parsed.emelt);
+                        renderKozepCoverageTable(parsed.kozep);
+                        return;
+                    } catch (e) {}
+                }
+            }
+
+            const [emeltProblems, kozepProblems] = await Promise.all([
+                loadMetadataFromFiles(EMELT_JS_FILES, SUBTOPIC_LABELS),
+                loadMetadataFromFiles(KOZEP_JS_FILES, SUBTOPIC_LABELS)
+            ]);
+
+            renderEmeltCoverageTable(emeltProblems);
+            renderKozepCoverageTable(kozepProblems);
+
+            try {
+                sessionStorage.setItem(CACHE_KEY, JSON.stringify({
+                    emelt: emeltProblems,
+                    kozep: kozepProblems
+                }));
+            } catch (e) {}
+        }
+
+        document.addEventListener("DOMContentLoaded", () => initCoverageTables(false));
+    </script>
+    
+</body>
+</html>
