@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analízis 1 - Vizsga</title>
+    <link rel="stylesheet" href="../../../style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script defer src="analizis1_vizsga.js"></script>
+</head>
+<body>
+    
+    <p style="text-align: center; color: #888; font-size: 0.85rem; width: fit-content; max-width: calc(100% - 2rem); margin: 0.75rem auto 1.25rem; padding: 0 1rem 0.6rem; border-bottom: 1px solid #888;">Figyelem: Az oldalon található tartalmak és megoldások mesterséges intelligencia (AI) segítségével készültek, így előfordulhatnak bennük pontatlanságok — kérjük, mindent kezelj fenntartásokkal!</p>
+
+    <p style="color: #888; font-size: 0.85rem; width: fit-content; max-width: calc(100% - 2rem); margin-bottom: 1.5rem;">Főoldal -> Mérnökinfó -> Analízis -> Analízis 1 - Vizsga</p>
+
+    <div class="top-nav">
+        <a href="../analizis.html" class="btn">← Vissza</a>
+    </div>
+
+    <div class="container" id="topic-links">
+        <a href="analizis1_vizsga/analizis1_vizsga_teszt.html" data-topic="tesztresz" class="btn">Tesztrész</a>
+        <a href="analizis1_vizsga/analizis1_vizsga_kifejtos.html" data-topic="kifejtos" class="btn">Kifejtős feladatok</a>
+    </div>
+
+    <!-- Véletlen feladat generátor és szűrők -->
+    <div class="random-section">
+        <div class="filter-box">
+            <div class="filter-header">
+                <span class="filter-title">Véletlen vizsgafeladat szűrése</span>
+                <button type="button" class="btn btn-small" onclick="resetRandomFilters()">Szűrők törlése</button>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">Feladatrész szerint (ha nincs kijelölve: mind):</span>
+                <div class="chip-list" id="filter-parts"></div>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">Kifejtős típusfeladat szerint (ha nincs kijelölve: mind):</span>
+                <div class="chip-list" id="filter-categories"></div>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">Év szerint (ha nincs kijelölve: mind):</span>
+                <div class="chip-list" id="filter-years"></div>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">Vizsgaalkalom sorszáma az évben (ha nincs kijelölve: mind):</span>
+                <div class="chip-list" id="filter-exam-numbers"></div>
+            </div>
+
+            <div class="filter-controls">
+                <div class="imsc-filters">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="chk-hide-imsc" onchange="toggleImscFilter('hide')">
+                        <span>IMSC feladatok elrejtése</span>
+                    </label>
+
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="chk-only-imsc" onchange="toggleImscFilter('only')">
+                        <span>IMSC feladatok megjelenítése</span>
+                    </label>
+                </div>
+
+                <div class="mode-buttons">
+                    <button type="button" id="btn-random-all" class="btn btn-small btn-active" onclick="generateRandomProblem()">
+                        Véletlen feladat (<span id="filtered-count">0</span> / <span id="total-count">0</span>)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="random-problem-container" class="problems-list"></div>
+    </div>
+
+    <script>
+        const KIFEJTOS_CATEGORIES = [
+            "Sorozatok",
+            "Függvények határértéke és folytonossága",
+            "Differenciálszámítás",
+            "Integrálszámítás"
+        ];
+        const EXAM_NUMBERS = ["1.", "2.", "3.", "4."];
+        const KATEX_OPTIONS = {
+            delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false }
+            ],
+            ignoredClasses: ["katex-defer"],
+            throwOnError: false
+        };
+
+        let allProblemsPool = [];
+        let uniqueParts = [];
+        let uniqueYears = [];
+        let lastProblemKey = null;
+
+        const selectedParts = new Set();
+        const selectedCategories = new Set();
+        const selectedYears = new Set();
+        const selectedExamNumbers = new Set();
+
+        function extractYear(p) {
+            if (!p.year) return "Ismeretlen";
+            const match = String(p.year).match(/\d{4}/);
+            return match ? match[0] : String(p.year);
+        }
+
+        function extractExamNumber(p) {
+            if (p.examNumber) {
+                const num = String(p.examNumber).replace(/\D/g, "");
+                return num ? `${num}.` : String(p.examNumber);
+            }
+            const sourceText = `${p.type || ""} ${p.title || ""}`;
+            const match = sourceText.match(/(?:vizsga|alkalom)\s*([1-4])|([1-4])\.\s*(?:vizsga|alkalom)/i);
+            return match ? `${match[1] || match[2]}.` : "1.";
+        }
+
+        function buildProblemPool() {
+            if (typeof TOPIC_PROBLEMS === "undefined") return [];
+
+            const links = document.querySelectorAll("#topic-links a");
+            const pool = [];
+            const partsSet = new Set();
+            const yearsSet = new Set();
+
+            links.forEach((link) => {
+                const topicKey = link.getAttribute("data-topic");
+                const topicName = link.textContent.trim();
+                const href = link.getAttribute("href");
+                const problems = TOPIC_PROBLEMS[topicKey] || [];
+
+                partsSet.add(topicName);
+
+                for (let i = 0; i < problems.length; i++) {
+                    const p = problems[i];
+                    const yr = extractYear(p);
+                    yearsSet.add(yr);
+
+                    // Csak metaadatokat tárolunk, nem másoljuk a hatalmas HTML-stringeket
+                    pool.push({
+                        raw: p,
+                        topicKey: topicKey,
+                        topic: topicName,
+                        topicHref: href,
+                        category: topicKey === "kifejtos" ? (p.category || null) : null,
+                        imsc: Boolean(p.imsc),
+                        yearOnly: yr,
+                        examNumber: extractExamNumber(p),
+                        uniqueKey: `${topicKey}::${p.id}`
+                    });
+                }
+            });
+
+            uniqueParts = Array.from(partsSet);
+            uniqueYears = Array.from(yearsSet).sort((a, b) => b.localeCompare(a));
+            return pool;
+        }
+
+        function renderChipGroup(containerId, items, selectedSet, countsMap) {
+            const container = document.getElementById(containerId);
+            const fragment = document.createDocumentFragment();
+
+            items.forEach((item) => {
+                const count = countsMap.get(item) || 0;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "chip" + (selectedSet.has(item) ? " active" : "") + (count === 0 ? " disabled" : "");
+                btn.textContent = `${item} (${count})`;
+                btn.onclick = () => {
+                    if (selectedSet.has(item)) selectedSet.delete(item);
+                    else selectedSet.add(item);
+                    refreshUI();
+                };
+                fragment.appendChild(btn);
+            });
+
+            container.replaceChildren(fragment);
+        }
+
+        function refreshUI() {
+            const hideImsc = document.getElementById("chk-hide-imsc").checked;
+            const onlyImsc = document.getElementById("chk-only-imsc").checked;
+
+            const partCounts = new Map();
+            const categoryCounts = new Map();
+            const yearCounts = new Map();
+            const examCounts = new Map();
+            let exactMatchCount = 0;
+
+            for (let i = 0; i < allProblemsPool.length; i++) {
+                const item = allProblemsPool[i];
+                if (hideImsc && item.imsc) continue;
+                if (onlyImsc && !item.imsc) continue;
+
+                const matchPart = selectedParts.size === 0 || selectedParts.has(item.topic);
+                const matchCat = selectedCategories.size === 0 || (item.topicKey === "kifejtos" && selectedCategories.has(item.category));
+                const matchYear = selectedYears.size === 0 || selectedYears.has(item.yearOnly);
+                const matchExam = selectedExamNumbers.size === 0 || selectedExamNumbers.has(item.examNumber);
+
+                if (matchCat && matchYear && matchExam) {
+                    partCounts.set(item.topic, (partCounts.get(item.topic) || 0) + 1);
+                }
+                if (matchPart && matchYear && matchExam && item.topicKey === "kifejtos" && item.category) {
+                    categoryCounts.set(item.category, (categoryCounts.get(item.category) || 0) + 1);
+                }
+                if (matchPart && matchCat && matchExam) {
+                    yearCounts.set(item.yearOnly, (yearCounts.get(item.yearOnly) || 0) + 1);
+                }
+                if (matchPart && matchCat && matchYear) {
+                    examCounts.set(item.examNumber, (examCounts.get(item.examNumber) || 0) + 1);
+                }
+                if (matchPart && matchCat && matchYear && matchExam) {
+                    exactMatchCount++;
+                }
+            }
+
+            renderChipGroup("filter-parts", uniqueParts, selectedParts, partCounts);
+            renderChipGroup("filter-categories", KIFEJTOS_CATEGORIES, selectedCategories, categoryCounts);
+            renderChipGroup("filter-years", uniqueYears, selectedYears, yearCounts);
+            renderChipGroup("filter-exam-numbers", EXAM_NUMBERS, selectedExamNumbers, examCounts);
+
+            document.getElementById("total-count").textContent = allProblemsPool.length;
+            document.getElementById("filtered-count").textContent = exactMatchCount;
+        }
+
+        function getFilteredPool() {
+            const hideImsc = document.getElementById("chk-hide-imsc").checked;
+            const onlyImsc = document.getElementById("chk-only-imsc").checked;
+
+            return allProblemsPool.filter((item) => {
+                if (hideImsc && item.imsc) return false;
+                if (onlyImsc && !item.imsc) return false;
+                if (selectedParts.size > 0 && !selectedParts.has(item.topic)) return false;
+                if (selectedCategories.size > 0) {
+                    if (item.topicKey !== "kifejtos" || !selectedCategories.has(item.category)) return false;
+                }
+                if (selectedYears.size > 0 && !selectedYears.has(item.yearOnly)) return false;
+                if (selectedExamNumbers.size > 0 && !selectedExamNumbers.has(item.examNumber)) return false;
+                return true;
+            });
+        }
+
+        function toggleImscFilter(source) {
+            const chkHide = document.getElementById("chk-hide-imsc");
+            const chkOnly = document.getElementById("chk-only-imsc");
+
+            if (source === "hide" && chkHide.checked) chkOnly.checked = false;
+            else if (source === "only" && chkOnly.checked) chkHide.checked = false;
+
+            refreshUI();
+        }
+
+        function resetRandomFilters() {
+            selectedParts.clear();
+            selectedCategories.clear();
+            selectedYears.clear();
+            selectedExamNumbers.clear();
+            document.getElementById("chk-hide-imsc").checked = false;
+            document.getElementById("chk-only-imsc").checked = false;
+            refreshUI();
+        }
+
+        function generateRandomProblem() {
+            const container = document.getElementById("random-problem-container");
+
+            if (allProblemsPool.length === 0) {
+                allProblemsPool = buildProblemPool();
+            }
+
+            const pool = getFilteredPool();
+
+            if (pool.length === 0) {
+                container.innerHTML = `<div class="empty-state">Nincs a beállított szűrőknek megfelelő feladat.</div>`;
+                return;
+            }
+
+            let chosen = pool[Math.floor(Math.random() * pool.length)];
+            if (pool.length > 1 && chosen.uniqueKey === lastProblemKey) {
+                chosen = pool[(pool.indexOf(chosen) + 1) % pool.length];
+            }
+            lastProblemKey = chosen.uniqueKey;
+
+            const p = chosen.raw;
+            const hasBottomSolution = p.solutionHtml && p.solutionHtml.trim().length > 0;
+
+            container.innerHTML = `
+                <article class="problem-card">
+                    <div class="problem-header">
+                        <div class="problem-meta">
+                            <a href="${chosen.topicHref}" class="badge" style="text-decoration: none;">${chosen.topic}</a>
+                            ${chosen.category ? `<span class="badge">${chosen.category}</span>` : ""}
+                            <span class="badge">${p.year}</span>
+                            <span class="badge">${chosen.examNumber} vizsga</span>
+                            ${p.type ? `<span class="badge">${p.type}</span>` : ""}
+                            ${chosen.imsc ? '<span class="badge badge-imsc">IMSC</span>' : ""}
+                            <span class="problem-title">${p.title}</span>
+                        </div>
+                        <span class="problem-points">${p.points}</span>
+                    </div>
+                    <div class="problem-body">
+                        ${p.statementHtml}
+                    </div>
+                    ${hasBottomSolution ? `
+                    <div class="solution-wrapper">
+                        <details class="solution-details">
+                            <summary>Megoldás megtekintése</summary>
+                            <div class="solution-content">
+                                ${p.solutionHtml}
+                            </div>
+                        </details>
+                    </div>` : ""}
+                </article>
+            `;
+
+            // A zárt megoldásokat megjelöljük, hogy a KaTeX csak kinyitáskor renderelje őket
+            container.querySelectorAll("details.solution-details").forEach((d) => {
+                if (!d.open) d.classList.add("katex-defer");
+            });
+
+            if (window.renderMathInElement) {
+                renderMathInElement(container, KATEX_OPTIONS);
+            }
+        }
+
+        // Megoldás lenyitásakor rendereli csak az adott megoldás képleteit
+        document.addEventListener("toggle", (e) => {
+            const details = e.target;
+            if (details.open && details.classList.contains("solution-details") && details.classList.contains("katex-defer")) {
+                details.classList.remove("katex-defer");
+                if (window.renderMathInElement) {
+                    renderMathInElement(details, {
+                        delimiters: KATEX_OPTIONS.delimiters,
+                        throwOnError: false
+                    });
+                }
+            }
+        }, true);
+
+        document.addEventListener("DOMContentLoaded", () => {
+            allProblemsPool = buildProblemPool();
+            refreshUI();
+        });
+    </script>
+
+</body>
+</html>
